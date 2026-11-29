@@ -30,7 +30,7 @@ public sealed class CobraKingEnding {
         rig.isFinisherWin = isWin;
         rig.finisherTimeS = 0f;
         rig.Feedback.ClearMarkers();
-        rig.hud.SetPrompt(false, Vector3.zero);
+        CobraKingThrows.HideFirstThrowHint(rig);
         Time.timeScale = config.FinisherTimeScale;
 
         if (isWin) {
@@ -291,7 +291,7 @@ public sealed class CobraKingEnding {
         if (rig.monkeyController != null) {
             rig.monkeyController.ClearHeightCeiling();
         }
-        rig.hud.SetPrompt(false, Vector3.zero);
+        CobraKingThrows.HideFirstThrowHint(rig);
         rig.hud.SetHealth(0, rig.maxHealth);
 
         // a later boss of the hardcore run's rush: the last crown makes way
@@ -347,7 +347,7 @@ public sealed class CobraKingEnding {
         rig.armorRewardTimeS = 0f;
         rig.hasArmorLanded = false;
         rig.hud.HideBossBar();
-        rig.hud.SetPrompt(false, Vector3.zero);
+        CobraKingThrows.HideFirstThrowHint(rig);
     }
 
     // once the swirl is done, time stops on the win popup; the confirm

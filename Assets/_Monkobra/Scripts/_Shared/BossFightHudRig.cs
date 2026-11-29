@@ -94,7 +94,6 @@ public sealed class BossFightHudRig {
     public float nameIntroAgeS = -1f;
     public RectTransform speechRect;
     public TextMeshProUGUI speechLabel;
-    public KeyPromptWidget keyPrompt;
     public TextMeshProUGUI bannerLabel;
     public GameObject revivePanel;
     public TextMeshProUGUI reviveCountLabel;

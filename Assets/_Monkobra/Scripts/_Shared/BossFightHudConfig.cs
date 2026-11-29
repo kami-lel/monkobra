@@ -21,22 +21,6 @@ public class BossFightHudConfig: ScriptableObject {
     /// <returns>bubble offset over the head, in canvas units</returns>
     public Vector2 SpeechOffset => speechOffset;
 
-    /// <returns>prompt offset over the banana, in canvas units</returns>
-    public Vector2 PromptOffset => promptOffset;
-
-    /// <returns>the keycap and finger entities the prompt shows</returns>
-    public HintIconLibrary HintIconLibrary => hintIconLibrary;
-
-    /// <returns>animates the prompt keycap while a keyboard is in use
-    /// (Space hold)</returns>
-    public RuntimeAnimatorController PromptKeyboardController =>
-        promptKeyboardController;
-
-    /// <returns>animates the prompt finger while touch is in use
-    /// (hold)</returns>
-    public RuntimeAnimatorController PromptTouchController =>
-        promptTouchController;
-
     /// <returns>the monkey's heart image in the heart row; null draws a
     /// plain heart</returns>
     public Sprite HeartSprite => heartSprite;
@@ -132,23 +116,6 @@ public class BossFightHudConfig: ScriptableObject {
     [SerializeField]
     [Tooltip("bubble offset over the head, in canvas units")]
     private Vector2 speechOffset = new Vector2(0f, 90f);
-
-    [SerializeField]
-    [Tooltip("prompt offset over the banana, in canvas units")]
-    private Vector2 promptOffset = new Vector2(0f, 80f);
-
-    [SerializeField]
-    [Tooltip("the keycap and finger entities the prompt shows")]
-    private HintIconLibrary hintIconLibrary;
-
-    [SerializeField]
-    [Tooltip("animates the prompt keycap while a keyboard is in use (Space "
-        + "hold)")]
-    private RuntimeAnimatorController promptKeyboardController;
-
-    [SerializeField]
-    [Tooltip("animates the prompt finger while touch is in use (hold)")]
-    private RuntimeAnimatorController promptTouchController;
 
     [SerializeField]
     [Tooltip("the monkey's heart in the heart row; blank draws a plain heart")]

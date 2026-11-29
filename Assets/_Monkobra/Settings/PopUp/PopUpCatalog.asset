@@ -410,3 +410,22 @@ MonoBehaviour:
     icon: {fileID: 0}
     keyboardHintController: {fileID: 0}
     touchHintController: {fileID: 0}
+  - id: 22
+    kind: 1
+    message: Throw it at the king! Hold, then release
+    touchMessage: Throw it at the king! Touch, hold, then release
+    fontSize: 30
+    textColor: {r: 1, g: 0.9490196, b: 0.8235294, a: 1}
+    showS: 0
+    fadeInS: 0.15
+    fadeOutS: 0.5
+    pulseHz: 0
+    priority: 3
+    isRunOnly: 1
+    isOncePerScene: 0
+    isUnscaled: 0
+    anchorY: 0.5
+    offsetY: 80
+    icon: {fileID: 21300000, guid: add613f41614c454a8c3e58331889ab9, type: 3}
+    keyboardHintController: {fileID: 9100000, guid: a3f1c2d4e5b64718a9c0d1e2f3a4b5c6, type: 2}
+    touchHintController: {fileID: 9100000, guid: b4e2d3c5f6a74829bad1e2f3a4b5c6d7, type: 2}

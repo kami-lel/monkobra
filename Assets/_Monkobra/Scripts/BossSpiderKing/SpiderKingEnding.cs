@@ -31,7 +31,6 @@ public sealed class SpiderKingEnding {
         rig.Teaching.HideLessonToasts();
         rig.hud.ClearCallOut();
         rig.hud.ClearWarnings();
-        rig.hud.SetPrompt(false, Vector3.zero);
         rig.isTimeBent = false;
         rig.isTeachFrozen = false;
         rig.frozenShot = null;

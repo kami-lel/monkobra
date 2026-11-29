@@ -435,12 +435,6 @@ public class CobraKingConfig: ScriptableObject {
     /// s</returns>
     public float VictoryDelayS => victoryDelayS;
 
-    /// <returns>dots from the first banana to the crown</returns>
-    public int DotCount => dotCount;
-
-    /// <returns>dot radius; u</returns>
-    public float DotRadiusU => dotRadiusU;
-
     /// <returns>tint of the golden armor & banana</returns>
     public Color GoldenColor => goldenColor;
 
@@ -1066,16 +1060,6 @@ public class CobraKingConfig: ScriptableObject {
     [SerializeField]
     [Tooltip("pause after the crown lands before the victory panel; s")]
     private float victoryDelayS = 0.8f;
-
-    [Header("Dotted Line")]
-    [SerializeField]
-    [Tooltip("dots from the first banana to the crown")]
-    [Min(2)]
-    private int dotCount = 12;
-
-    [SerializeField]
-    [Tooltip("dot radius; u")]
-    private float dotRadiusU = 0.12f;
 
     [Header("Colors")]
     [SerializeField]

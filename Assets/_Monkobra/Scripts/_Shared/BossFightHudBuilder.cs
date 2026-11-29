@@ -89,13 +89,6 @@ public sealed class BossFightHudBuilder {
         Stretch(rig.speechLabel.rectTransform);
         rig.speechRect.gameObject.SetActive(false);
 
-        // animated hold-and-release icon, one per control style
-        rig.keyPrompt = KeyPromptWidget.Create(
-            rig.rootRect, config.HintIconLibrary,
-                config.PromptKeyboardController,
-            config.PromptTouchController
-        );
-
         // banner, screen center
         rig.bannerLabel = CreateLabel(
             "Banner", rig.rootRect, "", 80f, UIStyle.Gold

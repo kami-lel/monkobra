@@ -278,7 +278,6 @@ public class BossFightHud: MonoBehaviour {
         if (rig.rootRect == null) {
             return;
         }
-        SetPrompt(false, Vector3.zero);
         if (rig.speechRect != null) {
             rig.speechLeftS = 0f;
             rig.speechRect.gameObject.SetActive(false);
@@ -682,17 +681,6 @@ public class BossFightHud: MonoBehaviour {
         }
         if (rig.adPanel != null) {
             rig.adPanel.SetActive(false);
-        }
-    }
-
-    /// <summary>
-    /// Keeps the key prompt over <paramref name="worldPosition"/>, or hides
-    /// it when <paramref name="isShown"/> is false.
-    /// </summary>
-    public void SetPrompt(bool isShown, Vector3 worldPosition) {
-        if (rig.keyPrompt != null) {
-            rig.keyPrompt.SetPrompt(isShown, worldPosition,
-                config.PromptOffset);
         }
     }
 

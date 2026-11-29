@@ -234,7 +234,6 @@ public sealed class CobraKingRig {
     public readonly List<CobraKingMarker> markers = new List<CobraKingMarker>();
     public readonly List<CobraKingMinion> minions = new List<CobraKingMinion>();
     public Transform[] tail;
-    public Transform[] dots;
     public Transform[] armor;
     public Vector3[] armorBaseScales;
     public float armorRewardTimeS = -1f;
@@ -243,6 +242,10 @@ public sealed class CobraKingRig {
     // the swirl's pieces have settled
     public bool isArmorBadgeOn;
     // the hud's armor badge was last told to show
+    public bool isFirstThrowHintShown;
+    // the first-throw popup is up
+    public PopUpWorldLink firstThrowLink;
+    // its line to the first banana
     public bool isRewardShown;
     // the win's pause popup is up
     // cached references  ------------------------------------------------------

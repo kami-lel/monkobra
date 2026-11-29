@@ -92,17 +92,6 @@ public sealed class CobraKingArmor {
         rig.fruits[rig.goldenIndex].branch.SetActive(false);
     }
 
-    // dotted line from the first banana to the crown, until the 1st hit
-    public void BuildDots() {
-        rig.dots = new Transform[config.DotCount];
-        for (int i = 0; i < config.DotCount; i++) {
-            rig.dots[i] = rig.Feedback.CreatePrimitive(
-                PrimitiveType.Sphere, "HintDot" + i,
-                Vector3.one * config.DotRadiusU * 2f, Color.white
-            ).transform;
-        }
-    }
-
     // the golden crown worn while shielded: the king's crown model, alone on
     // the monkey's head
     public void BuildShieldRing() {
