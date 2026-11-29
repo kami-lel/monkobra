@@ -1,9 +1,6 @@
 # Monkobra CHANGELOG
 
 <!--
-Bug cobra king golden watermelon popup still wrong
-Bug boss fight ui not visible, existing bug; batch play builds it after the intro cut scene, not reproduced
-
 bug make leaderboard works
 fixme mpv ramping during normal gameplay
 todo lighting improvement
