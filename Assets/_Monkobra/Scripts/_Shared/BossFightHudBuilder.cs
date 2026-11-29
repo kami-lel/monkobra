@@ -314,37 +314,16 @@ public sealed class BossFightHudBuilder {
     }
 
     // the win's pause: dimmed screen, title, lines & a beating Continue
-    public GameObject CreateRewardPanel() {
-        Color gold = UIStyle.Gold;
-        RectTransform panel = CreateRect("RewardPanel", rig.rootRect);
-        Stretch(panel);
-        AddImage(panel, Tint(UIStyle.Background, 0.75f));
-        RectTransform crown = CreateRect("Crown", panel);
-        crown.anchoredPosition = new Vector2(0f, 190f);
-        crown.sizeDelta = new Vector2(84f, 84f);
-        Image crownImage = AddImage(crown, gold);
-        crownImage.sprite = DrawnCrown();
-        crownImage.preserveAspect = true;
-        rig.rewardTitle = CreateLabel("Title", panel, "", 84f, gold);
-        rig.rewardTitle.fontStyle = FontStyles.Bold;
-        PlaceLabel(rig.rewardTitle, new Vector2(0f, 100f),
-            new Vector2(1100f, 100f));
-        rig.rewardLine = CreateLabel("Line", panel, "", 42f, UIStyle.Cream);
-        PlaceLabel(rig.rewardLine, new Vector2(0f, 20f),
-            new Vector2(1100f, 60f));
-        rig.rewardDetail = CreateLabel(
-            "Detail", panel, "", 30f, Tint(UIStyle.Cream, 0.85f)
+    public GameObject CreateWinCatcher() {
+        RectTransform catcher = CreateRect("WinCatcher", rig.rootRect);
+        Stretch(catcher);
+        Image image = AddImage(catcher, Tint(Color.black, 0f));
+        image.raycastTarget = true;
+        catcher.gameObject.AddComponent<Button>().onClick.AddListener(
+            () => onContinueClicked?.Invoke()
         );
-        PlaceLabel(rig.rewardDetail, new Vector2(0f, -30f),
-            new Vector2(1100f, 44f));
-        GameObject button = CreateButton(
-            "Continue", panel, "Continue  [Space]",
-            gold, new Vector2(0f, -120f),
-            () => onContinueClicked?.Invoke(), "Continue", UIStyle.Brown
-        );
-        rig.rewardButton = (RectTransform)button.transform;
-        panel.gameObject.SetActive(false);
-        return panel.gameObject;
+        catcher.gameObject.SetActive(false);
+        return catcher.gameObject;
     }
 
     // a dark plate w/ a gold crown & GOLDEN CROWN

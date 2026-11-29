@@ -357,38 +357,43 @@ public class BossFightHud: MonoBehaviour {
     /// </summary>
     public event System.Action CoursePageClicked;
 
-    /// <summary>Raised when the reward panel's Continue button is clicked.
-    /// </summary>
+    /// <summary>Raised when the screen is tapped or clicked while the win
+    /// popup is up.</summary>
     public event System.Action ContinueClicked;
 
     /// <summary>
-    /// Shows the win's reward panel over a dimmed screen: a gold title, the
-    /// reward line, a small detail line & a Continue (Space) button.
+    /// Shows the win as a popup over the live scene: a gold title, the
+    /// reward line & a small detail line, held till
+    /// <see cref="HideWinPopUp"/>. The whole screen takes the tap that goes
+    /// on.
     /// </summary>
-    public void ShowRewardPanel(string title, string line, string detail) {
+    public void ShowWinPopUp(string title, string line, string detail) {
         if (rig.rootRect == null) {
             return;
         }
-        if (rig.rewardPanel == null) {
-            rig.rewardPanel = builder.CreateRewardPanel();
+        if (rig.winCatcher == null) {
+            rig.winCatcher = builder.CreateWinCatcher();
         }
-        rig.rewardTitle.text = title;
-        rig.rewardLine.text = line;
-        rig.rewardDetail.text = detail;
-        rig.rewardPanel.SetActive(true);
+        rig.winCatcher.SetActive(true);
         rig.rewardAgeS = 0f;
+        if (PopUpManager.I != null) {
+            PopUpManager.I.Show(PopUpId.BossWin, title, line, detail);
+        }
     }
 
-    /// <returns>if the win's panel has played in far enough to be closed, so
+    /// <returns>if the win popup has played in far enough to be closed, so
     /// a Space still mashed from the fight never skips it</returns>
-    public bool IsRewardReady => rig.rewardPanel != null
-        && rig.rewardPanel.activeSelf
+    public bool IsWinReady => rig.winCatcher != null
+        && rig.winCatcher.activeSelf
         && rig.rewardAgeS >= REWARD_READY_S;
 
-    /// <summary>Hides the win's reward panel.</summary>
-    public void HideRewardPanel() {
-        if (rig.rewardPanel != null) {
-            rig.rewardPanel.SetActive(false);
+    /// <summary>Hides the win popup.</summary>
+    public void HideWinPopUp() {
+        if (rig.winCatcher != null) {
+            rig.winCatcher.SetActive(false);
+        }
+        if (PopUpManager.I != null) {
+            PopUpManager.I.Hide(PopUpId.BossWin);
         }
     }
 
@@ -825,7 +830,7 @@ public class BossFightHud: MonoBehaviour {
         motion.UpdateFlash();
         motion.UpdateAd();
         motion.UpdateArmorBadge();
-        motion.UpdateRewardPanel();
+        motion.UpdateWinCatcher();
         if (rig.bannerHideTime > 0f
             && Time.unscaledTime >= rig.bannerHideTime) {
             rig.bannerHideTime = -1f;

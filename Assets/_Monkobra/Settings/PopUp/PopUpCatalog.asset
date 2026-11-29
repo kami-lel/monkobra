@@ -391,3 +391,22 @@ MonoBehaviour:
     icon: {fileID: 0}
     keyboardHintController: {fileID: 9100000, guid: d5a3e4b6c7d84930a1e2f3a4b5c6d7e8, type: 2}
     touchHintController: {fileID: 9100000, guid: e6b4f5c7d8e95a41b2f3a4b5c6d7e8f9, type: 2}
+  - id: 21
+    kind: 0
+    message: "<size=150%><b>{0}</b></size>\n<color=#FFF2D2>{1}</color>\n<size=65%><color=#FFF2D2>{2}</color></size>\n\n<size=70%>Continue  [Space]</size>"
+    touchMessage: "<size=150%><b>{0}</b></size>\n<color=#FFF2D2>{1}</color>\n<size=65%><color=#FFF2D2>{2}</color></size>\n\n<size=70%>Tap to continue</size>"
+    fontSize: 40
+    textColor: {r: 0.9372549, g: 0.7137255, b: 0.3019608, a: 1}
+    showS: 0
+    fadeInS: 0.3
+    fadeOutS: 0.3
+    pulseHz: 0
+    priority: 10
+    isRunOnly: 0
+    isOncePerScene: 0
+    isUnscaled: 1
+    anchorY: 0.5
+    offsetY: 0
+    icon: {fileID: 0}
+    keyboardHintController: {fileID: 0}
+    touchHintController: {fileID: 0}

@@ -31,7 +31,7 @@ The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md
 | W, S or Up, Down; mouse hover (menus) | move the highlight |
 | Space, E, Enter or click (menus) | confirm |
 | Esc or P (level selection) | back to the title |
-| Space, E or Enter (boss revive offer, ad, reward panel) | watch the ad, skip the ad, continue |
+| Space, E or Enter (boss revive offer, ad, win popup) | watch the ad, skip the ad, continue |
 | R (boss revive offer) | give up |
 
 Every confirm key works everywhere a confirm is asked; Space is the one the hints teach. The course page button of the boss ad is clicked or tapped, never keyed. The full scheme is in [Input](docs/input-doc.md).

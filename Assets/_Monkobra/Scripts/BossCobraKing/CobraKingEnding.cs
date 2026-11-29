@@ -341,7 +341,7 @@ public sealed class CobraKingEnding {
     public void FinishWithReward() {
         rig.phase = CobraKingPhase.Rewarding;
         rig.hasShield = true;
-        rig.isRewardPanelShown = false;
+        rig.isRewardShown = false;
         // the armor swirls in onto the monkey, then a badge keeps it in view
         // & the game pauses on the reward till the player goes on
         rig.armorRewardTimeS = 0f;
@@ -350,25 +350,25 @@ public sealed class CobraKingEnding {
         rig.hud.SetPrompt(false, Vector3.zero);
     }
 
-    // once the swirl is done, time stops on the reward panel; the confirm
+    // once the swirl is done, time stops on the win popup; the confirm
     // action or its button goes on
     public void UpdateRewardPause(RunController game) {
-        if (!rig.isRewardPanelShown) {
+        if (!rig.isRewardShown) {
             if (rig.armorRewardTimeS >= 0f) {
                 return;
             }
-            rig.isRewardPanelShown = true;
-            rig.hud.ShowRewardPanel(config.WinTitle, config.WinLine,
+            rig.isRewardShown = true;
+            rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,
                 config.WinDetailLine);
         }
-        // a pause & resume would run the game under the panel otherwise
+        // a pause & resume would run the game under the popup otherwise
         Time.timeScale = 0f;
         if (game.IsPaused) {
             return;
         }
         // only once the win has played in, so a Space mashed in the fight
         // never skips it
-        if (rig.hud.IsRewardReady && WasPressed(config.ConfirmAction)) {
+        if (rig.hud.IsWinReady && WasPressed(config.ConfirmAction)) {
             ContinueAfterReward();
         }
     }
@@ -389,10 +389,10 @@ public sealed class CobraKingEnding {
     }
 
     public void ContinueAfterReward() {
-        if (rig.phase != CobraKingPhase.Rewarding || !rig.isRewardPanelShown) {
+        if (rig.phase != CobraKingPhase.Rewarding || !rig.isRewardShown) {
             return;
         }
-        rig.hud.HideRewardPanel();
+        rig.hud.HideWinPopUp();
         Time.timeScale = 1f;
         rig.phase = CobraKingPhase.Done;
         onFightEnded?.Invoke();
@@ -457,7 +457,7 @@ public sealed class CobraKingEnding {
         rig.arenaBranchSpots.Clear();
         rig.arenaBranchFruits.Clear();
         rig.goldenIndex = -1;
-        rig.isRewardPanelShown = false;
+        rig.isRewardShown = false;
         rig.isReturningToStart = false;
         rig.hasWarnedChase = true;
         if (rig.cameraFraming != null) {

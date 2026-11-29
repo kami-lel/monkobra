@@ -243,8 +243,8 @@ public sealed class CobraKingRig {
     // the swirl's pieces have settled
     public bool isArmorBadgeOn;
     // the hud's armor badge was last told to show
-    public bool isRewardPanelShown;
-    // the win's pause panel is up
+    public bool isRewardShown;
+    // the win's pause popup is up
     // cached references  ------------------------------------------------------
     public CobraKingBody body;
     public BossFightHud hud;

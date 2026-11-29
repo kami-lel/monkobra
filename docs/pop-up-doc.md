@@ -26,7 +26,7 @@ Each popup is one entry of `Settings/PopUp/PopUpCatalog`; open the asset and edi
 - Text: `message`, with a `{0}` slot for a value the caller passes, and `touchMessage` for the touch wording (blank keeps `message`)
 - Look: `fontSize` and `textColor`: Cream for plain text, a signal color (cobra orange, frozen blue) where it means something; the [UI Style](ui-style-doc.md#plate) plate and the Baloo 2 font sit on the entity prefab, shared by all (Panel at alpha 0.55, so the monkey's arm shows through, and a Gold `Rim` child)
 - Position: `anchorY` (0 bottom, 1 top) and `offsetY`; the plate grows with the text
-- Timing: show time (0 stays until hidden), fade-in, fade-out, and pulse rate
+- Timing: show time (0 stays until hidden), fade-in, fade-out, and pulse rate; `isUnscaled` runs it on real time, for a popup over a frozen game
 - Rules: priority, run-only, once-per-scene
 - Icons: a `Fruit` popup's `icon` sprite, and the `keyboardHintPrefab` and `touchHintPrefab` of the animated hint, blank for none
 - Entity Parts: on `PopUp_Fruit`, the `Icon` size, the `Tail` text, and the `Line` color and width (`lineWidth` of `PopUpWorldLink`); on both entities the `HintIcon` slot
@@ -42,6 +42,7 @@ Each popup is one entry of `Settings/PopUp/PopUpCatalog`; open the asset and edi
 - Pause: timing follows `Time.deltaTime`, so a pause freezes a popup and a resume continues it
 - Holds: a popup with no show time, such as the web hint or a grab hint, stays until its owner calls `Hide`
 - Spider King tips: 4 held Message popups (`SpiderTipParry`, `SpiderTipMelon`, `SpiderTipDash`, `SpiderTipWebEscape`, priority 5, under the lesson's "Now!"), each w/ the animated key icon of the control style, shown & hidden by `SpiderKingTips`
+- Boss win: `BossWin` is the Cobra King's & Spider King's win, one Message popup (gold title, reward line, small detail line, Continue hint; args title, line, detail from the boss config) held at priority 10 until `BossFightHud.HideWinPopUp`; its definition ticks `isUnscaled`, so it fades in & out while the win freezes time; the hud adds an invisible full-screen tap target that raises `ContinueClicked`, the confirm action goes on too
 - Golden watermelon: `GoldenWatermelonFirst` is small plain gold text w/ its line to the melon, no icon or hold hint, shown only within `goldenMelonPopUpRadiusU` (`PlayerBalanceConfig`) of the melon
 
 ## Add a Popup
