@@ -40,6 +40,10 @@ public sealed class BossFightHudBuilder {
             return false;
         }
         rig.canvasRect = (RectTransform)canvas.transform;
+        if (Debug.isDebugBuild) {
+            Debug.Log("BossFightHud:\tbuilt on canvas " + canvas.name,
+                rig.owner);
+        }
         rig.canvasCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay
             ? null
             : canvas.worldCamera;
@@ -188,16 +192,26 @@ public sealed class BossFightHudBuilder {
     private const float HEART_RIM_SHARE = 0.08f;
     private const float HEART_FONT_SIZE = 26f;
 
+    // the game's UI canvas: the root canvas holding the screens; never the
+    // cut away bars canvas, which switches itself off w/ the bars
     public static Canvas FindRootCanvas() {
+        Canvas fallback = null;
         foreach (Canvas canvas in UnityEngine.Object.FindObjectsByType<Canvas>(
             FindObjectsSortMode.None
         )) {
-            if (canvas.isRootCanvas
-                && canvas.renderMode != RenderMode.WorldSpace) {
+            if (!canvas.isRootCanvas
+                || canvas.renderMode == RenderMode.WorldSpace
+                || canvas.name == CameraCutAway.BARS_CANVAS_NAME) {
+                continue;
+            }
+            if (FindChildNamed(canvas.transform, "Screen") != null) {
                 return canvas;
             }
+            if (fallback == null) {
+                fallback = canvas;
+            }
         }
-        return null;
+        return fallback;
     }
 
     public static Transform FindChildNamed(Transform parent, string part) {
