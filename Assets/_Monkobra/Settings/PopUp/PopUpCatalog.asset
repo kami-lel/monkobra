@@ -303,9 +303,9 @@ MonoBehaviour:
     touchHintController: {fileID: 0}
   - id: 16
     kind: 1
-    message: Golden watermelon! Grab it for a golden crown
+    message: Extra Life!
     touchMessage:
-    fontSize: 26
+    fontSize: 20
     textColor: {r: 0.9372549, g: 0.7137255, b: 0.3019608, a: 1}
     showS: 0
     fadeInS: 0.15
