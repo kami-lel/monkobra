@@ -372,5 +372,5 @@ Each repeat of a king in the hardcore run is a Loop, counted per king (`Hardcore
 
 - Mob tuning for the web escape and web geometry lives on scene components, not in a shared ScriptableObject; only the web density curve is in `WorldBalanceConfig`, and the falling cobra and great cobra numbers in `CobraBalanceConfig`
 - Stamina is not linked to branch hits
-- Hack key 5 (`HackPineappleSpawner.SpawnFallingCobra`) never calls `AttachToBranch`, so by the code its cobra stays hidden and never wakes
+- Hack key 3 (`HackPineappleSpawner.SpawnFallingCobra`) never calls `AttachToBranch`, so by the code its cobra stays hidden and never wakes
 - `GameplayScene`'s Canvas holds 2 objects named `ProgressBar`, the climb progress and the web escape bar, so look them up by path

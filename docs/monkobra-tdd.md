@@ -130,24 +130,24 @@ A WebGL player cannot reach `persistentDataPath` (it is a virtual IndexedDB file
 
 ## Hack Shortcuts
 
-Every dev key lives in one asset, `Settings/HackShortcuts/HackShortcutConfig.asset`, an instance of the `HackShortcutConfig` ScriptableObject: a list of entries, each a `HackAction`, a key, and a one-line description. Consumers look a key up with `GetKey(HackAction)` and skip it unless `HackShortcutConfig.IsActive`, which is true in a release build, so the keys work there as always, and in a development build or the Editor only once the hack layer is on. Hints and dev-only UI follow `HackShortcutConfig.AreHintsShown` instead, ie a development build or the Editor.
+Every dev key lives in one asset, `Settings/HackShortcuts/HackShortcutConfig.asset`, an instance of the `HackShortcutConfig` ScriptableObject: a list of entries, each a `HackAction`, a `HackGroup`, a key, and a one-line description. Consumers look a key up with `GetKey(HackAction)` and skip it unless `HackShortcutConfig.IsActive`, which is true in a release build, so the keys work there as always, and in a development build or the Editor only once the hack layer is on. Hints and dev-only UI follow `HackShortcutConfig.AreHintsShown` instead, ie a development build or the Editor.
 
 | Key | Action | Read by |
 | --- | --- | --- |
 | F1 | toggle `RunController.CobraNoClip`, the great cobra no longer kills | `RunController` |
 | F2 | toggle max energy: the stamina bar stays at max (`StaminaBarController.IsMaxStamina`) | `StaminaBarController` |
 | F3 | toggle the speed buff: climb up, climb down and orbit run at 5 times normal speed (`MonkeyController.IsSpeedBuff`) | `MonkeyController` |
-| 3 | spawn a pineapple branch straight above the monkey | `HackPineappleSpawner` |
-| 4 | spawn a coconut branch straight above the monkey | `HackPineappleSpawner` |
-| 5 | hang a dormant falling cobra above the monkey, it wakes and drops on it | `HackPineappleSpawner` |
-| 6 | stick a spider web on the trunk above the monkey | `HackPineappleSpawner` |
 | F4 | lock or unlock Hardcore, on the level selection (`ProgressStore`) | `LevelSelectScreen` |
-| F8 | download the analytics session report | `AnalyticsManager` |
-| F9 | close the analytics session and open a new file | `AnalyticsManager` |
-| F10 | save a mock analytics session file | `AnalyticsManager` |
+| F6 | download the analytics session report | `AnalyticsManager` |
+| F7 | close the analytics session and open a new file | `AnalyticsManager` |
+| F8 | save a mock analytics session file | `AnalyticsManager` |
+| 1 | spawn a pineapple branch straight above the monkey | `HackPineappleSpawner` |
+| 2 | spawn a coconut branch straight above the monkey | `HackPineappleSpawner` |
+| 3 | hang a dormant falling cobra above the monkey, it wakes and drops on it | `HackPineappleSpawner` |
+| 4 | stick a spider web on the trunk above the monkey | `HackPineappleSpawner` |
 | F12 | turn the hack layer on or off: this list on screen and every key above (dev build only, off when the game starts) | `HackShortcutPanel` |
 
-The keys group by use, in this order: F1~F3 cheats that toggle, 3~6 spawns, F4 progress, F8~F10 analytics, F12 the switch. F6, F7 and F11 stay free, and so do F5 and F11 for good, since F5 reloads and F11 fullscreens a WebGL page; only 10 F keys are usable, so the spawns keep the digits; 1~2 and 7~0 are free too. The old boss jump keys 1 and 2 are gone: the [Boss Dev Scenes](#boss-dev-scenes) replace them, and their `HackAction` values 3 and 12 stay unused, since the asset stores the numbers.
+The keys group by use, one `HackGroup` each, in this order: Cheats (F1~F3, toggles), Progress (F4), Analytics (F6~F8), Spawn (digits 1~4), Switch (F12). The asset lists the entries in that order, which is the help order, and `HackShortcutPanel` writes a heading (`CHEATS`, `PROGRESS`, `ANALYTICS`, `SPAWN`, `SWITCH`) whenever the group changes along the entries. F9 and F10 and digits 5~0 stay free. F5 and F11 are never bound, since F5 reloads and F11 fullscreens a WebGL page (`OnValidate` warns on either); only the F keys F1~F4, F6~F10 are usable, so the spawns take the digits. The old boss jump keys 1 and 2 are gone: the [Boss Dev Scenes](#boss-dev-scenes) replace them, and their `HackAction` values 3 and 12 stay unused, since the asset stores the numbers.
 
 `HackShortcutPanel` on a TMP text writes these lines from the asset in `Awake`, and hides its object unless `AreHintsShown`, ie outside a development build; inside one the text starts hidden, so it never covers the HUD in a playtest, and `ToggleHints` turns the hack layer on or off: one shared static state (`HackShortcutConfig.TryToggleLayer`, off at every play start) that shows the list and lets every other hack key run, so a tester never triggers one by accident. `ToggleHints` reads only when `AreHintsShown`, so it never works in a release build, where the other keys stay live. The state holds across scenes, and only one script per scene flips it: the gameplay scene's panel, or `LevelSelectScreen`, which has no panel. A new hack key is a new `HackAction` plus an entry in the asset.
 
