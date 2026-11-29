@@ -303,9 +303,9 @@ MonoBehaviour:
     touchHintController: {fileID: 0}
   - id: 16
     kind: 1
-    message: Golden watermelon! Grab it for a golden crown
+    message: Extra Life!
     touchMessage:
-    fontSize: 26
+    fontSize: 20
     textColor: {r: 0.9372549, g: 0.7137255, b: 0.3019608, a: 1}
     showS: 0
     fadeInS: 0.15
@@ -339,9 +339,9 @@ MonoBehaviour:
     touchHintController: {fileID: 9100000, guid: a8d6b7e9fa0b7c63d4b5c6d7e8f9a0b1, type: 2}
   - id: 18
     kind: 0
-    message: "Melon! Hold to grab it and throw it at the king"
-    touchMessage: "Melon! Touch and hold to throw it at the king"
-    fontSize: 36
+    message: Grab to Attack!
+    touchMessage: Grab to Attack!
+    fontSize: 24
     textColor: {r: 1, g: 0.9490196, b: 0.8235294, a: 1}
     showS: 0
     fadeInS: 0.15

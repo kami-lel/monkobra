@@ -116,6 +116,7 @@ public class MessagePopUp: MonoBehaviour {
             Debug.LogError("PopUp:\tfail to get Component: CanvasGroup", this);
         }
         rect = (RectTransform)transform;
+        tail = transform.Find("Tail");  // only the Fruit entity has one
     }
 
     private void OnEnable() {
@@ -179,6 +180,7 @@ public class MessagePopUp: MonoBehaviour {
     // cached references  ------------------------------------------------------
     private CanvasGroup canvasGroup;
     private RectTransform rect;
+    private Transform tail;
 
     // private methods  ########################################################
     // the entity takes the look of the popup about to show
@@ -191,6 +193,10 @@ public class MessagePopUp: MonoBehaviour {
             iconImage.sprite = shown.Icon;
             // a popup w/o a picture shows no icon box
             iconImage.gameObject.SetActive(shown.Icon != null);
+        }
+        // a Fruit popup w/o a picture, eg the golden melon, has no grab tail
+        if (tail != null) {
+            tail.gameObject.SetActive(shown.Icon != null);
         }
         if (hintSlot != null) {
             hintSlot.SetIcons(

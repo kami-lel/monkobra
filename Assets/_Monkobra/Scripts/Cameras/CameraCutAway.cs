@@ -26,6 +26,10 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CameraRigManager))]
 public class CameraCutAway: MonoBehaviour {
     // Public Members  #########################################################
+    /// <summary>Name of the bars' own canvas; a UI builder must never pick it
+    /// as the game's UI canvas, as it switches off w/ the bars.</summary>
+    public const string BARS_CANVAS_NAME = "CutAwayBars";
+
     /// <returns>if the camera is cut away from the monkey: the UI is hidden
     /// till the shot ends; the bars may start drawing out before that, as the
     /// camera starts back</returns>
@@ -115,7 +119,7 @@ public class CameraCutAway: MonoBehaviour {
     private readonly List<Canvas> hiddenCanvases = new List<Canvas>();
 
     private void Build() {
-        GameObject holder = new GameObject("CutAwayBars");
+        GameObject holder = new GameObject(BARS_CANVAS_NAME);
         holder.transform.SetParent(transform, false);
         canvas = holder.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
