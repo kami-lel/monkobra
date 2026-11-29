@@ -319,30 +319,30 @@ public sealed class BossFightHudBuilder {
         return catcher.gameObject;
     }
 
-    // a dark plate w/ a gold crown & GOLDEN CROWN
+    // a small gold crown just after the stamina bar, no plate or words
     public RectTransform CreateArmorBadge() {
-        Color gold = UIStyle.Gold;
         RectTransform badge = CreateRect("ArmorBadge", rig.rootRect);
-        badge.anchorMin = badge.anchorMax = badge.pivot = new Vector2(1f, 0f);
-        // left of the progress bar along the right edge
-        badge.anchoredPosition = new Vector2(-70f, 24f);
-        badge.sizeDelta = new Vector2(250f, 54f);
-        AddImage(badge, Tint(UIStyle.Panel, 0.85f));
-        RectTransform crown = CreateRect("Crown", badge);
-        crown.anchorMin = crown.anchorMax = new Vector2(0f, 0.5f);
-        crown.anchoredPosition = new Vector2(30f, 0f);
-        crown.sizeDelta = new Vector2(38f, 38f);
-        Image crownImage = AddImage(crown, gold);
+        badge.sizeDelta = new Vector2(ARMOR_CROWN_SIZE, ARMOR_CROWN_SIZE);
+        Image crownImage = AddImage(badge, UIStyle.Gold);
         crownImage.sprite = DrawnCrown();
         crownImage.preserveAspect = true;
-        TextMeshProUGUI label = CreateLabel(
-            "Label", badge, "GOLDEN CROWN", 24f, gold
-        );
-        RectTransform labelRect = label.rectTransform;
-        labelRect.anchorMin = new Vector2(0f, 0f);
-        labelRect.anchorMax = new Vector2(1f, 1f);
-        labelRect.offsetMin = new Vector2(52f, 0f);
-        labelRect.offsetMax = new Vector2(-8f, 0f);
+        Transform bar = FindChildNamed(rig.canvasRect, "StaminaBar");
+        if (bar is RectTransform barRect) {
+            // the bar's right edge, middle, wherever the scene put it
+            Vector3[] corners = new Vector3[4];
+            barRect.GetWorldCorners(corners);
+            Vector3 edge = (corners[2] + corners[3]) * 0.5f;
+            badge.anchorMin = badge.anchorMax = new Vector2(0.5f, 0.5f);
+            badge.pivot = new Vector2(0f, 0.5f);
+            Vector3 local = rig.rootRect.InverseTransformPoint(edge);
+            badge.anchoredPosition =
+                new Vector2(local.x + ARMOR_CROWN_GAP, local.y);
+        } else {
+            // no bar found: where the prefab puts it, top left
+            badge.anchorMin = badge.anchorMax = new Vector2(0f, 1f);
+            badge.pivot = new Vector2(0f, 0.5f);
+            badge.anchoredPosition = new Vector2(354f, -57f);
+        }
         badge.gameObject.SetActive(false);
         return badge;
     }
@@ -393,6 +393,8 @@ public sealed class BossFightHudBuilder {
     }
 
     private const float MONKEY_HEART_SIZE = 44f;
+    private const float ARMOR_CROWN_SIZE = 36f;
+    private const float ARMOR_CROWN_GAP = 14f;
     private const float MONKEY_HEART_GAP = 6f;
     private static readonly Color MONKEY_HEART_FULL = new Color(0.92f, 0.2f, 0.27f);
     private static readonly Color MONKEY_HEART_LOST = new Color(0.25f, 0.25f, 0.3f, 0.55f);

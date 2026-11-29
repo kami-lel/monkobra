@@ -408,8 +408,9 @@ public class BossFightHud: MonoBehaviour {
     }
 
     /// <summary>
-    /// Shows or hides the armor badge in the bottom right, kept up while the
-    /// monkey keeps the Golden Crown it won; it pops in when shown.
+    /// Shows or hides the armor badge, a small gold crown after the stamina
+    /// bar, kept up while the monkey keeps the Golden Crown it won; it pops
+    /// in when shown.
     /// </summary>
     public void ShowArmorBadge(bool isShown) {
         if (rig.rootRect == null) {
