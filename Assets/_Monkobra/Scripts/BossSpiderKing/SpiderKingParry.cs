@@ -59,7 +59,6 @@ public sealed class SpiderKingParry {
     // the lesson's frozen bullet or slash is batted back at once
     public void ParryFrozen() {
         rig.isTeachFrozen = false;
-        rig.hud.SetPrompt(false, Vector3.zero);
         if (rig.frozenShot != null && rig.frozenShot.wave != null) {
             SpiderKingShot shot = rig.frozenShot;
             rig.frozenShot = null;

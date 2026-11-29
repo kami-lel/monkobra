@@ -55,7 +55,7 @@ public sealed class BossFightHudRig {
     public const float CALL_AT_HEAD_S = 0.9f;
     public const float CALL_GLIDE_S = 0.6f;
     public const float POP_S = 0.9f;
-    // real s the win panel is up b4 it can be closed, so a Space still
+    // real s the win popup is up b4 it can be closed, so a Space still
     // mashed from the fight never skips it
     public const float REWARD_READY_S = 0.5f;
     public const float ARMOR_BADGE_POP_S = 0.45f;
@@ -94,7 +94,6 @@ public sealed class BossFightHudRig {
     public float nameIntroAgeS = -1f;
     public RectTransform speechRect;
     public TextMeshProUGUI speechLabel;
-    public KeyPromptWidget keyPrompt;
     public TextMeshProUGUI bannerLabel;
     public GameObject revivePanel;
     public TextMeshProUGUI reviveCountLabel;
@@ -127,12 +126,9 @@ public sealed class BossFightHudRig {
     public const float HEART_GRACE_S = 0.15f;
     public int monkeyHeartLostIndex = -1;
     public float monkeyHeartPopLeftS;
-    public GameObject rewardPanel;
+    // the invisible full-screen tap target under the win popup
+    public GameObject winCatcher;
     public float rewardAgeS;
-    public TextMeshProUGUI rewardTitle;
-    public TextMeshProUGUI rewardLine;
-    public TextMeshProUGUI rewardDetail;
-    public RectTransform rewardButton;
     public float armorBadgePopS;
     // pop-in time left; unscaled s
     public readonly Vector2 bannerCenterPosition = new Vector2(0f, 120f);

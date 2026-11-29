@@ -34,6 +34,9 @@ MonoBehaviour:
   - action: 7
     key: 46
     description: spawn spider web
+  - action: 13
+    key: 97
+    description: lock or unlock Hardcore (level select)
   - action: 8
     key: 101
     description: download report

@@ -60,7 +60,6 @@ public sealed class SpiderKingTeaching {
         rig.teach = next;
         rig.teachTimeS = 0f;
         rig.nextAttackTime = Time.time + config.TeachGapS;
-        rig.hud.SetPrompt(false, Vector3.zero);
     }
 
     public void Teach(string title, string line, Color color, float seconds) {

@@ -94,7 +94,8 @@ public class HackShortcutConfig: ScriptableObject {
 
     /// <summary>
     /// Flips the hack layer when the toggle key went down this frame, and so
-    /// the on-screen list w/ it. Call from one script only, the panel.
+    /// the on-screen list w/ it. Call from one script per scene only: the
+    /// panel, or the level selection screen, which has no panel.
     /// </summary>
     /// <returns>if the layer was flipped; never outside a development build
     /// </returns>

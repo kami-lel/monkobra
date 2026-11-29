@@ -26,12 +26,12 @@ The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md
 | W, S or Up, Down; mouse hover (pause and lose screens) | move the highlight over Resume, Restart, Exit (back to the level selection) |
 | Space, E, Enter or click (pause and lose screens) | confirm the highlighted option; on the lose screen with nothing highlighted, restart |
 | Space, E, Enter, click or tap (title) | open the intro comic the first time, then the level selection |
-| Space, E, Enter, click or tap (intro comic) | finish the panel, then turn the page |
-| Esc or P; Skip button (intro comic) | skip to the level selection |
+| Space, E, Enter, click or tap (intro comic) | tap: finish the panel, then turn the page; hold 1 s, also on the Skip button: skip to the level selection |
+| Esc or P (intro comic) | skip to the level selection at once |
 | W, S or Up, Down; mouse hover (menus) | move the highlight |
 | Space, E, Enter or click (menus) | confirm |
 | Esc or P (level selection) | back to the title |
-| Space, E or Enter (boss revive offer, ad, reward panel) | watch the ad, skip the ad, continue |
+| Space, E or Enter (boss revive offer, ad, win popup) | watch the ad, skip the ad, continue |
 | R (boss revive offer) | give up |
 
 Every confirm key works everywhere a confirm is asked; Space is the one the hints teach. The course page button of the boss ad is clicked or tapped, never keyed. The full scheme is in [Input](docs/input-doc.md).
@@ -40,11 +40,11 @@ Gamepad: left stick or D-pad moves, the north button grabs (a double-tap spends 
 
 Touch: the first touch switches the game to touch mode, a key press switches it back, and every on-screen hint follows. A joystick appears bottom left and moves the monkey. The rest of the screen is the Space key: hold anywhere to reach and release to grab, double-tap anywhere to spend a coconut, tap rapidly to break free of a web, tap to start the run from the tutorial. Menus, the pause and lose screens and the boss buttons are tapped like any button.
 
-Dev keys (their hints and the dev-only UI show only in development builds and the Editor; a release build keeps the keys live except F12): in a development build or the Editor F12 turns them on or off together with the on-screen list of these keys (off at start); F1 toggles the cobra no-clip cheat (the great cobra no longer kills), F2 toggles max energy (the stamina bar stays at max), F3 toggles a 3x speed buff, 3 spawns a pineapple branch above the monkey, 4 a coconut branch, 5 a falling cobra, 6 a spider web, F8 downloads the analytics session report, F9 starts a new analytics session, F10 saves a mock session; the lose screen also shows a Download Analytics button, top right. The list lives in `HackShortcutConfig`, see [Hack Shortcuts](docs/monkobra-tdd.md#hack-shortcuts). The 2 boss fights are tested in the dev scenes `DEVBossCobraKingScene` and `DEVBossSpiderKingScene`, made by the Editor menu `Monkobra > Build Boss Dev Scenes`, see [Boss Dev Scenes](docs/monkobra-tdd.md#boss-dev-scenes). On a Mac laptop hold fn with the F key, since macOS takes F1 to F12 for system functions by default.
+Dev keys (their hints and the dev-only UI show only in development builds and the Editor; a release build keeps the keys live except F12): in a development build or the Editor F12 turns them on or off together with the on-screen list of these keys (off at start); F1 toggles the cobra no-clip cheat (the great cobra no longer kills), F2 toggles max energy (the stamina bar stays at max), F3 toggles a 3x speed buff, F4 on the level selection unlocks or re-locks Hardcore, 3 spawns a pineapple branch above the monkey, 4 a coconut branch, 5 a falling cobra, 6 a spider web, F8 downloads the analytics session report, F9 starts a new analytics session, F10 saves a mock session; the lose screen also shows a Download Analytics button, top right. The list lives in `HackShortcutConfig`, see [Hack Shortcuts](docs/monkobra-tdd.md#hack-shortcuts). The 2 boss fights are tested in the dev scenes `DEVBossCobraKingScene` and `DEVBossSpiderKingScene`, made by the Editor menu `Monkobra > Build Boss Dev Scenes`, see [Boss Dev Scenes](docs/monkobra-tdd.md#boss-dev-scenes). On a Mac laptop hold fn with the F key, since macOS takes F1 to F12 for system functions by default.
 
 ## Getting Started
 
-Open the repository folder through Unity Hub with Editor `6000.3.22f1` (Unity 6, URP), then open `TitleScene` and press Play (or open `GameplayScene` to start a run directly). Hardcore Mode unlocks after the Cobra King is beaten once; for testing use the Editor menu `Monkobra/Progress/Unlock Hardcore`. The game also runs in the browser from the WebGL export served by GitHub Pages; the builds are described in [Build](docs/build-doc.md).
+Open the repository folder through Unity Hub with Editor `6000.3.22f1` (Unity 6, URP), then open `TitleScene` and press Play (or open `GameplayScene` to start a run directly). Hardcore Mode unlocks after the Cobra King is beaten once; for testing press F4 on the level selection (in a development build or the Editor press F12 first). The game also runs in the browser from the WebGL export served by GitHub Pages; the builds are described in [Build](docs/build-doc.md).
 
 ### Testing the Coconut
 

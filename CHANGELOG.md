@@ -1,15 +1,8 @@
 # Monkobra CHANGELOG
 
 <!--
-Bug cobra king boss fight 1st watermelon tutorial, be popup like
 Bug cobra king golden watermelon popup still wrong
-Bug right below Golden Crown indicator during normal mode -> make a crown symbol after energy bar
-
-Fixme Cobra king kill screen no need as a screen as popup
-Fixme intro anime scene: long press (space or press) to skip, w/ the symbol on left of the button
-Fixme re-organize hack keys
-Fixme hack key to unlock hardcore, rm menu unlock progress
-Fixme clean up helper scripts
+Bug boss fight ui not visible, existing bug; batch play builds it after the intro cut scene, not reproduced
 
 bug make leaderboard works
 fixme mpv ramping during normal gameplay
@@ -103,6 +96,14 @@ todo add 3x fruit
 - Spider King web shot and wave show a thin danger path from the spider to
   the monkey, and the "Web!" sign rides it
 - Hardcore Mode scores 1.5x on every score (`ScoreConfig.hardcoreScoreScale`)
+- hold a confirm input (Space, E, Enter, click, touch) or the Skip button 1 s
+  to skip the intro comic: a ring fills left of "Hold to Skip", a release
+  cancels, a tap still turns the page, Esc / P skips at once
+  (`IntroComicConfig.skipHoldS`, `tapMaxS`)
+- hack key F4 on the level selection locks or unlocks Hardcore
+  (`HackAction.ToggleHardcoreLock`); F12 turns the hack keys on there too
+- Cobra King first-throw lesson: a popup w/ a line to the first banana, until
+  the first hit (`PopUpId.BossFirstThrow`)
 
 ### Changed
 
@@ -175,6 +176,12 @@ todo add 3x fruit
 - boss hit, parry and dodge points ramp by Loop like the defeat points
 - revive goes straight back into the fight, w/o a difficulty card: the Cobra
   King restarts at Loop 0 (EASY), the Spider King on the same Loop
+- both kings' wins show a held popup over the live scene (`PopUpId.BossWin`,
+  `isUnscaled` popups play while time is frozen); Space or a tap goes on; the
+  dimmed reward panel is gone
+- the kept Golden Crown shows as a small gold crown after the stamina bar, no
+  plate or "GOLDEN CROWN" words
+- hack keys list by use: cheats, spawns, progress, analytics, switch
 
 ##### Houdong Pan
 
@@ -210,6 +217,10 @@ todo add 3x fruit
 - hack keys 1 and 2, the jumps to the boss zone and to the Spider King: the
   boss dev scenes replace them
 - the revive's difficulty card, its EASY / NORMAL tags and choice fruits
+- Editor menu `Monkobra/Progress` (Unlock Hardcore, Reset Progress): hack key
+  F4 replaces it
+- the first-throw key prompt (`KeyPromptWidget`) and the dotted line to the
+  king: the first-throw popup replaces them
 
 ### Fixed
 

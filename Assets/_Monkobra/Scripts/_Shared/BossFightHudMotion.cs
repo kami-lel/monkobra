@@ -359,13 +359,11 @@ public sealed class BossFightHudMotion {
     }
 
     // the Continue button beats gently; time stands still, so unscaled
-    public void UpdateRewardPanel() {
-        if (rig.rewardPanel == null || !rig.rewardPanel.activeSelf) {
+    public void UpdateWinCatcher() {
+        if (rig.winCatcher == null || !rig.winCatcher.activeSelf) {
             return;
         }
         rig.rewardAgeS += Time.unscaledDeltaTime;
-        float beat = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f);
-        rig.rewardButton.localScale = Vector3.one * (1f + 0.06f * beat);
     }
 
     // the badge pops in big & settles; unscaled, so a pause never stalls it

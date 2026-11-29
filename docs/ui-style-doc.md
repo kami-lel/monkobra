@@ -76,7 +76,7 @@ Only the fonts and the buttons are built by Editor menus, never by editing prefa
 1. `Monkobra > Build > UI Fonts`: the two TMP font assets, the Title material, and the TMP default font; existing font assets are kept, since a rebuild would change their GUIDs
 2. `Monkobra > Build > UI Button Prefabs`: `MenuButton` and `IconButton`
 3. `Monkobra > Build > Title Screen`: the title picture, whose start prompt words take the loading page's font
-4. `Monkobra > Build > Intro Comic`: the comic's caption plate and Skip button
+4. `Monkobra > Build > Intro Comic`: the comic's caption plate, Skip button ("Hold to Skip") and its hold ring (a dim track w/ a Gold radial fill, on its left; the screen draws the ring sprite at runtime)
 
 The level selection, HUD, popups, tutorial, pause and lose screens and the leaderboard were restyled once with this look and now keep it in their prefabs; a new element follows this document by hand in the Editor, using the shared helpers of `UIStyleBuilder` where they fit. To change the character set, cut the fonts again from the Google Fonts variable `Baloo2[wght].ttf` with fontTools (instance at weight 600 and 800, then subset), delete the two SDF assets, and run step 1.
 
@@ -88,7 +88,7 @@ The level selection, HUD, popups, tutorial, pause and lose screens and the leade
 - Score: a [plate](#plate) 220×64 in the top-left safe margin, level with the pause button, a "Score" caption at its left and the number right-aligned (it grows leftward, away from the bonus feed on its right), Gold with the HudNumber material; the bonus numbers take that material too, in their per-reward colors
 - Popups: a [plate](#plate), as see-through as the old black one, so the monkey's reaching arm stays in sight behind a grab hint; plain text is Cream, while a popup's own signal color (a warning red, a frozen blue) stays
 - Tutorial: a dark Background wash, Baloo 2 words, keycaps
-- Hack key list: hidden when a scene starts, F12 shows or hides it (and turns the hack keys on or off)
+- Hack key list: hidden when a scene starts, F12 shows or hides it (and turns the hack keys on or off); the level selection has no list, but F12 turns the hack keys on there too, F4 locks or unlocks Hardcore
 
 ## Run Screens
 
@@ -96,6 +96,6 @@ The level selection, HUD, popups, tutorial, pause and lose screens and the leade
 - Lose: a near-opaque Background wash; the run card and the leaderboard are [plates](#plate) of one height (520), centered, and the key hint row sits at its true size under both, so nothing crowds the card at 4:3; on the card, "Game Over!" in the Title look, the final score in Gold with the HudNumber material, the rest in Cream, every line shrinking to fit its width; Restart and Exit are the same icon column as the pause screen; the dev-only Download Analytic button is a small `MenuButton` in the top-right safe margin
 - Leaderboard: a plate whose gold rim replaces the old gold top line, a Cream title, Divider rules, Cream rows on faint Cream stripes, the player's row in Gold on a Gold stripe, drawn Bold, ie ExtraBold
 - Boss fight hearts: while a fight runs the stamina bar is hidden (`StaminaBarBossHider`) and a row of the monkey's hearts takes its place, bottom left, each a 44 px heart (full red, a lost one dimmed with a pop), then a gold shield symbol after the hearts, shown only while armor is worn; `BossFightHudConfig` takes a heart and an armor sprite, blank draws a plain heart and a gold shield; the stamina bar carries no "Energy" label (its text component is disabled); the climb shows the stamina bar and the bottom right badge as before
-- Boss fight panels, built in code by `BossFightHud`: the win's reward panel, the revive card, the GOLDEN CROWN badge (a drawn gold crown, `UIStyle.Gold`, never a diamond; the same crown marks the hearts row & the flying armor), the health bar plate and the speech bubble take `UIStyle` colors (Background wash, Panel plates, Gold titles drawn Bold, Cream words, a Gold button with a Brown label for the main choice); the mock course ad keeps its own course colors, and the signal colors (health red, warning red, the EASY green) stay
+- Boss fight panels, built in code by `BossFightHud`: the revive card, the kept-crown mark (a small drawn gold crown, `UIStyle.Gold`, never a diamond, right after the stamina bar; the same crown marks the hearts row & the flying armor), the health bar plate and the speech bubble take `UIStyle` colors (Background wash, Panel plates, Gold titles drawn Bold, Cream words, a Gold button with a Brown label for the main choice); the mock course ad keeps its own course colors, and the signal colors (health red, warning red, the EASY green) stay
 
 Every screen is in the style; the tutorial's Noto Sans TC subset and the old popup plate sprite are gone, so Baloo 2 is the UI font, with BadaBoom, Chewy, Life Is Goofy, Anton and Creepster as accents on the text listed under Type, and LiberationSans left only as TMP's fallback for a glyph outside the set.

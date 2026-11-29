@@ -60,6 +60,32 @@ public static partial class UIStyleBuilder {
         return button;
     }
 
+    // the hold ring on the left of the Skip button: a dim track w/ a gold
+    // fill child; their ring sprite & radial fill are set by the screen at
+    // runtime
+    internal static Image MakeIntroSkipRing(Button skip, float size) {
+        RectTransform track = FindOrCreate("SkipRing", skip.transform);
+        track.anchorMin = track.anchorMax = new Vector2(0f, 0.5f);
+        track.pivot = new Vector2(1f, 0.5f);
+        track.sizeDelta = new Vector2(size, size);
+        track.anchoredPosition = new Vector2(-INTRO_SKIP_RING_GAP, 0f);
+        Image trackImage = GetOrAdd<Image>(track.gameObject);
+        Color dim = UIStyle.Cream;
+        dim.a = 0.35f;
+        trackImage.color = dim;
+        trackImage.raycastTarget = false;
+
+        RectTransform fill = FindOrCreate("Fill", track);
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = Vector2.one;
+        fill.offsetMin = fill.offsetMax = Vector2.zero;
+        Image fillImage = GetOrAdd<Image>(fill.gameObject);
+        fillImage.color = UIStyle.Gold;
+        fillImage.raycastTarget = false;
+        track.gameObject.SetActive(false);
+        return fillImage;
+    }
+
     // The plate: a rounded Panel fill, see-through, and a gold rim drawn by
     // its own child. Not an Outline effect: that repeats the whole fill
     // under it in gold, which shows through a see-through plate.
@@ -91,6 +117,8 @@ public static partial class UIStyleBuilder {
     // constants  ##############################################################
     // as the leaderboard's small SAVE button
     private const float INTRO_SKIP_SIZE = 22f;
+    // between the hold ring & the Skip button; canvas units
+    private const float INTRO_SKIP_RING_GAP = 10f;
     // Baloo 2's tall 1.6 line, tightened to the previews' 38 units at size 30
     private const float INTRO_CAPTION_LINE_SPACING = -30f;
 }

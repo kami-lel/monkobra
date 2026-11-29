@@ -25,4 +25,6 @@ public enum PopUpId {
     SpiderTipMelon,
     SpiderTipDash,
     SpiderTipWebEscape,
+    BossWin,
+    BossFirstThrow,
 }

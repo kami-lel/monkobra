@@ -712,9 +712,6 @@ public class CobraKingFightController: MonoBehaviour {
             rig.struggle.EscapeGainScale = config.WebEscapeGainScale;
         }
         // a later fight of the hardcore run's rush keeps the ones it has
-        if (rig.dots == null) {
-            armor.BuildDots();
-        }
         if (rig.armor == null) {
             armor.BuildShieldRing();
         }

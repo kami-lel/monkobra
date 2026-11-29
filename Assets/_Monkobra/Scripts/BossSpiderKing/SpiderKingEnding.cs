@@ -31,7 +31,6 @@ public sealed class SpiderKingEnding {
         rig.Teaching.HideLessonToasts();
         rig.hud.ClearCallOut();
         rig.hud.ClearWarnings();
-        rig.hud.SetPrompt(false, Vector3.zero);
         rig.isTimeBent = false;
         rig.isTeachFrozen = false;
         rig.frozenShot = null;
@@ -281,12 +280,12 @@ public sealed class SpiderKingEnding {
         }
         rig.hud.HideBossBar();
         // the gloves are only their effect, nothing worn: straight to the
-        // reward panel
-        rig.hud.ShowRewardPanel(config.WinTitle, config.WinLine,
+        // win popup
+        rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,
             config.WinDetailLine);
     }
 
-    // time stops on the reward panel till the player goes on
+    // time stops on the win popup till the player goes on
     public void UpdateRewardPause(RunController game) {
         Time.timeScale = 0f;
         if (game.IsPaused) {
@@ -294,7 +293,7 @@ public sealed class SpiderKingEnding {
         }
         // only once the win has played in, so a Space mashed in the fight
         // never skips it
-        if (rig.hud.IsRewardReady
+        if (rig.hud.IsWinReady
             && SpiderKingFeedback.WasPressed(config.ConfirmAction)) {
             ContinueAfterReward();
         }
@@ -304,7 +303,7 @@ public sealed class SpiderKingEnding {
         if (rig.phase != SpiderKingPhase.Rewarding) {
             return;
         }
-        rig.hud.HideRewardPanel();
+        rig.hud.HideWinPopUp();
         Time.timeScale = 1f;
         rig.phase = SpiderKingPhase.Done;
         rig.Arena.ClearMelons();

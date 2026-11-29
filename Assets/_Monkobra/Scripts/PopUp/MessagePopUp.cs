@@ -139,7 +139,9 @@ public class MessagePopUp: MonoBehaviour {
             return;
         }
 
-        float dt = Time.deltaTime;
+        float dt = definition.IsUnscaled
+            ? Time.unscaledDeltaTime
+            : Time.deltaTime;
         if (isHiding) {
             hideElapsedS += dt;
             if (definition.FadeOutS <= 0f

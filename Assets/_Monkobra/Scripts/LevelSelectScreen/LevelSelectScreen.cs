@@ -32,6 +32,10 @@ public class LevelSelectScreen: MonoBehaviour {
     [Tooltip("goes back to the title, the UI/Cancel action (Esc, P)")]
     private InputActionReference cancelAction;
 
+    [SerializeField]
+    [Tooltip("the dev keys: one flips the Hardcore lock, and the hack layer toggle works here, as this scene has no hack key list")]
+    private HackShortcutConfig hackShortcuts;
+
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
         // Inspector Assignment Guard  -----------------------------------------
@@ -72,11 +76,7 @@ public class LevelSelectScreen: MonoBehaviour {
     }
 
     private void Start() {
-        bool isUnlocked = ProgressStore.IsHardcoreUnlocked;
-        hardcoreButton.interactable = isUnlocked;
-        if (hardcoreLockedHint != null) {
-            hardcoreLockedHint.gameObject.SetActive(!isUnlocked);
-        }
+        RefreshHardcoreLock();
 
         normalButton.onClick.AddListener(OnNormalClicked);
         hardcoreButton.onClick.AddListener(OnHardcoreClicked);
@@ -87,6 +87,7 @@ public class LevelSelectScreen: MonoBehaviour {
         if (cancelAction != null && cancelAction.action.WasPressedThisFrame()) {
             OnBackClicked();
         }
+        UpdateHackKeys();
     }
 
     private void OnDestroy() {
@@ -98,6 +99,38 @@ public class LevelSelectScreen: MonoBehaviour {
         }
         if (backButton != null) {
             backButton.onClick.RemoveListener(OnBackClicked);
+        }
+    }
+
+    // private methods  ########################################################
+    // the Hardcore button & its hint follow the saved unlock
+    private void RefreshHardcoreLock() {
+        bool isUnlocked = ProgressStore.IsHardcoreUnlocked;
+        hardcoreButton.interactable = isUnlocked;
+        if (hardcoreLockedHint != null) {
+            hardcoreLockedHint.gameObject.SetActive(!isUnlocked);
+        }
+    }
+
+    // the dev key flips the unlock at once; this scene has no hack key list,
+    // so it also turns the hack layer on, as the gameplay scene's list does
+    private void UpdateHackKeys() {
+        if (hackShortcuts == null) {
+            return;
+        }
+        hackShortcuts.TryToggleLayer();
+        if (!hackShortcuts.WasPressedThisFrame(HackAction.ToggleHardcoreLock)) {
+            return;
+        }
+        if (ProgressStore.IsHardcoreUnlocked) {
+            ProgressStore.ResetProgress();
+        } else {
+            ProgressStore.MarkBossBeaten();
+        }
+        RefreshHardcoreLock();
+        if (Debug.isDebugBuild) {
+            Debug.Log("LevelSelectScreen:\thack key: Hardcore unlocked: "
+                + ProgressStore.IsHardcoreUnlocked, this);
         }
     }
 

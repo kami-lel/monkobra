@@ -15,10 +15,6 @@ MonoBehaviour:
   flashS: 0.8
   speechShowS: 2.2
   speechOffset: {x: 0, y: 90}
-  promptOffset: {x: 0, y: 80}
-  hintIconLibrary: {fileID: 11400000, guid: e27beeef1cc5f1d43b77440b64477b1d, type: 2}
-  promptKeyboardController: {fileID: 9100000, guid: a3f1c2d4e5b64718a9c0d1e2f3a4b5c6, type: 2}
-  promptTouchController: {fileID: 9100000, guid: b4e2d3c5f6a74829bad1e2f3a4b5c6d7, type: 2}
   heartSprite: {fileID: 0}
   armorSprite: {fileID: 0}
   healthColor: {r: 0.85, g: 0.15, b: 0.15, a: 1}

@@ -129,8 +129,6 @@ MonoBehaviour:
   crownScaleOnMonkey: 0.55
   crownAboveMonkeyU: 1.3
   victoryDelayS: 0.8
-  dotCount: 12
-  dotRadiusU: 0.12
   goldenColor: {r: 0.9372549, g: 0.7137255, b: 0.3019608, a: 1}
   warningColor: {r: 1, g: 0.15, b: 0.15, a: 1}
   warningDimColor: {r: 0.45, g: 0.05, b: 0.05, a: 1}
