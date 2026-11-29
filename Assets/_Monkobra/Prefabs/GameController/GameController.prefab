@@ -60,7 +60,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b7e2c94a1d84f6e9c03d8a7e1f46b25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialSkipManager
-  isSkippingTutorialsAndCutscenes: 1
+  isSkippingTutorialsAndCutscenes: 0
   config: {fileID: 11400000, guid: b71e4c08d5a2493f8c6e0a1d9f32b574, type: 2}
 --- !u!114 &7245103388614930005
 MonoBehaviour:
@@ -86,7 +86,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a7fac77f07742fcb23e87beaee4108d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControlStyleManager
 --- !u!114 &7245103388614930007
 MonoBehaviour:
@@ -98,7 +98,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 123f487b13ad4baa916740a4c38c34b8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicManager
   climbLoop: {fileID: 8300000, guid: e8956245bce54b6a8173bf97dfb87c68, type: 3}
   bossLoop: {fileID: 8300000, guid: abdf387a30ed4b4287b399af217d4373, type: 3}
