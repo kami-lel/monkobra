@@ -2,6 +2,9 @@
 /// a dev/hack action bound to a key by <see cref="HackShortcutConfig"/>
 /// </summary>
 public enum HackAction {
+    // the values are the ones the config asset stores, so they stay fixed
+    // whatever the declaration order: 3 & 12 belonged to the boss jump keys,
+    // removed for the boss dev scenes, never reuse them
     /// <summary>toggles <see cref="RunController.CobraNoClip"/></summary>
     NoClip,
 
@@ -13,9 +16,21 @@ public enum HackAction {
     /// movement runs at 5 times its normal speed</summary>
     SpeedBuff,
 
-    // the values below are the ones the config asset stores, so they stay
-    // fixed: 3 & 12 belonged to the boss jump keys, removed for the boss dev
-    // scenes, never reuse them
+    /// <summary>flips the Hardcore unlock on the level selection: unlocks
+    /// it while locked, locks it again (<see cref="ProgressStore"/>) while
+    /// unlocked; it replaced the Editor menu Monkobra/Progress</summary>
+    ToggleHardcoreLock = 13,
+
+    /// <summary>downloads the analytics session report in the browser</summary>
+    DownloadReport = 8,
+
+    /// <summary>closes the analytics session and opens a new file</summary>
+    RestartSession = 9,
+
+    /// <summary>saves a mock analytics session file, for layout checks
+    /// </summary>
+    MockSession = 10,
+
     /// <summary>spawns a pineapple branch above the monkey</summary>
     SpawnPineapple = 4,
 
@@ -29,24 +44,9 @@ public enum HackAction {
     /// <summary>sticks a spider web on the trunk above the monkey</summary>
     SpawnSpiderWeb = 7,
 
-    /// <summary>downloads the analytics session report in the browser</summary>
-    DownloadReport = 8,
-
-    /// <summary>closes the analytics session and opens a new file</summary>
-    RestartSession = 9,
-
-    /// <summary>saves a mock analytics session file, for layout checks
-    /// </summary>
-    MockSession = 10,
-
     /// <summary>turns the hack layer on or off in a development build: the
     /// on-screen list of hack keys (<see cref="HackShortcutPanel"/>) and every
     /// other hack key, off when the game starts; never runs elsewhere
     /// </summary>
     ToggleHints = 11,
-
-    /// <summary>flips the Hardcore unlock on the level selection: unlocks
-    /// it while locked, locks it again (<see cref="ProgressStore"/>) while
-    /// unlocked; it replaced the Editor menu Monkobra/Progress</summary>
-    ToggleHardcoreLock = 13,
 }

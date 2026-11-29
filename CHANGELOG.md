@@ -102,6 +102,9 @@ todo add 3x fruit
   (`IntroComicConfig.skipHoldS`, `tapMaxS`)
 - hack key F4 on the level selection locks or unlocks Hardcore
   (`HackAction.ToggleHardcoreLock`); F12 turns the hack keys on there too
+- hack key list prints a heading per group (`HackGroup`: Cheats, Progress,
+  Analytics, Spawn, Switch); `HackShortcutConfig` warns on a key bound to F5
+  or F11
 - Cobra King first-throw lesson: a popup w/ a line to the first banana, until
   the first hit (`PopUpId.BossFirstThrow`)
 
@@ -181,7 +184,9 @@ todo add 3x fruit
   dimmed reward panel is gone
 - the kept Golden Crown shows as a small gold crown after the stamina bar, no
   plate or "GOLDEN CROWN" words
-- hack keys list by use: cheats, spawns, progress, analytics, switch
+- hack keys regrouped and re-keyed: F1~F3 cheats, F4 Hardcore lock, F6~F8
+  analytics (were F8~F10), spawns on digits 1~4 (were 3~6), F12 the switch;
+  F5 and F11 stay unbound (the browser takes them)
 
 ##### Houdong Pan
 

@@ -25,6 +25,10 @@ public class HackShortcutConfig: ScriptableObject {
         private HackAction action;
 
         [SerializeField]
+        [Tooltip("group the on-screen help files the key under")]
+        private HackGroup group;
+
+        [SerializeField]
         [Tooltip("key that triggers the action")]
         private Key key;
 
@@ -35,6 +39,9 @@ public class HackShortcutConfig: ScriptableObject {
         // Public Members  #####################################################
         /// <returns>action the key triggers</returns>
         public HackAction Action => action;
+
+        /// <returns>group the on-screen help files the key under</returns>
+        public HackGroup Group => group;
 
         /// <returns>key that triggers the action</returns>
         public Key Key => key;
@@ -55,7 +62,8 @@ public class HackShortcutConfig: ScriptableObject {
     /// build or the Editor</returns>
     public static bool AreHintsShown => Debug.isDebugBuild;
 
-    /// <returns>every hack key, in the order the help text lists them
+    /// <returns>every hack key, in the order the help text lists them;
+    /// keys of one <see cref="HackGroup"/> sit side by side
     /// </returns>
     public IReadOnlyList<Entry> Entries => entries;
 
@@ -131,6 +139,14 @@ public class HackShortcutConfig: ScriptableObject {
     private void OnValidate() {
         HashSet<Key> seen = new HashSet<Key>();
         foreach (Entry entry in entries) {
+            // a WebGL page: F5 reloads it, F11 fullscreens it
+            if (entry.Key == Key.F5 || entry.Key == Key.F11) {
+                Debug.LogWarning(
+                    "HackShortcutConfig:\tkey taken by the browser: "
+                        + entry.Key,
+                    this
+                );
+            }
             if (entry.Key != Key.None && !seen.Add(entry.Key)) {
                 Debug.LogWarning(
                     "HackShortcutConfig:\tkey bound twice: " + entry.Key,

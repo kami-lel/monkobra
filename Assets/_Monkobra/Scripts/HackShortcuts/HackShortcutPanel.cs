@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Fills the TMP text it sits on with one line per hack key, ie
-/// <c>F8: download the analytics session report</c>, so a tester can see what
-/// each dev key does. The list starts hidden, so it never covers the HUD in a
+/// Fills the TMP text it sits on with one line per hack key under a heading
+/// per <see cref="HackGroup"/>, ie <c>F6: download report</c>, so a tester can
+/// see what each dev key does. The list starts hidden, so it never covers the HUD in a
 /// playtest, and the <see cref="HackAction.ToggleHints"/> key turns the whole
 /// hack layer on or off, the list w/ it: while it is off no other hack key
 /// runs. Outside a development build the hints are off, so it switches its
@@ -71,13 +71,20 @@ public class HackShortcutPanel: MonoBehaviour {
     private TMP_Text label;
 
     // private methods  ########################################################
-    // one "key: description" line per entry
+    // a heading line whenever the group changes along the entries, then one
+    // "key: description" line per entry
     private string BuildHelpText() {
         StringBuilder sb = new StringBuilder();
+        HackGroup? group = null;
         foreach (HackShortcutConfig.Entry entry in hackShortcuts.Entries) {
-            if (sb.Length > 0) {
-                sb.Append('\n');
+            if (group != entry.Group) {
+                group = entry.Group;
+                if (sb.Length > 0) {
+                    sb.Append('\n');
+                }
+                sb.Append(group.ToString().ToUpperInvariant());
             }
+            sb.Append('\n');
             sb.Append(entry.Key).Append(": ").Append(entry.Description);
         }
         return sb.ToString();
