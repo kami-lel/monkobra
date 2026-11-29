@@ -25,6 +25,7 @@ Read these `docs/` files when their topic arises:
 - [Analytics](docs/analytics-doc.md): session reports, every recorded metric, and the tuning asset
 - [UI Style](docs/ui-style-doc.md): the logo-style palette, the Baloo 2 type scale, buttons, key icons, and the menus that apply them
 - [Build](docs/build-doc.md): the WebGL export, the three builds (WebGL for GitHub Pages, WebGL for itch.io, Windows) and their settings
+- [Leaderboard](docs/leaderboard-doc.md): the Firebase online leaderboard, its setup, rules, and local testing
 - [Work with Git](docs/work-with-git.md): the teammate git flow via GitHub Desktop (Chinese), the human twin of the Git Workflow below
 
 ## Layout & Naming
@@ -119,6 +120,7 @@ Teammates follow the human version in [Work with Git](docs/work-with-git.md) via
 - Update [Monkey Model](docs/monkey-model-doc.md) when the model, its climb cycle, arm IK, look back, tail, or outline changes
 - Update [Input](docs/input-doc.md) when a key, an action binding, or a control style rule changes, and the Controls table of the [README](README.md) with it
 - Update [Build](docs/build-doc.md) when the export steps, folder, or required Player Settings change
+- Update [Leaderboard](docs/leaderboard-doc.md) when the Firebase setup, the Firestore rules, or the leaderboard client changes
 - Update [UI Style](docs/ui-style-doc.md) when the palette, the fonts, the type scale, or a shared UI component changes
 - Update the [Technical Design Document](docs/monkobra-tdd.md) when the architecture, run lifecycle, tuning assets, input bindings, hack shortcuts, or conventions change
 - Update this file when commands or conventions change

@@ -1,6 +1,11 @@
 # Monkobra CHANGELOG
 
 <!--
+Fixme spider king actually shoot web
+Fixme spider king tutorial general mpv
+Fixme cobra king tutorial general mpv
+Fixme boss fight: add waiting period b/t cut scene & 1st attack
+Bug double crown after 1st boss fight
 bug make leaderboard works
 fixme mpv ramping during normal gameplay
 todo lighting improvement
