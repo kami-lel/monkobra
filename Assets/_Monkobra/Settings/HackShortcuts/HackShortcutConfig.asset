@@ -14,38 +14,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HackShortcutConfig
   entries:
   - action: 0
+    group: 0
     key: 94
     description: great cobra no kill
   - action: 1
+    group: 0
     key: 95
     description: max energy
   - action: 2
+    group: 0
     key: 96
     description: speed x3
   - action: 4
+    group: 3
     key: 43
     description: spawn pineapple
   - action: 5
+    group: 3
     key: 44
     description: spawn coconut
   - action: 6
+    group: 3
     key: 45
     description: spawn falling snake
   - action: 7
+    group: 3
     key: 46
     description: spawn spider web
   - action: 13
+    group: 1
     key: 97
     description: lock or unlock Hardcore (level select)
   - action: 8
+    group: 2
     key: 101
     description: download report
   - action: 9
+    group: 2
     key: 102
     description: new session
   - action: 10
+    group: 2
     key: 103
     description: mock session
   - action: 11
+    group: 4
     key: 105
     description: hack keys on/off, with this list
