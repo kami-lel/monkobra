@@ -255,7 +255,7 @@ public class SpiderWebWidget: MonoBehaviour {
     }
 
     // a white ring, 1 px soft at both edges, tinted by the Image color
-    private static Sprite BuildRingSprite(float thickness) {
+    public static Sprite BuildRingSprite(float thickness) {
         int size = RING_TEXTURE_PX;
         float center = (size - 1) * 0.5f;
         float outerR = size * 0.5f;

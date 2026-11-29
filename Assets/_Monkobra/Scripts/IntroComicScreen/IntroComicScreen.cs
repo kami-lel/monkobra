@@ -8,10 +8,11 @@ using UnityEngine.UI;
 /// the intro comic between the title and the level selection: the panels of
 /// <see cref="IntroComicConfig"/>, built under the stage at start, each easing
 /// its camera from one view to another while its cued layers move on their
-/// own. Space, E, Enter, a click or a tap (UI/StartPress) first lets a panel
-/// catch up to its end, so no pop or reveal is missed, then turns the page;
-/// after the last page, and on Esc or the Skip button, the level selection
-/// opens. It plays once a launch: it marks <see cref="TutorialItem.IntroComic"/>
+/// own. A tap of Space, E, Enter, a click or a touch (UI/StartPress) first
+/// lets a panel catch up to its end, so no pop or reveal is missed, then
+/// turns the page; holding it, or the Skip button, for SkipHoldS fills a ring
+/// on the left of the button and opens the level selection, a release before
+/// that cancels; after the last page, and on Esc, it opens too. It plays once a launch: it marks <see cref="TutorialItem.IntroComic"/>
 /// seen, so later title presses go straight to the menu. Runs on unscaled time.
 /// </summary>
 public class IntroComicScreen: MonoBehaviour {
@@ -67,8 +68,12 @@ public class IntroComicScreen: MonoBehaviour {
     private CanvasGroup nextHint;
 
     [SerializeField]
-    [Tooltip("skips to the level selection")]
+    [Tooltip("the Skip button; a hold on it skips, a tap does not")]
     private Button skipButton;
+
+    [SerializeField]
+    [Tooltip("the hold ring's fill, a child of its track on the left of Skip")]
+    private Image skipRingFill;
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
@@ -105,6 +110,7 @@ public class IntroComicScreen: MonoBehaviour {
             TutorialSkipManager.I.MarkSeen(TutorialItem.IntroComic);
         }
         BuildPanels();
+        ConfigureRing();
     }
 
     // the two actions are shared with the title and the level selection,
@@ -122,7 +128,6 @@ public class IntroComicScreen: MonoBehaviour {
             skipButton.navigation = new Navigation {
                 mode = Navigation.Mode.None
             };
-            skipButton.onClick.AddListener(Finish);
         }
 
         if (panels.Count == 0) {
@@ -155,15 +160,7 @@ public class IntroComicScreen: MonoBehaviour {
             Finish();
             return;
         }
-        if (nextAction.WasPressedThisFrame() && !IsPressOnSkipButton()) {
-            Advance();
-        }
-    }
-
-    private void OnDestroy() {
-        if (skipButton != null) {
-            skipButton.onClick.RemoveListener(Finish);
-        }
+        UpdateHold(dt);
     }
 
     // private members  ########################################################
@@ -204,6 +201,10 @@ public class IntroComicScreen: MonoBehaviour {
     private float fadeTime;
     private bool isCaptionSwapped;
     private bool isLeaving;
+    private bool isHolding;
+    private bool isHoldOnButton;
+    private float holdTimeS;
+    private const float RING_THICKNESS = 0.2f;
 
     // private methods  ########################################################
     // a hidden panel per config entry, its layers placed and posed
@@ -249,6 +250,66 @@ public class IntroComicScreen: MonoBehaviour {
             panel.Rect.gameObject.SetActive(false);
             panels.Add(panel);
         }
+    }
+
+    // a tap turns the page on release; a hold of SkipHoldS skips, its ring
+    // filling after a tap's grace; a release before that cancels
+    private void UpdateHold(float dt) {
+        if (nextAction.WasPressedThisFrame()) {
+            isHolding = true;
+            holdTimeS = 0f;
+            isHoldOnButton = IsPressOnSkipButton();
+        }
+        if (!isHolding) {
+            return;
+        }
+        if (nextAction.IsPressed()) {
+            holdTimeS += dt;
+            if (holdTimeS >= config.SkipHoldS) {
+                SetRing(0f);
+                Finish();
+                return;
+            }
+            float span = Mathf.Max(0.01f, config.SkipHoldS - config.TapMaxS);
+            SetRing((holdTimeS - config.TapMaxS) / span);
+            return;
+        }
+        // released: a tap on the page turns it, a tap on Skip does nothing
+        bool isTap = holdTimeS < config.TapMaxS;
+        isHolding = false;
+        holdTimeS = 0f;
+        SetRing(0f);
+        if (isTap && !isHoldOnButton) {
+            Advance();
+        }
+    }
+
+    // the ring is a Filled Image, which ignores fillAmount w/o a sprite, so
+    // its sprite is made here, as the web escape arc's is
+    private void ConfigureRing() {
+        if (skipRingFill == null) {
+            return;
+        }
+        Sprite ring = SpiderWebWidget.BuildRingSprite(RING_THICKNESS);
+        Image track = skipRingFill.transform.parent.GetComponent<Image>();
+        if (track != null) {
+            track.sprite = ring;
+        }
+        skipRingFill.sprite = ring;
+        skipRingFill.type = Image.Type.Filled;
+        skipRingFill.fillMethod = Image.FillMethod.Radial360;
+        skipRingFill.fillOrigin = (int)Image.Origin360.Top;
+        skipRingFill.fillClockwise = true;
+        SetRing(0f);
+    }
+
+    // shows the ring filled to 0~1, hides it at 0 or less
+    private void SetRing(float fill) {
+        if (skipRingFill == null) {
+            return;
+        }
+        skipRingFill.fillAmount = Mathf.Clamp01(fill);
+        skipRingFill.transform.parent.gameObject.SetActive(fill > 0f);
     }
 
     // a press first lets the panel catch up to its end, then turns the page

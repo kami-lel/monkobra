@@ -241,12 +241,15 @@ public static class IntroComicBuilder {
             slotData.ApplyModifiedPropertiesWithoutUndo();
 
             Button skip = UIStyleBuilder.MakeIntroSkipButton(
-                stage, SKIP_SIZE, "Skip"
+                stage, SKIP_SIZE, "Hold to Skip"
             );
             RectTransform skipRect = (RectTransform)skip.transform;
             skipRect.anchorMin = skipRect.anchorMax = Vector2.one;
             skipRect.pivot = Vector2.one;
             skipRect.anchoredPosition = new Vector2(-SKIP_MARGIN, -SKIP_MARGIN);
+
+            Image skipRingFill =
+                UIStyleBuilder.MakeIntroSkipRing(skip, SKIP_RING_SIZE);
 
             IntroComicScreen screen = root.AddComponent<IntroComicScreen>();
             SerializedObject screenData = new SerializedObject(screen);
@@ -264,6 +267,8 @@ public static class IntroComicBuilder {
             screenData.FindProperty("nextHint").objectReferenceValue =
                 hintGroup;
             screenData.FindProperty("skipButton").objectReferenceValue = skip;
+            screenData.FindProperty("skipRingFill").objectReferenceValue =
+                skipRingFill;
             screenData.ApplyModifiedPropertiesWithoutUndo();
 
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(
@@ -470,6 +475,7 @@ public static class IntroComicBuilder {
     private const float HINT_SIZE = 64f;
     private const float HINT_ICON_SCALE = 1.4f;
     private const float HINT_FROM_RIGHT = 64f;
-    private static readonly Vector2 SKIP_SIZE = new Vector2(156f, 64f);
+    private static readonly Vector2 SKIP_SIZE = new Vector2(236f, 64f);
+    private const float SKIP_RING_SIZE = 44f;
     private const float SKIP_MARGIN = 18f;
 }

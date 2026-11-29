@@ -78,6 +78,8 @@ public class IntroComicConfig: ScriptableObject {
     public float FadeS => fadeS;
     public float HintDelayS => hintDelayS;
     public float InputDelayS => inputDelayS;
+    public float SkipHoldS => skipHoldS;
+    public float TapMaxS => tapMaxS;
 
 #if UNITY_EDITOR
     /// <summary>the builder's way in; keeps the timings</summary>
@@ -108,4 +110,14 @@ public class IntroComicConfig: ScriptableObject {
     [Tooltip("unscaled seconds a press is ignored after load, so the press "
         + "that left the title does not turn the first page")]
     private float inputDelayS = 0.4f;
+
+    [SerializeField]
+    [Min(0.1f)]
+    [Tooltip("unscaled seconds a confirm press is held to skip the comic")]
+    private float skipHoldS = 1f;
+
+    [SerializeField]
+    [Min(0.05f)]
+    [Tooltip("a press released w/i this many unscaled seconds is a tap, which turns the page; held longer, the ring shows and a release cancels")]
+    private float tapMaxS = 0.25f;
 }
