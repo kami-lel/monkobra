@@ -44,4 +44,9 @@ public enum HackAction {
     /// other hack key, off when the game starts; never runs elsewhere
     /// </summary>
     ToggleHints = 11,
+
+    /// <summary>flips the Hardcore unlock on the level selection: unlocks
+    /// it while locked, locks it again (<see cref="ProgressStore"/>) while
+    /// unlocked; it replaced the Editor menu Monkobra/Progress</summary>
+    ToggleHardcoreLock = 13,
 }

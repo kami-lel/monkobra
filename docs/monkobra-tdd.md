@@ -59,7 +59,7 @@ Every scene change goes through `SceneNames.Load`, which resets the time scale a
 
 Run mode: `GameController.Mode` (`RunMode.Full` or `Hardcore`, set by `SceneNames.Load(SceneNames.GAMEPLAY, mode)` and kept across a restart) tells the gameplay scene how to behave. In `Hardcore` the run is a boss rush (`HardcoreBossRush`, see [Mobs](mob-doc.md#hardcore-boss-rush)): the Cobra King and the Spider King take turns every `hardcoreBossIntervalU` (100 u), each repeat a harder Loop, starting without armor as Normal Play does; the monkey and the great cobra climb at normal speed (`hardcoreSpeedScale`, 1); `RampedDifficultyManager` holds Normal Play's plateau (`PlateauValue`) from the starting zone exit on, w/o the fixed boss zones, each coming arena kept bare by its own extra zone; `HeightMarkerSystem` marks each next boss.
 
-Unlock store: `ProgressStore` keeps one `PlayerPrefs` flag, set once by `CobraKingFightController.Defeat`; the level selection greys Hardcore out until it is set. The Editor menu items `Monkobra/Progress/Unlock Hardcore` and `Monkobra/Progress/Reset Progress` flip it for testing.
+Unlock store: `ProgressStore` keeps one `PlayerPrefs` flag, set once by `CobraKingFightController.Defeat`; the level selection greys Hardcore out until it is set. The hack key F4 (`HackAction.ToggleHardcoreLock`, read by `LevelSelectScreen`) unlocks it, or locks it again, for testing.
 
 Personal copies of `GameplayScene` are allowed for experiments, see [AGENTS.md](../AGENTS.md#git-workflow).
 
@@ -141,14 +141,15 @@ Every dev key lives in one asset, `Settings/HackShortcuts/HackShortcutConfig.ass
 | 4 | spawn a coconut branch straight above the monkey | `HackPineappleSpawner` |
 | 5 | hang a dormant falling cobra above the monkey, it wakes and drops on it | `HackPineappleSpawner` |
 | 6 | stick a spider web on the trunk above the monkey | `HackPineappleSpawner` |
+| F4 | lock or unlock Hardcore, on the level selection (`ProgressStore`) | `LevelSelectScreen` |
 | F8 | download the analytics session report | `AnalyticsManager` |
 | F9 | close the analytics session and open a new file | `AnalyticsManager` |
 | F10 | save a mock analytics session file | `AnalyticsManager` |
 | F12 | turn the hack layer on or off: this list on screen and every key above (dev build only, off when the game starts) | `HackShortcutPanel` |
 
-The keys group by use: F1~F3 cheats that toggle, 3~6 spawns, F8~F10 analytics, F12 the switch. F4~F7 and F11 stay free, since F5 reloads and F11 fullscreens a WebGL page; 1~2 and 7~0 are free too. The old boss jump keys 1 and 2 are gone: the [Boss Dev Scenes](#boss-dev-scenes) replace them, and their `HackAction` values 3 and 12 stay unused, since the asset stores the numbers.
+The keys group by use, in this order: F1~F3 cheats that toggle, 3~6 spawns, F4 progress, F8~F10 analytics, F12 the switch. F6, F7 and F11 stay free, and so do F5 and F11 for good, since F5 reloads and F11 fullscreens a WebGL page; only 10 F keys are usable, so the spawns keep the digits; 1~2 and 7~0 are free too. The old boss jump keys 1 and 2 are gone: the [Boss Dev Scenes](#boss-dev-scenes) replace them, and their `HackAction` values 3 and 12 stay unused, since the asset stores the numbers.
 
-`HackShortcutPanel` on a TMP text writes these lines from the asset in `Awake`, and hides its object unless `AreHintsShown`, ie outside a development build; inside one the text starts hidden, so it never covers the HUD in a playtest, and `ToggleHints` turns the hack layer on or off: one shared static state (`HackShortcutConfig.TryToggleLayer`, off at every play start) that shows the list and lets every other hack key run, so a tester never triggers one by accident. `ToggleHints` reads only when `AreHintsShown`, so it never works in a release build, where the other keys stay live. The state holds across scenes, but only the gameplay scene's panel can flip it. A new hack key is a new `HackAction` plus an entry in the asset.
+`HackShortcutPanel` on a TMP text writes these lines from the asset in `Awake`, and hides its object unless `AreHintsShown`, ie outside a development build; inside one the text starts hidden, so it never covers the HUD in a playtest, and `ToggleHints` turns the hack layer on or off: one shared static state (`HackShortcutConfig.TryToggleLayer`, off at every play start) that shows the list and lets every other hack key run, so a tester never triggers one by accident. `ToggleHints` reads only when `AreHintsShown`, so it never works in a release build, where the other keys stay live. The state holds across scenes, and only one script per scene flips it: the gameplay scene's panel, or `LevelSelectScreen`, which has no panel. A new hack key is a new `HackAction` plus an entry in the asset.
 
 ### Boss Dev Scenes
 
@@ -418,7 +419,6 @@ The `Monkobra` menu is the one layout reference; every other doc names an item b
 | `Build` | `Outline Materials` | outline style asset & base materials |
 | `Build` | `Outline Prefab Wiring` | outline style & kind on the fruit & monkey prefabs |
 | `Build` | `Falling Cobra Body` | the falling cobra's skinned body mesh & prefab |
-| `Progress` | `Unlock Endless`, `Reset Progress` | the saved Endless unlock |
 | top level | `Report Trunk Scatter` | per-channel trunk scatter report |
 | top level | `Reset Leaderboard Emulator Identity` | forget the demo emulator's refresh token |
 
