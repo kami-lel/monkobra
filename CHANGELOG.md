@@ -231,6 +231,12 @@ todo add 3x fruit
 
 ##### Erik
 
+- Boss fight UI: no longer vanishes after the intro cut scene; it was built
+  on the cut away bars' canvas, which switches off with the bars, and now
+  always joins the game UI canvas
+- Watermelon popups: the golden watermelon reads "Extra Life!" and the Spider
+  King melon tip "Grab to Attack!", both smaller; a Fruit popup without an
+  icon hides its "then release to grab" tail
 - Spider King intro: legs keep walking while the king scuttles round the trunk,
   following its speed; new `EnterWalk` config sets the peak
 - first falling cobra no longer stalls the game: head template (about 0.6 s)

@@ -44,7 +44,9 @@ Each popup is one entry of `Settings/PopUp/PopUpCatalog`; open the asset and edi
 - Spider King tips: 4 held Message popups (`SpiderTipParry`, `SpiderTipMelon`, `SpiderTipDash`, `SpiderTipWebEscape`, priority 5, under the lesson's "Now!"), each w/ the animated key icon of the control style, shown & hidden by `SpiderKingTips`
 - Boss win: `BossWin` is the Cobra King's & Spider King's win, one Message popup (gold title, reward line, small detail line, Continue hint; args title, line, detail from the boss config) held at priority 10 until `BossFightHud.HideWinPopUp`; its definition ticks `isUnscaled`, so it fades in & out while the win freezes time; the hud adds an invisible full-screen tap target that raises `ContinueClicked`, the confirm action goes on too
 - First throw: `BossFirstThrow` is the Cobra King lesson, a Fruit popup (banana icon, animated hold-and-release hint) held by `CobraKingThrows.UpdateFirstThrowHint` on the first arena banana, its line running to the fruit, until the first hit; a seen or dev-skipped `CobraKingLesson` shows nothing
-- Golden watermelon: `GoldenWatermelonFirst` is small plain gold text w/ its line to the melon, no icon or hold hint, shown only within `goldenMelonPopUpRadiusU` (`PlayerBalanceConfig`) of the melon
+- Melon tip: `SpiderTipMelon` reads "Grab to Attack!", small, w/ the animated hold icon
+- Fruit tail: the `Tail` label of `PopUp_Fruit` ("then release to grab") shows only for a popup with an `icon`, so an icon-less Fruit popup is just its text & line
+- Golden watermelon: `GoldenWatermelonFirst` is the small plain gold text "Extra Life!" w/ its line to the melon, no icon, tail or hold hint, shown only within `goldenMelonPopUpRadiusU` (`PlayerBalanceConfig`) of the melon
 
 ## Add a Popup
 
