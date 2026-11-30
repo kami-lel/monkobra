@@ -21,8 +21,8 @@ public static class ProgressStore {
         PlayerPrefs.Save();
     }
 
-    /// <summary>if the main line is done: the Spider King, its last boss,
-    /// beaten in Normal Play at least once</summary>
+    /// <summary>if the main line counts as done: the Spider King, its last
+    /// boss, met (its fight begun) in Normal Play at least once</summary>
     public static bool IsMainLineDone => GetFlag(MAIN_LINE_DONE_KEY);
 
     /// <summary>records the main line done; saved at once</summary>
@@ -58,6 +58,7 @@ public static class ProgressStore {
         PlayerPrefs.DeleteKey(HARDCORE_GUIDE_SEEN_KEY);
         PlayerPrefs.DeleteKey(HARDCORE_PLAYED_KEY);
         PlayerPrefs.Save();
+        Achievements.ResetAll();
     }
 
     // private members  ########################################################

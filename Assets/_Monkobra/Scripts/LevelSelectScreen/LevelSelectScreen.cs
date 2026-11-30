@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// the mode menu: Normal Play, Hardcore Mode (locked until the Cobra King has
-/// been beaten once), and Back to the title
+/// been beaten once or the Spider King's fight reached), and Back to the title
 /// </summary>
 public class LevelSelectScreen: MonoBehaviour {
     // Inspector Fields  #######################################################
@@ -77,6 +77,9 @@ public class LevelSelectScreen: MonoBehaviour {
 
     private void Start() {
         RefreshHardcoreLock();
+        // the Achievements button at the top right, a copy of Normal Play,
+        // & its page
+        achievements = AchievementsMenu.Create(normalButton);
 
         normalButton.onClick.AddListener(OnNormalClicked);
         hardcoreButton.onClick.AddListener(OnHardcoreClicked);
@@ -85,7 +88,12 @@ public class LevelSelectScreen: MonoBehaviour {
 
     private void Update() {
         if (cancelAction != null && cancelAction.action.WasPressedThisFrame()) {
-            OnBackClicked();
+            // Esc closes the achievements page first
+            if (achievements != null && achievements.IsOpen) {
+                achievements.Close();
+            } else {
+                OnBackClicked();
+            }
         }
         UpdateHackKeys();
         UpdateNewGlow();
@@ -111,54 +119,47 @@ public class LevelSelectScreen: MonoBehaviour {
         if (hardcoreLockedHint != null) {
             hardcoreLockedHint.gameObject.SetActive(!isUnlocked);
         }
-        // till the first Hardcore run the button wears a NEW tag & shines,
-        // a pulsing gold glow behind it, so it draws the eye
+        // till the first Hardcore run the button wears a NEW tag & flashes
+        // its hover highlight, so it draws the eye
         bool isNew = isUnlocked && !ProgressStore.HasPlayedHardcore;
         RectTransform button = (RectTransform)hardcoreButton.transform;
         if (isNew && newTag == null) {
             newTag = CreateNewTag(button);
-            newGlow = CreateGlow(button);
+            newGlow = CreateGlow(hardcoreButton);
         }
         if (newTag != null) {
             newTag.gameObject.SetActive(isNew);
             newGlow.gameObject.SetActive(isNew);
         }
-        if (!isNew) {
-            button.localScale = Vector3.one;
-        }
     }
 
-    // a gold plate a bit bigger than the button, just behind it
-    private static Image CreateGlow(RectTransform button) {
+    // the button's own hover sprite (the cream ring & the lighter face) laid
+    // over it, under the label, faded in & out
+    private static Image CreateGlow(Button button) {
         RectTransform glow = BossFightHudBuilder.CreateRect("NewGlow",
-            button.parent);
-        glow.SetSiblingIndex(button.GetSiblingIndex());
-        Image image = BossFightHudBuilder.AddImage(glow, UIStyle.Gold);
+            button.transform);
+        glow.SetAsFirstSibling();
+        BossFightHudBuilder.Stretch(glow);
+        Image image = BossFightHudBuilder.AddImage(glow, Color.clear);
+        image.sprite = button.spriteState.selectedSprite;
+        image.type = Image.Type.Sliced;
+        if (button.targetGraphic is Image face) {
+            image.pixelsPerUnitMultiplier = face.pixelsPerUnitMultiplier;
+        }
         return image;
     }
 
-    // the glow pulses & the button breathes, in real time
+    // the highlight flashes, in real time
     private void UpdateNewGlow() {
         if (newGlow == null || !newGlow.gameObject.activeSelf) {
             return;
         }
-        RectTransform button = (RectTransform)hardcoreButton.transform;
-        RectTransform glow = newGlow.rectTransform;
-        glow.anchorMin = button.anchorMin;
-        glow.anchorMax = button.anchorMax;
-        glow.pivot = button.pivot;
-        glow.anchoredPosition = button.anchoredPosition;
-        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
-        glow.sizeDelta = button.sizeDelta
-            + Vector2.one * Mathf.Lerp(GLOW_PAD * 0.5f, GLOW_PAD, pulse);
-        Color color = UIStyle.Gold;
-        color.a = Mathf.Lerp(0.25f, 0.75f, pulse);
-        newGlow.color = color;
-        button.localScale = Vector3.one * Mathf.Lerp(1f, 1.05f, pulse);
+        float pulse = 0.5f - 0.5f * Mathf.Cos(Time.unscaledTime * GLOW_RATE);
+        newGlow.color = new Color(1f, 1f, 1f, pulse);
     }
 
-    // how far the glow reaches past the button at its pulse's top; px
-    private const float GLOW_PAD = 36f;
+    // how fast the highlight flashes; rad/s
+    private const float GLOW_RATE = 4f;
     private Image newGlow;
 
     // a tilted gold NEW! at the button's top right corner
@@ -178,6 +179,7 @@ public class LevelSelectScreen: MonoBehaviour {
     }
 
     private TMPro.TextMeshProUGUI newTag;
+    private AchievementsMenu achievements;
 
     // the dev key flips the unlock at once; this scene has no hack key list,
     // so it also turns the hack layer on, as the gameplay scene's list does

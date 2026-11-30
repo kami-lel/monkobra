@@ -114,6 +114,41 @@ public static class HardcoreBuffIcons {
         return king;
     }
 
+    /// <returns>an achievement's trophy in the same look: gold once
+    /// unlocked, a dim grey while locked</returns>
+    public static Sprite Trophy(bool isUnlocked) {
+        Sprite cached = isUnlocked ? goldTrophy : greyTrophy;
+        if (cached != null) {
+            return cached;
+        }
+        IconCanvas canvas = new IconCanvas(SIZE);
+        if (isUnlocked) {
+            DrawTrophy(canvas, GOLD, GOLD_DARK, new Color(1f, 0.92f, 0.65f));
+        } else {
+            DrawTrophy(canvas, new Color(0.45f, 0.45f, 0.42f),
+                new Color(0.33f, 0.33f, 0.3f), new Color(0.58f, 0.58f, 0.55f));
+        }
+        cached = canvas.ToSprite("Trophy " + (isUnlocked ? "Gold" : "Grey"));
+        if (isUnlocked) {
+            goldTrophy = cached;
+        } else {
+            greyTrophy = cached;
+        }
+        return cached;
+    }
+
+    /// <returns>a plain white round dot, eg an unread mark, tinted by its
+    /// image</returns>
+    public static Sprite Dot() {
+        if (dot == null) {
+            IconCanvas canvas = new IconCanvas(64);
+            canvas.Fill(p => Circle(p, Vector2.zero, 0.9f), Color.white,
+                false);
+            dot = canvas.ToSprite("Dot");
+        }
+        return dot;
+    }
+
     /// <returns>the frame color of a boon's kind: sky for the next fight
     /// only, gold for the whole run</returns>
     public static Color FrameOf(HardcoreBuffKind kind) {
@@ -129,6 +164,9 @@ public static class HardcoreBuffIcons {
     private static Sprite heart;
     private static Sprite monkey;
     private static Sprite king;
+    private static Sprite goldTrophy;
+    private static Sprite greyTrophy;
+    private static Sprite dot;
 
     private static readonly Color RIM_COLOR = new Color(0.21f, 0.13f, 0.09f);
     private static readonly Color HEART = new Color(0.92f, 0.2f, 0.27f);
@@ -343,6 +381,47 @@ public static class HardcoreBuffIcons {
                     - 0.025f,
                 q.y + 0.15f) * s;
         }, RIM_COLOR, false);
+    }
+
+    // a cup on a stem & a 2 step base, w/ handles, a shine & a star
+    private static void DrawTrophy(IconCanvas canvas, Color color,
+        Color dark, Color light) {
+        foreach (float x in new[] { -0.5f, 0.5f }) {
+            Vector2 handle = new Vector2(x, 0.3f);
+            canvas.Fill(p => Mathf.Abs(Circle(p, handle, 0.22f)) - 0.06f,
+                color);
+        }
+        canvas.Fill(p => Mathf.Min(
+            Mathf.Max(Circle(p, new Vector2(0f, 0.42f), 0.52f), p.y - 0.62f),
+            Box(p, new Vector2(0f, 0.62f), new Vector2(0.54f, 0.06f), 0.04f)),
+            color);
+        canvas.Fill(p => Box(p, new Vector2(0f, -0.22f),
+            new Vector2(0.09f, 0.2f), 0.03f), color);
+        canvas.Fill(p => Box(p, new Vector2(0f, -0.5f),
+            new Vector2(0.34f, 0.1f), 0.05f), dark);
+        canvas.Fill(p => Box(p, new Vector2(0f, -0.66f),
+            new Vector2(0.44f, 0.08f), 0.04f), dark);
+        canvas.Fill(p => Segment(p, new Vector2(-0.28f, 0.5f),
+            new Vector2(-0.22f, 0.2f), 0.05f), light, false);
+        Vector2 c = new Vector2(0.05f, 0.32f);
+        canvas.Fill(p => {
+            float d = float.MaxValue;
+            for (int k = 0; k < 10; k += 2) {
+                Vector2 tip = StarPoint(c, 0.2f, k);
+                Vector2 left = StarPoint(c, 0.2f, k + 9);
+                Vector2 right = StarPoint(c, 0.2f, k + 1);
+                d = Mathf.Min(d, Triangle(p, left, right, tip));
+                d = Mathf.Min(d, Triangle(p, c, left, right));
+            }
+            return d - 0.02f;
+        }, light, false);
+    }
+
+    // a star's outline points, a tip every even one, from the top
+    private static Vector2 StarPoint(Vector2 c, float r, int k) {
+        float angle = Mathf.PI * 0.5f + (k % 10) * Mathf.PI / 5f;
+        float radius = k % 2 == 0 ? r : r * 0.45f;
+        return c + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
     }
 
     // a straight cream arrow from a to b

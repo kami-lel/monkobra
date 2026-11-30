@@ -72,6 +72,7 @@ public class ScoreManager: MonoBehaviour {
         rewardScoreByKind[(int)RewardKind.Banana] += bananaPoints;
         // every other reward is a banana pickup
         BananaCollectedCount++;
+        Achievements.NoteBanana();
         NotifyIfChanged(oldScore);
         RewardAdded?.Invoke(RewardKind.Banana, bananaPoints);
         BananaCollected?.Invoke();

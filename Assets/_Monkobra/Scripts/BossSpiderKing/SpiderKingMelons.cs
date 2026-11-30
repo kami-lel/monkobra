@@ -20,6 +20,7 @@ public sealed class SpiderKingMelons {
     // a copy of the grabbed fruit arcs round the trunk to the spider,
     // spinning; on arrival it hits
     public void LaunchMelon(GameObject source, Vector3 from) {
+        Achievements.NoteAttack();
         GameObject copy = UnityEngine.Object.Instantiate(source);
         copy.transform.localScale = source.transform.lossyScale;
         SpiderKingFeedback.MakeDecor(copy);

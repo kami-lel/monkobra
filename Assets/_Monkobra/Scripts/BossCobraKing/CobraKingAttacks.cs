@@ -287,8 +287,10 @@ public sealed class CobraKingAttacks {
         if (rig.phase != CobraKingPhase.Fighting || rig.isReturningToStart) {
             return;
         }
+        Achievements.NoteKingHit();
         // the hardcore invincible boon: untouchable a while after a hit
         if (MonkeyHearts.IsInvulnerable) {
+            Achievements.NoteInvincibleDodge();
             return;
         }
         // a hardcore temporary armor takes it first, the same knock down
@@ -364,12 +366,14 @@ public sealed class CobraKingAttacks {
         rig.Feedback.SayNow(config.ApproachLine, CobraKingLinePriority.Urgent);
         if (rig.body.IsStriking) {
             KnockDown(rig.body.HeadCollider);
+            Achievements.NotePushed();
             return;
         }
         rig.body.StartStrike(rig.monkey.position, config.PushWindUpS, () => {
             if (rig.monkey.position.y > rig.body.LowestY - config.PushRangeU
                 - 1.5f) {
                 KnockDown(rig.body.HeadCollider);
+                Achievements.NotePushed();
             }
         });
     }

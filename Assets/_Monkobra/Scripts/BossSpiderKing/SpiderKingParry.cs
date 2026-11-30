@@ -222,6 +222,10 @@ public sealed class SpiderKingParry {
     // a batted back slash flies back at the spider & hurts it
     public void OnCrescentParried(SpiderKingCrescent crescent) {
         rig.hasSwingHit = true;
+        // one more of the row batted back, none let through b4 it
+        rig.slashParryRow++;
+        Achievements.NoteAttack();
+        Achievements.NoteSlashParried(rig.slashParryRow);
         crescent.isReflected = true;
         crescent.clashS = 0f;
         crescent.hasClashed = false;
@@ -494,6 +498,7 @@ public sealed class SpiderKingParry {
     // a hit stop, a gold flash & sparks; the ball turns gold & flies back
     public void OnParry(SpiderKingShot shot, Vector3 at) {
         rig.hasSwingHit = true;
+        Achievements.NoteAttack();
         shot.isReflected = true;
         shot.clashS = 0f;
         shot.clashFrom = at;
@@ -519,6 +524,7 @@ public sealed class SpiderKingParry {
             return;
         }
         rig.stunEndTime = Time.time + config.ParryStunS;
+        Achievements.NoteSpiderStuck();
         rig.Attacks.CancelAttack();
         rig.isDashing = false;
         rig.Attacks.StopSlashing();

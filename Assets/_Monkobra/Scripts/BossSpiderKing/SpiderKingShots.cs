@@ -229,6 +229,10 @@ public sealed class SpiderKingShots {
     }
 
     public void RemoveCrescent(SpiderKingCrescent crescent) {
+        // one let through breaks the row of parries
+        if (!crescent.isReflected) {
+            rig.slashParryRow = 0;
+        }
         ClearPath(ref crescent.path);
         foreach (Transform part in crescent.parts) {
             if (part != null) {
@@ -445,6 +449,10 @@ public sealed class SpiderKingShots {
                 RemoveShot(shot);
                 Vector3 landing = rig.monkey.position;
                 rig.Arena.PlaceWeb(rig.AngleOf(landing), landing.y);
+                // the shot web lands on an invincible monkey: it holds not
+                if (MonkeyHearts.IsInvulnerable) {
+                    Achievements.NoteInvincibleDodge();
+                }
             }
         }
     }

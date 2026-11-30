@@ -133,6 +133,7 @@ public class SpiderKingFightController: MonoBehaviour {
         }
         // the hardcore invincible boon: untouchable a while after a hit
         if (MonkeyHearts.IsInvulnerable) {
+            Achievements.NoteInvincibleDodge();
             return true;
         }
         if (damage.TryAbsorb()) {
@@ -517,6 +518,13 @@ public class SpiderKingFightController: MonoBehaviour {
         rig.entryPosition = rig.monkey.position;
         rig.entryRotation = rig.monkey.rotation;
         rig.phase = SpiderKingPhase.Fighting;
+        // the last boss of Normal Play met: Hardcore Mode unlocks (if the
+        // Cobra King's win has not already) & the main line counts as done, so
+        // the lose screen may point to it once (HardcoreGuide)
+        if (!rig.IsRush) {
+            ProgressStore.MarkBossBeaten();
+            ProgressStore.MarkMainLineDone();
+        }
         FightStarted?.Invoke();
 
         arena.MakeArenaBare();
@@ -554,6 +562,7 @@ public class SpiderKingFightController: MonoBehaviour {
         // the hardcore boons for the next fight take hold b4 its Loop &
         // health are read
         HardcoreBuffs.BeginFight();
+        Achievements.NoteFightBegun();
         rig.ResetLoop();
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;

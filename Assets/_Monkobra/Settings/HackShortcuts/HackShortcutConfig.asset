@@ -25,6 +25,10 @@ MonoBehaviour:
     group: 0
     key: 96
     description: speed x3
+  - action: 12
+    group: 0
+    key: 102
+    description: jump to spider king
   - action: 13
     group: 1
     key: 97
