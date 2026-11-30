@@ -59,6 +59,9 @@ MonoBehaviour:
   introToFirstAttackS: 2
   webShotWindUpS: 0.8
   webShotSpeedU: 20
+  webMorphStartShare: 0.15
+  webMorphEndScale: 1
+  webMorphBulletEndScale: 0.35
   dashCooldownS: 4.2
   dashWindUpS: 0.9
   dashLockS: 0.45

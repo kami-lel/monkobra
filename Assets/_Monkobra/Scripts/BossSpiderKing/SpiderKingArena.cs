@@ -504,6 +504,20 @@ public sealed class SpiderKingArena {
         });
     }
 
+    // a harmless copy of the laid web (no trap, no collider) for a flying
+    // shot to turn into, off & parented to the host, its rest scale given
+    public Transform BuildWebDecor(out Vector3 restScale) {
+        SpiderWebTrap template = LaidWebTemplate();
+        // built under the inactive holder, so nothing wakes b4 it is decor
+        SpiderWebTrap copy = UnityEngine.Object.Instantiate(
+            template, template.transform.parent, false);
+        SpiderKingFeedback.MakeDecor(copy.gameObject);
+        restScale = copy.transform.localScale;
+        copy.transform.SetParent(rig.host, false);
+        copy.gameObject.SetActive(false);
+        return copy.transform;
+    }
+
     // the web prefab once, kept under an inactive holder (so nothing of it
     // runs), its strand cubes merged into 1 mesh on its root: the same look
     // & trap in 2 objects & 1 draw instead of 158 & 157
