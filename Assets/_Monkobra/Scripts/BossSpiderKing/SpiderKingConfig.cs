@@ -166,6 +166,10 @@ public class SpiderKingConfig: ScriptableObject {
     /// <returns>share of that rest left at no health: weaker, faster</returns>
     public float MinRestShare => minRestShare;
 
+    /// <returns>wait after the intro cut scene (and after a reset) b4
+    /// the first attack; s</returns>
+    public float IntroToFirstAttackS => introToFirstAttackS;
+
     /// <returns>the charge b4 a web wave: the spider rears up, its
     /// body swells & a white orb gathers at its head; s</returns>
     public float WebShotWindUpS => webShotWindUpS;
@@ -654,6 +658,11 @@ public class SpiderKingConfig: ScriptableObject {
     [Tooltip("share of that rest left at no health: weaker, faster")]
     [Range(0.1f, 1f)]
     private float minRestShare = 0.4375f;
+
+    [SerializeField]
+    [Tooltip("wait after the intro cut scene b4 the first attack; s")]
+    [Min(0f)]
+    private float introToFirstAttackS = 2f;
 
     [Header("Web Wave")]
     [SerializeField]

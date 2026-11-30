@@ -56,6 +56,7 @@ MonoBehaviour:
   dashStartU: 5
   restS: 3.2
   minRestShare: 0.4375
+  introToFirstAttackS: 2
   webShotWindUpS: 0.8
   webShotSpeedU: 20
   dashCooldownS: 4.2
