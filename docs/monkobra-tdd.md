@@ -59,7 +59,7 @@ Every scene change goes through `SceneNames.Load`, which resets the time scale a
 
 Run mode: `GameController.Mode` (`RunMode.Full` or `Hardcore`, set by `SceneNames.Load(SceneNames.GAMEPLAY, mode)` and kept across a restart) tells the gameplay scene how to behave. In `Hardcore` the run is a boss rush (`HardcoreBossRush`, see [Mobs](mob-doc.md#hardcore-boss-rush)): the Cobra King and the Spider King take turns every `hardcoreBossIntervalU` (100 u), each repeat a harder Loop, starting without armor as Normal Play does; the monkey and the great cobra climb at normal speed (`hardcoreSpeedScale`, 1); `RampedDifficultyManager` holds Normal Play's plateau (`PlateauValue`) from the starting zone exit on, w/o the fixed boss zones, each coming arena kept bare by its own extra zone; `HeightMarkerSystem` marks each next boss.
 
-Unlock store: `ProgressStore` keeps one `PlayerPrefs` flag, set once by `CobraKingFightController.Defeat`; the level selection greys Hardcore out until it is set. The hack key F4 (`HackAction.ToggleHardcoreLock`, read by `LevelSelectScreen`) unlocks it, or locks it again, for testing.
+Unlock store: `ProgressStore` keeps `PlayerPrefs` flags: the Hardcore unlock, set once by `CobraKingEnding` on the Cobra King's defeat or by `SpiderKingFightController` when its fight begins in Normal Play, which also marks the main line done; the Hardcore guide seen and Hardcore played; the level selection greys Hardcore out until the unlock is set. The hack key F4 (`HackAction.ToggleHardcoreLock`, read by `LevelSelectScreen`) unlocks it, or locks it again, for testing.
 
 Personal copies of `GameplayScene` are allowed for experiments, see [AGENTS.md](../AGENTS.md#git-workflow).
 
@@ -235,7 +235,7 @@ Game balance numbers live in 3 assets plus the score config, split by what they 
 
 - Wiring: each reader holds an inspector field for every slice it needs, never more: `scoreConfig` on `ScoreManager`, `playerBalanceConfig` on `StaminaBarController`, `MonkeyController`, `CoconutManager`, and `CobraMotor` (hit stun only); `worldBalanceConfig` on `MonkeyController` (rough bark), `TreeSegmentController`, `RampedDifficultyManager`, `SpiderWebSpawner`, `RoughBarkSpawner`, and `CobraKingFightController` (boss fight); `cobraBalanceConfig` on `FallingCobraSpawner` and `CobraMotor`, each pointing at the one asset of its slice
 - Not Balance: the arm stroke and reach are in `MonkeyArmConfig`; climb build-up, exhaustion, idle recovery, orbit speed, and deceleration are in `MonkeyClimbConfig`; input actions are in `MonkeyInputConfig`; the leap's distance, speed curve, hand rise, and landing grace are in `PineappleLeapConfig`; branch radius, spacing, and retries stay in `BranchFruitPlacementConfig`; web radius, spacing, clearance, retries, and the test override stay on `SpiderWebSpawner`; cobra spawn radius, spacing, retries, and ambush height stay on `FallingCobraSpawner`, and its trigger and fall distances on the falling cobra prefab; the web escape grace and the throw start offset on `CoconutManager`; the height markers' interval, placement, look, and test override stay on `HeightMarkerSystem`
-- Retired: `GameConfig`, `ScoreConfig`, and `ScoreReward` were folded into the balance configs and removed
+- Retired: `GameConfig` and `ScoreReward` were folded into the balance configs and removed
 - Suffixes: `U` is world units, `S` is seconds, `Deg` is degrees, `PerU` is per world unit travelled
 
 The balance values in each section below are the current ones; change them in the asset, not in the section.
@@ -255,7 +255,7 @@ Climb speed builds up along `ClimbUpSpeedCurve` and `ClimbDownSpeedCurve` in `Se
 
 ## Tree
 
-The tree is a stack of static and dynamic trunk segments under a `TreeTop`, which carries no win zone: a run only loses.
+The tree is a stack of static and dynamic trunk segments with no win zone at its top: a run only loses.
 
 - Extent: `TreeManager` (singleton `I`) holds `MinY` and `MaxY`, 0 and 100 by default, from the finite tree; nothing reads them any more; `FallingCobraSpawner` takes each segment's pivot as the trunk axis
 - Climb Height: heights that drive difficulty are measured above the monkey's start y by `RampedDifficultyManager.GetClimbedYDistance`: branch density, banana chance, web chance, falling cobra chance, the score, and the trunk height markers. Nothing shifts the world origin; if something ever does, it only has to move `PlayerGameStartYPosition` along
@@ -343,7 +343,7 @@ One asset, `Inputs/InputSystem_Actions`, holds all bindings, referenced through 
 
 - `ControlStyleLabel`: one text under a keyboard and a touch wording, blank hides it; `Configure` sets both from code
 - `ControlStyleSwitch`: shows a keyboard group or a touch group of objects, eg the tutorial's keyboard icons and its touch guide, or a key icon that only a keyboard needs
-- `HintIconWidget`: shows the animated icon of a hint, one Animator controller per style (`Animations/InputIcons/`: `SpacePress`, `TouchTap`, each with a `_Double`, `_Hold`, and `_Rapid` controller, plus the keyboard-only `SpacePress` still `SpaceStill`) on the 2 icon entities of the `HintIconLibrary` (`Prefabs/InputIcons/InputIcon_Key`, `InputIcon_Touch`), scaled to a fit height under a holder, since the icon's Animator owns its root scale. An icon Animator uses Unscaled Time so it plays while a popup or the pause screen freezes time. `HintIconWidget.Create` builds one from code (it takes the library and the 2 controllers), as `KeyPromptWidget` does; popups, `CoconutHUD` and the boss prompt hold one
+- `HintIconWidget`: shows the animated icon of a hint, one Animator controller per style (`Animations/InputIcons/`: `SpacePress`, `TouchTap`, each with a `_Double`, `_Hold`, and `_Rapid` controller, plus the keyboard-only `SpacePress` still `SpaceStill`) on the 2 icon entities of the `HintIconLibrary` (`Prefabs/InputIcons/InputIcon_Key`, `InputIcon_Touch`), scaled to a fit height under a holder, since the icon's Animator owns its root scale. An icon Animator uses Unscaled Time so it plays while a popup or the pause screen freezes time. `HintIconWidget.Create` builds one from code (it takes the library and the 2 controllers); popups, `CoconutHUD` and the boss prompt hold one
 - `TutorialTouchCutout`: the touch tutorial's blue action area, 4 strips around a hole over the live `OnScreenStick`, found at runtime and laid out every frame; hides the tutorial's white overlay while shown
 - Scripts with their own wording subscribe themselves: `CoconutWidget` (`useHintText`, `useHintTouchText`), `MessagePopUp` (`touchMessage`, re-worded while a held popup shows); `BossFightHud` gives its runtime labels a `ControlStyleLabel`
 - `TouchControlsPanel` shows the touch controls only in Touch mode while the run is playable (tutorial, starting zone, playing; not paused, lost or won). `TouchControls` is the first child of the `UI` canvas, so every HUD element, popup and screen draws above it and takes its taps first

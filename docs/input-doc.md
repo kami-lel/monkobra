@@ -32,6 +32,8 @@ Four intents, the same in every screen. Each has one Preferred key and fixed Sup
 | Boss revive | watch the ad |
 | Boss ad | skip, once allowed |
 | Boss reward | continue |
+| Boon choice (Hardcore) | A, D or the arrows move between the 2 cards, Confirm picks one; a click or tap takes a card; keys wait 0.5 s after the win popup |
+| Hardcore guide | Continue: go to the mode menu |
 
 ### Move by Context
 
@@ -45,7 +47,7 @@ Four intents, the same in every screen. Each has one Preferred key and fixed Sup
 | Context | Back, Pause | Restart |
 | --- | --- | --- |
 | Intro comic | skip to level select (or hold the confirm inputs or the Skip button) | ➖ |
-| Level select | back to title | ➖ |
+| Level select | back to title; closes the Achievements page first when it is up | ➖ |
 | Climbing | pause | ➖ |
 | Pause screen | resume | restart run |
 | Lose screen | ➖ | restart run |

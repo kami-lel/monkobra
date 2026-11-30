@@ -53,7 +53,8 @@ graph TD
 3. spot a banana in a side's detection zone and decide whether the pause is worth it
 4. hold interact to reach, release when the hand overlaps the banana
 5. a hit restores stamina and scores points, a miss only costs time spent exposed; a pineapple scores no fruit points but also pulls the monkey up a set height, past every hazard on the way; a coconut, found higher up, scores double, restores no stamina, and is kept to freeze the cobra with a quick double-tap
-6. repeat until the cobra touches the monkey
+6. at 525 u the climb meets the Cobra King and at 1025 u the Spider King: a boss fight on its own rules, see [Boss Fights](#boss-fights)
+7. repeat until the cobra touches the monkey, or a fight takes the last heart
 
 ## Pressures
 
@@ -61,19 +62,29 @@ graph TD
 - Stamina: an empty bar does not end the run, it slows the upward climb, see [Technical Design Document](monkobra-tdd.md#stamina)
 - Attention: a reach slides the camera frame toward the banana's side, away from the branches and webs ahead
 
+## Boss Fights
+
+- Normal Play: the Cobra King waits at 525 u and the Spider King at 1025 u; each opens with a short cut scene, then the fight runs in a bare arena on the trunk until the king falls or the monkey's hearts run out; past the Spider King the climb goes on, endless
+- Hardcore Mode: a boss rush with a short climb between kings, a king every 100 u, each repeat a harder Loop; every win offers a choice of 2 boons
+- Hearts: a fight starts the monkey with 3 hearts (fewer in later Hardcore Loops); a fatal hit costs 1 heart, or the gold armor first, and flings the monkey back to the fight start
+- Revive: in Normal Play a lost fight offers an unlimited revive; Hardcore Mode has none
+- Details: [Mobs](mob-doc.md#cobra-king-boss), the [Game Design Document](monkobra-gdd.md#win-and-lose)
+
 ## Win and Lose
 
 - Win: none, the tree is endless
-- Lose: the cobra touches the monkey
+- Lose: the cobra touches the monkey on the climb, or a boss fight takes the monkey's last heart
 - Result: the loss ends the run and shows the final height and score
 
 ## Before and After a Run
 
 ```mermaid
 graph TD
-  Title[Title: Space, click or tap] --> Select[Level selection]
-  Select -->|Normal Play| Run[Run, boss fight included]
-  Select -->|Hardcore Mode, once the king is beaten| Hardcore[Run, no boss fight]
+  Title[Title: Space, click or tap] -->|first time a launch| Comic[Intro comic]
+  Comic -->|last page, Esc, Skip| Select[Level selection]
+  Title -->|later| Select
+  Select -->|Normal Play| Run[Run, both kings included]
+  Select -->|Hardcore Mode, once unlocked| Hardcore[Run, endless boss rush]
   Select -->|Back| Title
   Run --> Lose[Lose]
   Hardcore --> Lose
@@ -83,6 +94,6 @@ graph TD
   Lose -.->|from Hardcore| Hardcore
 ```
 
-- Start: the game opens on the title, then the level selection, where Normal Play or Hardcore Mode begins a run
+- Start: the game opens on the title, then the intro comic the first time a launch, then the level selection, where Normal Play or Hardcore Mode begins a run; Hardcore Mode unlocks once the Cobra King is beaten or the Spider King's fight reached, and a one-time card on the lose screen after that points to it
 - Restart: R restarts inside the same scene, so an Hardcore run restarts as Hardcore
 - Exit: the pause and lose screens each offer Exit, next to Restart (and Resume while paused), which returns to the level selection

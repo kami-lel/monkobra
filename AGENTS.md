@@ -46,12 +46,11 @@ Read these `docs/` files when their topic arises:
 
 Editor version is Unity `6000.3.22f1` (Unity 6, URP). Open the repository folder through Unity Hub. Builds (WebGL for GitHub Pages, WebGL for itch.io, Windows) are made from the Editor with the Build Profiles in [Build](docs/build-doc.md); scoped leaderboard checks are listed under Testing Instructions.
 
-## GitHub Pages WebGL Build
+## WebGL Builds
 
 Steps, folder rules, and required Player Settings are in [Build](docs/build-doc.md). Rules that always hold:
 
-- the export lives in `Monkobra/` at the repo root, never named `Build/` or `Builds/`, and is committed as-is
-- never hand-edit a file inside `Monkobra/`; re-export from Unity and re-commit instead
+- an export goes to `builds/Monkobra v<version>+<Target>`, which is gitignored: never commit a build, and never hand-edit a file inside one; re-export from Unity instead
 - Compression Format stays `Disabled`: GitHub Pages cannot set the `Content-Encoding` header a compressed export needs
 - Development Build is on for the WebGL profiles (`GithubPages`, `ItchIO`): the hack hints and dev-only UI show only in a development build, while the hack keys run in every release build, and in a development build once F12 turns the hack layer on
 - the loading page in `FitWindow/index.html` ends on the `TitleScreen` picture: its `LAYOUT` block and the table in `TitleScreenLayoutBuilder` are one 1280×720 layout over the `Sprites/TitleScreen/` art; change both together, then rebuild the prefab with `Monkobra > Build > Title Screen`, never by hand, see [Build](docs/build-doc.md#loading-page)
@@ -119,6 +118,8 @@ Teammates follow the human version in [Work with Git](docs/work-with-git.md) via
 - Update [Mobs](docs/mob-doc.md) when a cobra, branch, or web changes how it spawns, moves, or reacts to a touch, and the [Grab System](docs/grab-doc.md) when detection, reach, or release rules change
 - Update [Monkey Model](docs/monkey-model-doc.md) when the model, its climb cycle, arm IK, look back, tail, or outline changes
 - Update [Input](docs/input-doc.md) when a key, an action binding, or a control style rule changes, and the Controls table of the [README](README.md) with it
+- Update the [Gameplay Loop](docs/gameplay-loop-doc.md) when the run flow, a mode, or the way a run ends changes, and [Balance Design](docs/balance-doc.md) when a curve, the ramp, or the boss zone rules change
+- Update [Analytics](docs/analytics-doc.md) when a metric is added or a report section changes, and [PopUps](docs/pop-up-doc.md) when a popup rule or its definition fields change
 - Update [Build](docs/build-doc.md) when the export steps, folder, or required Player Settings change
 - Update [Leaderboard](docs/leaderboard-doc.md) when the Firebase setup, the Firestore rules, or the leaderboard client changes
 - Update [UI Style](docs/ui-style-doc.md) when the palette, the fonts, the type scale, or a shared UI component changes

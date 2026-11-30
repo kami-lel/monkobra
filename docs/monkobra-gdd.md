@@ -93,8 +93,11 @@ graph TD
   - Loop 0 is the EASY fight, reached only through Normal Play's revive card
 - Monkey Hearts: each boss fight starts the monkey with 3 hearts (fewer in later Hardcore Loops); a fatal fight hit is absorbed by gold armor first, else costs 1 heart, and the monkey flies back to the fight start; 0 hearts lose the fight; the climb keeps its old rules (a great cobra catch ends the run, gold armor saves once)
 - Revive: in Normal Play a lost fight offers an unlimited revive, with a choice of Loop 0 (EASY) or a retry of Loop 1; Hardcore Mode has no revive, so a lost fight ends the run
+- Boons: in Hardcore Mode the hearts carry over from fight to fight, and each win stops time on a choice of 2 boons, some lasting 1 fight, some the whole run; details in [Mobs](mob-doc.md#hardcore-boons)
+- Hardcore Score: every score in Hardcore Mode is multiplied by 1.5 (`ScoreConfig`'s `hardcoreScoreScale`)
+- Achievements: 22 feats unlock a toast & fill an Achievements page in the mode menu, a few hidden until earned; see [Technical Design Document](monkobra-tdd.md#achievements)
 - Climb Between Kings: in Hardcore Mode the climb holds Normal Play's plateau difficulty from the starting zone exit on, the same at every Loop; each fight arena is 40 u tall, so 60 u of real climbing separates two fights
-- Unlock: Hardcore Mode stays greyed out until the Cobra King has been beaten once, remembered on the player's device
+- Unlock: Hardcore Mode stays greyed out until the Cobra King has been beaten once or the Spider King's fight reached in Normal Play, remembered on the player's device; the first time the main line is done, a one-time card on the lose screen points to it
 
 ## Player Experience
 
