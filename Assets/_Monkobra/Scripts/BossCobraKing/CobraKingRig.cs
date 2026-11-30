@@ -128,7 +128,7 @@ public sealed class CobraKingRig {
     public CobraKingEnding Ending;
     public CobraKingFeedback Feedback;
     public CobraKingPhase phase = CobraKingPhase.Waiting;
-    // the endless run's boss rush: this fight's encounter (0, 2, 4, ...), -1
+    // the hardcore run's boss rush: this fight's encounter (0, 2, 4, ...), -1
     // outside the rush
     public int rushEncounter = -1;
     public CobraKingLoop loop;
@@ -137,6 +137,8 @@ public sealed class CobraKingRig {
         new Queue<CobraKingAttack>();
     public float loopTimeS;
     // rest time left
+    // if the next Intro loop is a fight's 1st, not a revive restart
+    public bool isIntroWaitPending;
     public float attackTimeS;
     // time into the running attack
     public float lockAngle;
@@ -174,8 +176,8 @@ public sealed class CobraKingRig {
     // the monkey has landed a first hit
     public bool hasShield;
     // the golden banana's shield is up
-    public bool isEndlessStart;
-    // the endless run skips the fight
+    public bool isHardcoreStart;
+    // the hardcore run skips the fight
     public bool hasThrown;
     // the first banana has been thrown
     public bool isReturningToStart;
@@ -192,13 +194,11 @@ public sealed class CobraKingRig {
     public Vector3 entryPosition;
     // monkey's pose when the fight began
     public Quaternion entryRotation;
-    public bool isChoosing;
-    // waiting for the first throw to pick a mode
-    public bool isEasy;
+    public int bossLoop = 1;
+    // if this fight plays Loop 0, the EASY fight
+    public bool isEasy => bossLoop == 0;
     public int maxHealth;
-    // the king's full health in the chosen mode
-    public readonly List<CobraKingArenaFruit> choices =
-        new List<CobraKingArenaFruit>();
+    // the king's full health in this fight's Loop
     public bool hasWon;
     public bool isFinisherWin;
     public float finisherTimeS;
@@ -236,15 +236,20 @@ public sealed class CobraKingRig {
     public readonly List<CobraKingMarker> markers = new List<CobraKingMarker>();
     public readonly List<CobraKingMinion> minions = new List<CobraKingMinion>();
     public Transform[] tail;
-    public Transform[] dots;
     public Transform[] armor;
     public Vector3[] armorBaseScales;
     public float armorRewardTimeS = -1f;
     // into the win swirl, -1 if none
     public bool hasArmorLanded;
     // the swirl's pieces have settled
-    public bool isRewardPanelShown;
-    // the win's pause panel is up
+    public bool isArmorBadgeOn;
+    // the hud's armor badge was last told to show
+    public bool isFirstThrowHintShown;
+    // the first-throw popup is up
+    public PopUpWorldLink firstThrowLink;
+    // its line to the first banana
+    public bool isRewardShown;
+    // the win's pause popup is up
     // cached references  ------------------------------------------------------
     public CobraKingBody body;
     public BossFightHud hud;
@@ -266,40 +271,101 @@ public sealed class CobraKingRig {
     public string ChoiceLine =>
         config.ArmorIntroLine + "\n" + config.ChooseLine;
 
-    public float BananaRespawnScale => Third >= 2
+    public float BananaRespawnScale => (Third >= 2
         ? config.BananaRespawnScaleByThird.y
         : Third >= 1
             ? config.BananaRespawnScaleByThird.x
-            : 1f;
+            : 1f);
 
     // easy mode warns a notch longer: its last third as normal's start; a
-    // later boss of the endless run's rush warns shorter
+    // later boss of the hardcore run's rush warns shorter
     public float WarnScale => (isEasy
         ? (Third >= 2 ? 1f : config.EasyWarnScale)
-        : (Third >= 2 ? config.FinalWarnScale : 1f)) * RushTimeScale;
+        : (Third >= 2 ? config.FinalWarnScale : 1f)) * LoopTimeScale;
 
-    /// <returns>if this fight is a boss of the endless run's rush</returns>
+    /// <returns>if this fight is a boss of the hardcore run's rush</returns>
     public bool IsRush => rushEncounter >= 0;
 
-    /// <returns>scale on the warnings & rests of a boss of the endless
-    /// run's rush, 1 outside it</returns>
-    public float RushTimeScale => IsRush
-        ? EndlessBossRush.TimeScale(rushEncounter) : 1f;
+    /// <returns>the Loop a fight plays unless EASY is picked: 1 on Normal, its
+    /// own in the hardcore run's rush</returns>
+    public int NormalLoop => IsRush
+        ? HardcoreBossRush.LoopOf(rushEncounter) + HardcoreBuffs.BossLoopBonus
+        : overrideLoop;
 
-    /// <returns>the king's full health on normal: more for a later boss of
-    /// the endless run's rush</returns>
-    public int BaseMaxHealth => Mathf.Max(1, Mathf.RoundToInt(
-        worldBalanceConfig.BossMaxHealth
-            * (IsRush ? EndlessBossRush.HealthScale(rushEncounter) : 1f)));
+    // the Loop a dev scene forces on its boss, 1 in the game
+    public int overrideLoop = 1;
+
+    /// <returns>hearts the monkey has in this fight: the config's at Loop 0 &
+    /// 1, fewer from Loop 2 on</returns>
+    public int HeartsNow => bossLoop < 2 ? worldBalanceConfig.MonkeyHeartCount
+        : Mathf.Max(1, Mathf.RoundToInt(
+            worldBalanceConfig.CobraKingLoopGrowth.hearts
+                .Evaluate(worldBalanceConfig.MonkeyHeartCount, bossLoop)));
+
+    /// <returns>scale on this fight's defeat points: 1 at Loop 0 & 1, more
+    /// from Loop 2 on</returns>
+    public float PointsScale => (bossLoop < 2 ? 1f
+        : Mathf.Max(1f, worldBalanceConfig.CobraKingLoopGrowth.points.Evaluate(1f, bossLoop)));
+
+    /// <summary>Plays the Normal Loop of this fight again.</summary>
+    public void ResetLoop() {
+        bossLoop = NormalLoop;
+    }
+
+    /// <returns>scale on the warnings & rests at Loop 2 and up, 1 before
+    /// </returns>
+    public float LoopTimeScale => (bossLoop < 2 ? 1f
+        : worldBalanceConfig.CobraKingLoopGrowth.time.Evaluate(1f, bossLoop))
+        * HardcoreBuffs.BossTimeScale;
+
+    /// <returns>the king's full health at this Loop: EASY's share of Loop 1,
+    /// Loop 1's, or grown from Loop 2 on</returns>
+    public int BaseMaxHealth => HardcoreBuffs.BossHealthScale >= 1f
+        ? LoopMaxHealth : Mathf.Max(1, Mathf.CeilToInt(
+            LoopMaxHealth * HardcoreBuffs.BossHealthScale));
+
+    private int LoopMaxHealth {
+        get {
+            int loopOne = worldBalanceConfig.BossMaxHealth;
+            if (bossLoop >= 2) {
+                return Mathf.Max(1, Mathf.RoundToInt(
+                    worldBalanceConfig.CobraKingLoopGrowth.health
+                        .Evaluate(loopOne, bossLoop)));
+            }
+            return bossLoop == 0 ? Mathf.Max(1, Mathf.RoundToInt(
+                loopOne * config.EasyHealthScale)) : loopOne;
+        }
+    }
 
     /// <returns>climbed height the fight begins at: the config's, or this
-    /// boss's in the endless run's rush; u</returns>
-    public float TriggerClimbU => IsRush
-        ? EndlessBossRush.TriggerU(rushEncounter)
-        : worldBalanceConfig.BossTriggerHeightU;
+    /// boss's in the hardcore run's rush; u</returns>
+    public float TriggerClimbU => Layout.locationU;
+
+    /// <returns>this fight's arena: the config's, or this boss's in the
+    /// hardcore run's rush</returns>
+    public BossArenaLayout Layout => IsRush
+        ? HardcoreBossRush.Layout(rushEncounter)
+        : worldBalanceConfig.CobraKingLayout;
+
+    /// <returns>this fight's bare zone, bottom & top in world y</returns>
+    public Vector2 WorldBare {
+        get {
+            RampedDifficultyManager ramp = RampedDifficultyManager.I;
+            return Layout.WorldBare(
+                ramp != null ? ramp.PlayerGameStartYPosition : 0f);
+        }
+    }
+
+    /// <returns>world y of the guard cobra's head: the config's depth below
+    /// the start, never deeper than the layout allows</returns>
+    public float GuardBottomY => entryY
+        - Mathf.Min(config.GuardDepthU, Layout.heightU * 0.5f);
 
     public int MinionWaves => isEasy ? config.EasyMinionWaves
-        : config.MinionWaves;
+        : bossLoop >= 2 ? Mathf.RoundToInt(
+            worldBalanceConfig.CobraKingLoopGrowth.minionWaves
+                .Evaluate(config.MinionWaves, bossLoop))
+            : config.MinionWaves;
 
     // normal mode's last third: minion waves stream on & on, alongside the
     // usual rounds of bites & sweeps, until the king or the monkey falls;
@@ -307,7 +373,7 @@ public sealed class CobraKingRig {
     public bool IsMinionFinale => !isEasy && Third >= 2;
 
     // world y a falling minion is gone at, the bottom of its fall line
-    public float MinionEndY => entryY - config.GuardDepthU;
+    public float MinionEndY => GuardBottomY;
 
     /// <returns>share of its health the king has lost, 0~1</returns>
     public float LostShare => maxHealth > 0

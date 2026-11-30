@@ -15,10 +15,12 @@ using UnityEngine.SceneManagement;
 /// forces a fresh file mid-launch.
 /// </para>
 /// <para>
-/// Attach to a root GameObject of the first scene. It is kept across scene
-/// reloads, and the copy each reload brings in destroys itself.
+/// A component of the <see cref="GameController"/> prefab, which keeps it
+/// across scene loads and destroys each duplicate before it wakes.
 /// </para>
 /// </summary>
+[DefaultExecutionOrder(-990)]
+[RequireComponent(typeof(GameController))]
 public class AnalyticsManager: MonoBehaviour {
     // Public Members  #########################################################
     public static AnalyticsManager I {
@@ -121,6 +123,11 @@ public class AnalyticsManager: MonoBehaviour {
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
+        // GameController destroys a duplicate before this runs; kept as a guard
+        if (I != null && I != this) {
+            return;
+        }
+
         // Inspector Assignment Guard  -----------------------------------------
         if (config == null) {
             Debug.LogWarning(
@@ -133,17 +140,7 @@ public class AnalyticsManager: MonoBehaviour {
                 this);
         }
 
-        if (I != null && I != this) {
-            // a scene may keep its own copy, the first instance wins; the
-            // warning is expected and harmless
-            Debug.LogWarning("Analytics:\tduplicate instance destroyed", this);
-            Destroy(gameObject);
-            return;
-        }
-
         I = this;
-        // one session spans the whole launch, across every scene load
-        DontDestroyOnLoad(gameObject);
         if (config == null) {
             config = ScriptableObject.CreateInstance<AnalyticsConfig>();
         }
@@ -161,7 +158,7 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     // the first scene is observed once every Awake ran, as this object is no
-    // longer on the GameController, so the singletons are not set in Awake
+    // longer on the RunController, so the singletons are not set in Awake
     private void Start() {
         if (I != this) {
             return;
@@ -353,7 +350,7 @@ public class AnalyticsManager: MonoBehaviour {
     private float nextAutosaveTime;
 
     // cached references  ------------------------------------------------------
-    private GameController observedGame;
+    private RunController observedGame;
     private ScoreManager observedScore;
     private HitBranchSensor observedBranch;
     private CoconutManager observedCoconuts;
@@ -366,7 +363,7 @@ public class AnalyticsManager: MonoBehaviour {
     // scene's objects still exist
     private void ObserveScene(Scene scene) {
         Observe(
-            InScene(GameController.I, scene),
+            InScene(RunController.I, scene),
             InScene(ScoreManager.I, scene),
             InScene(HitBranchSensor.I, scene),
             InScene(CoconutManager.I, scene),
@@ -383,7 +380,7 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     private void Observe(
-        GameController game,
+        RunController game,
         ScoreManager score,
         HitBranchSensor branch,
         CoconutManager coconuts,
@@ -479,7 +476,8 @@ public class AnalyticsManager: MonoBehaviour {
             StartTime = Time.time,
             StartClock = DateTime.Now,
             StartedInZone = isInZone,
-            Mode = observedGame != null ? observedGame.Mode : RunMode.Full
+            Mode = GameController.I != null
+                ? GameController.I.Mode : RunMode.Full
         };
         AddSample();
         // the bar is gone from a menu scene, the chart then keeps its default

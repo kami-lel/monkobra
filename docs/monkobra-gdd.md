@@ -78,16 +78,23 @@ graph TD
 | Falling Cobra | a hazard from above that rewards watching the branches | warns, then falls, with the same penalty as a branch hit |
 | Coconut | a rare, higher-up fruit kept as a panic button, so a good grab can be cashed in when the cobra is close | scores double a banana and restores no stamina; a double-tap freezes the cobra for a while, but its coil stays fatal |
 | Spider Web | a forced stop that lets the cobra gain ground, and a clash with the grab since reaching is locked while stuck | holds the monkey until rapid presses fill an escape bar, then brief immunity from further webs |
-| Score | rewards height and risk | points per meter climbed and a bonus for each good deed: a banana, coconut or pineapple grab, freezing the cobra, passing a new height marker, escaping a spider web |
+| Score | rewards height and risk | points per meter climbed and a bonus for each good deed: a banana, coconut or pineapple grab, freezing the cobra, passing a new height marker, escaping a spider web, and a bigger bonus for beating the Cobra King or the Spider King |
 
 ## Win and Lose
 
 - Win: none, the tree is endless and a run only ends in a loss
-- Lose: the cobra touches the monkey; an empty stamina bar only slows the climb
+- Lose: the cobra touches the monkey on the climb; in a boss fight, the monkey's hearts run out; an empty stamina bar only slows the climb
 - Result: the loss ends the run and shows the final height, score, and bananas collected
-- Modes: Normal Play is the full run, starting zone and Cobra King included; Endless Mode is the same climb without the king, and both end only in a loss
-- Endless Mode: starts at the base of the tree in the state right after the king's defeat, ie the gold armor already worn as a spare life, and the hazards at post-boss density from the end of the starting zone, with no hazard-free stretch and no boss marker; it is for the player who has beaten the king and wants the climb alone
-- Unlock: Endless Mode stays greyed out until the Cobra King has been beaten once, remembered on the player's device
+- Modes: Normal Play is the full run, starting zone and both kings included; Hardcore Mode is a boss rush with a short climb between kings; both end only in a loss
+- Normal Play: the Cobra King waits at 525 u and the Spider King at 1025 u, both fixed; past the Spider King difficulty takes a short ramp then a plateau, so the climb feels constant forever
+- Hardcore Mode: the boss rush mode; starts at the base of the tree without gold armor, as Normal Play does; the kings take turns every 100 u (Cobra King at 100 u, Spider King at 200 u, Cobra King at 300 u, ~), each repeat a new Loop
+- Loop: 1 pass of a king's fight; the Loop counts up per king, so the Cobra King at 100 u is Cobra King Loop 1 and at 300 u Loop 2
+  - Loop 1 plays exactly as that king's first fight in Normal Play; only Loop 2 and up change, each growing harder than the last
+  - Loop 0 is the EASY fight, reached only through Normal Play's revive card
+- Monkey Hearts: each boss fight starts the monkey with 3 hearts (fewer in later Hardcore Loops); a fatal fight hit is absorbed by gold armor first, else costs 1 heart, and the monkey flies back to the fight start; 0 hearts lose the fight; the climb keeps its old rules (a great cobra catch ends the run, gold armor saves once)
+- Revive: in Normal Play a lost fight offers an unlimited revive, with a choice of Loop 0 (EASY) or a retry of Loop 1; Hardcore Mode has no revive, so a lost fight ends the run
+- Climb Between Kings: in Hardcore Mode the climb holds Normal Play's plateau difficulty from the starting zone exit on, the same at every Loop; each fight arena is 40 u tall, so 60 u of real climbing separates two fights
+- Unlock: Hardcore Mode stays greyed out until the Cobra King has been beaten once, remembered on the player's device
 
 ## Player Experience
 
@@ -95,8 +102,10 @@ The intended arc is steady tension broken by short bursts of risk. The player cl
 
 ## Difficulty
 
-- Ramp: branches, spider webs, and falling cobras are rolled per tree segment against a probability curve of the ramped difficulty, so each grows denser the higher the monkey climbs, at rates tuned in the balance config. Numbers are in [Mobs](mob-doc.md#placement-1)
+- Ramp: branches, spider webs, and falling cobras are spread along the trunk by height against a density curve of the ramped difficulty, so each grows denser the higher the monkey climbs, at rates tuned in the balance config. Numbers are in [Mobs](mob-doc.md#placement-1)
 - Falling Cobra Ramp: hangs dormant on the trunk, wakes when the monkey comes near, and falls while sliding toward the monkey's side. Numbers are in [Mobs](mob-doc.md#falling-cobra)
+- Post Boss Plateau: after the Spider King the ramped difficulty climbs briefly then holds flat, so the run never keeps getting harder by height alone; Hardcore Mode holds that same value for its whole climb
+- Boss Loops: Hardcore Mode's difficulty comes from Loops, not height; every Loop 2 and up grows each king's health, speed, minion waves or slash chains, and shortens its wind ups, while the monkey's hearts shrink toward 1; numbers are in [Balance](balance-doc.md#hardcore-loops)
 - Future Work: broader scaling, such as cobra speed or hazard frequency, is not yet designed
 
 ## Analytics
@@ -116,7 +125,7 @@ graph LR
 ##### Data Collection
 
 Script: [AnalyticsManager.cs](https://github.com/kami-lel/monkobra/blob/dev/Assets/_Monkobra/Scripts/Analytics/AnalyticsManager.cs), the one file that shows the whole collection process. It only gathers data: it never draws a chart and never builds a file path
-Input: the game's own events (GameController.StateChanged, ScoreManager.BananaCollected, HitBranchSensor.BranchHit, SpiderWebTrap.Encountered, and others), so no third-party service is needed
+Input: the game's own events (RunController.StateChanged, ScoreManager.BananaCollected, HitBranchSensor.BranchHit, SpiderWebTrap.Encountered, and others), so no third-party service is needed
 Lifetime: a scene singleton kept across scene reloads, so one launch is one session and every attempt in it is one run
 What It Records Per Run: start and end stamps, the final score split into height score and the score of each reward kind, banana pickups, new height markers reached, web escapes, branch hits, and web encounters (each with time, and height where it matters), and the run status (Lost or Interrupted)
 Timed Samples: height and stamina are sampled together on a fixed interval, plus once at run start and once at run end, so both curves share one time axis
@@ -144,7 +153,7 @@ Each Run Section answers "how did this one attempt go":
 - Run Header: mode, status, highest and death height, death cause; the verdict of the run in one glance
 - Height vs Time (line): sampled height over the run; reflects pace, so plateaus mark webs or empty stamina and dips mark branch hits (Metric #5)
 - Stamina vs Time (line): sampled stamina over the run, placed under the banana table; reflects the core twist, since a healthy run is a drain and refill sawtooth (Metric #6)
-- Score Split (pie): height score against the score of each reward kind (banana, coconut, pineapple, cobra freeze, height marker, web escape); reflects what the player was rewarded for, climbing or grabbing, which checks the Earned Rewards pillar
+- Score Split (pie): height score against the score of each reward kind (banana, coconut, pineapple, cobra freeze, height marker, web escape, Cobra King defeat, Spider King defeat); reflects what the player was rewarded for, climbing or grabbing, which checks the Earned Rewards pillar
 - Event Tables (rows of time since start, and height where it matters): every banana, coconut, branch hit, web, leap, and boss event; reflect risk against reward, the grabs made against the hits taken (Metric #7), and give the exact moment behind any shape seen in a line
 
 Reading Order: the summary finds the pattern across attempts, then the run sections explain it, so a doubt raised by a bar is answered by the line or table of the run behind it

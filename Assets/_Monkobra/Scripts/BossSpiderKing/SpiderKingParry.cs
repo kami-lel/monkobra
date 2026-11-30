@@ -20,7 +20,7 @@ public sealed class SpiderKingParry {
     // Parry  ------------------------------------------------------------------
     // a double tap of Space swings the monkey's own tail: for a moment a gold
     // web wave close by is batted back, & the spider is stuck in it
-    public void UpdateParryInput(GameController game) {
+    public void UpdateParryInput(RunController game) {
         rig.Movement.UpdateTail();
         bool isCaught = rig.struggle != null && rig.struggle.IsTrapped;
         // in a lesson's stop the double tap is always the parry
@@ -59,7 +59,6 @@ public sealed class SpiderKingParry {
     // the lesson's frozen bullet or slash is batted back at once
     public void ParryFrozen() {
         rig.isTeachFrozen = false;
-        rig.hud.SetPrompt(false, Vector3.zero);
         if (rig.frozenShot != null && rig.frozenShot.wave != null) {
             SpiderKingShot shot = rig.frozenShot;
             rig.frozenShot = null;
@@ -72,7 +71,7 @@ public sealed class SpiderKingParry {
     }
 
     // a parry plays in slow motion w/ the camera close in on the monkey,
-    // no flash: "Nice!" & gold sparks
+    // no flash: gold sparks
     public void ParryEffect(Vector3 at) {
         // more on its way (a volley's next bullet, the next slash): only a
         // short beat, the camera barely in, so the next one is seen in time
@@ -223,6 +222,10 @@ public sealed class SpiderKingParry {
     // a batted back slash flies back at the spider & hurts it
     public void OnCrescentParried(SpiderKingCrescent crescent) {
         rig.hasSwingHit = true;
+        // one more of the row batted back, none let through b4 it
+        rig.slashParryRow++;
+        Achievements.NoteAttack();
+        Achievements.NoteSlashParried(rig.slashParryRow);
         crescent.isReflected = true;
         crescent.clashS = 0f;
         crescent.hasClashed = false;
@@ -235,6 +238,7 @@ public sealed class SpiderKingParry {
         if (!rig.hasTaughtSlash) {
             rig.hasTaughtSlash = true;
             rig.hud.HideBanner();
+            rig.Teaching.HideLessonToasts();
         }
     }
 
@@ -270,13 +274,12 @@ public sealed class SpiderKingParry {
         return rig.monkey.position + outward * 0.25f;
     }
 
-    // the clash: sparks flying off the tail where the thing meets it, &
-    // "Nice!"
+    // the clash: sparks flying off the tail where the thing meets it
     public void Clash(Vector3 at) {
+        rig.onParried?.Invoke();
         rig.clashStopEndTime = Time.unscaledTime + CLASH_STOP_S;
         rig.shotClashTime = Time.unscaledTime;
         rig.shakeEndTime = Time.unscaledTime + SHAKE_S;
-        rig.hud.PopText("Nice!", at, UIStyle.Gold);
         AddCross(at);
         BurstStreaks(at, new Color(1f, 0.55f, 0.1f), 26, 6f, 15f);
         BurstStreaks(at, new Color(1f, 0.9f, 0.4f), 16, 4f, 10f);
@@ -489,13 +492,13 @@ public sealed class SpiderKingParry {
         rig.frozenShot = shot;
         rig.lastTapTime = -10f;
         // the animated double tap icon teaches the gesture, no words
-        rig.Teaching.Teach("Now!", "", UIStyle.Gold, 0f);
-        rig.hud.ShowDoubleTapHint();
+        rig.Teaching.ShowLessonToast(PopUpId.BossParryNow);
     }
 
     // a hit stop, a gold flash & sparks; the ball turns gold & flies back
     public void OnParry(SpiderKingShot shot, Vector3 at) {
         rig.hasSwingHit = true;
+        Achievements.NoteAttack();
         shot.isReflected = true;
         shot.clashS = 0f;
         shot.clashFrom = at;
@@ -504,6 +507,7 @@ public sealed class SpiderKingParry {
         if (!rig.hasTaughtWeb) {
             rig.hasTaughtWeb = true;
             rig.hud.HideBanner();
+            rig.Teaching.HideLessonToasts();
         }
         // the lesson passed: the fight is on once it breaks out
         if (rig.teach == SpiderKingTeachStep.Parry) {
@@ -520,6 +524,7 @@ public sealed class SpiderKingParry {
             return;
         }
         rig.stunEndTime = Time.time + config.ParryStunS;
+        Achievements.NoteSpiderStuck();
         rig.Attacks.CancelAttack();
         rig.isDashing = false;
         rig.Attacks.StopSlashing();
@@ -559,7 +564,7 @@ public sealed class SpiderKingParry {
     }
 
     // the slow motion of a parry, & the stops of the lessons
-    public void UpdateTimeScale(GameController game) {
+    public void UpdateTimeScale(RunController game) {
         if (game.IsPaused || rig.phase != SpiderKingPhase.Fighting) {
             return;
         }

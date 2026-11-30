@@ -88,10 +88,21 @@ MonoBehaviour:
     cooldownS: 0.2
     priority: 30
   cobraAlertShot:
-    durationS: 2.5
+    durationS: 14
     minHoldS: 0.8
     cooldownS: 4
     priority: 20
+  bossIntroShot:
+    durationS: 8
+    minHoldS: 1
+    cooldownS: 0
+    priority: 60
+  bossIntroHoldS: 3.5
+  cobraAlertTravelS: 3
+  cobraAlertSeeS: 3.5
+  cobraAlertCreepSpeedU: 7
+  cobraAlertMinGapU: 6
+  cobraAlertPullOutU: 6
   cobraAlertDistanceU: 5
   cobraAlertYOffsetU: 3
   cobraAlertPitchDeg: 15
@@ -129,4 +140,6 @@ MonoBehaviour:
   cobraVignettePeakAlpha: 0.3
   cobraVignetteEaseInS: 0.12
   cobraVignetteEaseOutS: 0.3
+  cutAwayBarShare: 0.11
+  cutAwayBarSlideS: 3
   reduceMotion: 0

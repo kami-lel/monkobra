@@ -56,6 +56,10 @@ public class PopUpDefinition {
     /// <returns>if it shows at most once per scene load</returns>
     public bool IsOncePerScene => isOncePerScene;
 
+    /// <returns>if its timing ignores the time scale, so it plays while
+    /// the game is frozen</returns>
+    public bool IsUnscaled => isUnscaled;
+
     /// <returns>text size; canvas units</returns>
     public float FontSize => fontSize;
 
@@ -147,6 +151,10 @@ public class PopUpDefinition {
     [SerializeField]
     [Tooltip("shows at most once per scene load")]
     private bool isOncePerScene;
+
+    [SerializeField]
+    [Tooltip("timing ignores the time scale: plays over a frozen game")]
+    private bool isUnscaled;
 
     [Header("Place")]
     [SerializeField]

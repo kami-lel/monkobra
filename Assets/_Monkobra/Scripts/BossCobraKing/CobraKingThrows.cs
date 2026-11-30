@@ -108,12 +108,13 @@ public sealed class CobraKingThrows {
         }
 
         int lastThird = rig.Third;
-        int damage = rig.worldBalanceConfig.BossBananaDamage;
+        int damage = rig.worldBalanceConfig.BossBananaDamage
+            + HardcoreBuffs.FruitDamageBonus;
         rig.health = Mathf.Max(0, rig.health - damage);
         rig.body.FlashHit();
         rig.onJewelHit?.Invoke();
-        rig.hud.SetHealth(rig.health, rig.maxHealth);
-        rig.hud.PopDamage("-" + damage, rig.body.WeakSpotPosition);
+        rig.hud.PopDamage(damage, rig.health, rig.maxHealth,
+            rig.body.WeakSpotPosition);
 
         if (rig.health <= 0) {
             rig.Ending.StartFinisher(true);
@@ -122,8 +123,8 @@ public sealed class CobraKingThrows {
         if (!rig.hasHit) {
             rig.hasHit = true;
             rig.Feedback.Say(config.FirstHitLine);
-            rig.nextGoldenTime = Time.time + config.GoldenFirstDelayS;
-            rig.Attacks.StartRest();
+            rig.nextGoldenTime = Time.time
+                + config.GoldenFirstDelayS * HardcoreBuffs.GoldenWaitScale;
         } else if (rig.Third > lastThird) {
             // each lost third: more bananas to throw & more webs
             rig.Arena.AddBananas(config.BananasPerThird);
@@ -133,49 +134,42 @@ public sealed class CobraKingThrows {
 
     // Hint, Fruits, Camera  ---------------------------------------------------
     public void UpdateFirstThrowHint() {
-        // until a mode is picked: the key prompt between the two choices,
-        // the dotted line from there to the crown
-        bool isShown;
-        Vector3 from;
-        if (rig.isChoosing && rig.choices.Count == 2) {
-            isShown = rig.choices[0].root != null
-                && rig.choices[1].root != null;
-            from = isShown
-                ? (rig.choices[0].root.transform.position
-                    + rig.choices[1].root.transform.position) * 0.5f
-                : Vector3.zero;
-        } else {
-            CobraKingArenaFruit first = rig.fruits.Count > 0 ? rig.fruits[0]
-                : default;
-            isShown = !rig.hasHit && first.root != null
-                && first.root.activeSelf;
-            from = first.root != null
-                ? first.root.transform.position
-                : Vector3.zero;
+        // until the first hit: a popup on the first banana, its line running
+        // to the fruit; a seen or dev-skipped lesson shows nothing
+        CobraKingArenaFruit first = rig.fruits.Count > 0 ? rig.fruits[0]
+            : default;
+        bool isShown = !rig.hasHit && first.root != null
+            && first.root.activeSelf;
+        if (TutorialSkipManager.I != null
+            && TutorialSkipManager.I.ShouldSkip(TutorialItem.CobraKingLesson)) {
+            isShown = false;
         }
-        rig.hud.SetPrompt(isShown, from);
-        if (rig.dots == null) {
+        if (!isShown) {
+            HideFirstThrowHint(rig);
             return;
         }
+        if (!rig.isFirstThrowHintShown && PopUpManager.I != null) {
+            PopUpManager.I.Show(PopUpId.BossFirstThrow);
+            rig.isFirstThrowHintShown = true;
+            MessagePopUp popUp =
+                PopUpManager.I.GetPopUp(PopUpId.BossFirstThrow);
+            rig.firstThrowLink = popUp != null
+                ? popUp.GetComponent<PopUpWorldLink>() : null;
+        }
+        if (rig.firstThrowLink != null) {
+            rig.firstThrowLink.SetTarget(first.root.transform);
+        }
+    }
 
-        Vector3 to = rig.body.WeakSpotPosition;
-        Vector3 outward = from - rig.trunkCenter;
-        outward.y = 0f;
-        Vector3 control = (from + to) * 0.5f + outward.normalized * 3f;
-        float wave = Time.time * 1.5f;
-        for (int i = 0; i < rig.dots.Length; i++) {
-            rig.dots[i].gameObject.SetActive(isShown);
-            if (!isShown) {
-                continue;
-            }
-            float t = (i + 1f) / (rig.dots.Length + 1f);
-            float u = 1f - t;
-            rig.dots[i].position =
-                u * u * from + 2f * u * t * control + t * t * to;
-            // a pulse runs along the line toward the king
-            float pulse = Mathf.Repeat(t - wave, 1f);
-            rig.dots[i].localScale = Vector3.one * config.DotRadiusU * 2f
-                * Mathf.Lerp(1.6f, 0.8f, pulse);
+    // drops the first-throw popup, if up
+    public static void HideFirstThrowHint(CobraKingRig rig) {
+        if (!rig.isFirstThrowHintShown) {
+            return;
+        }
+        rig.isFirstThrowHintShown = false;
+        rig.firstThrowLink = null;
+        if (PopUpManager.I != null) {
+            PopUpManager.I.Hide(PopUpId.BossFirstThrow);
         }
     }
 

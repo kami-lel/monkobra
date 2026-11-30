@@ -22,7 +22,7 @@ public sealed class SpiderKingMovement {
         rig.modeTimeS = 0f;
         rig.attack = SpiderKingAttack.None;
         rig.attackTimeS = 0f;
-        rig.nextAttackTime = Time.time + 2f;
+        rig.nextAttackTime = Time.time + config.IntroToFirstAttackS;
         rig.stunEndTime = 0f;
         rig.saveGraceEndTime = 0f;
         rig.websBeforeSlash = 0;
@@ -166,7 +166,7 @@ public sealed class SpiderKingMovement {
     public float Rush() {
         Vector3 at = rig.monkey.position;
         bool hasArrived = MoveToward(rig.AngleOf(at), at.y,
-            config.RushSpeedU * rig.RushSpeedScale, config.StalkDistanceU);
+            config.RushSpeedU * rig.LoopSpeedScale, config.StalkDistanceU);
         return hasArrived ? 0f : 1f;
     }
 
@@ -293,7 +293,7 @@ public sealed class SpiderKingMovement {
         return config.RestS
             * Mathf.Lerp(config.MinRestShare, 1f,
                 rig.health / (float)rig.maxHealth)
-            * (rig.isEasy ? config.EasyTimeScale : 1f) * rig.RushTimeScale;
+            * (rig.isEasy ? config.EasyTimeScale : 1f) * rig.LoopTimeScale;
     }
 
     public static int PerStage(Vector3Int values, int stage) =>

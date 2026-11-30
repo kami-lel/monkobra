@@ -23,14 +23,17 @@ public sealed class SpiderKingEnding {
 
     // Public Methods  #########################################################
     public void StartFinisher(bool isWin) {
+        if (!isWin) {
+            Achievements.NoteBossLost(AchievementBoss.SpiderKing);
+        }
         rig.phase = SpiderKingPhase.Finishing;
         rig.isFinisherWin = isWin;
         rig.finisherTimeS = 0f;
         rig.Attacks.CancelAttack();
         rig.hud.HideBanner();
+        rig.Teaching.HideLessonToasts();
         rig.hud.ClearCallOut();
         rig.hud.ClearWarnings();
-        rig.hud.SetPrompt(false, Vector3.zero);
         rig.isTimeBent = false;
         rig.isTeachFrozen = false;
         rig.frozenShot = null;
@@ -75,7 +78,20 @@ public sealed class SpiderKingEnding {
             Defeat();
             return;
         }
+        // Hardcore Mode has no revive: the lost fight ends the run
+        if (HardcoreBossRush.IsOn) {
+            EndAsLoss();
+            return;
+        }
         OfferRevive();
+    }
+
+    public void EndAsLoss() {
+        rig.phase = SpiderKingPhase.Over;
+        SpiderKingFeedback.SetUntouchable(false);
+        if (RunController.I != null) {
+            RunController.I.LoseGame();
+        }
     }
 
     public void OfferRevive() {
@@ -83,11 +99,12 @@ public sealed class SpiderKingEnding {
         rig.reviveLeftS = config.ReviveOfferS;
         Time.timeScale = 0f;
         rig.hud.HideBanner();
+        rig.Teaching.HideLessonToasts();
         rig.hud.ShowReviveOffer();
         rig.hud.SetReviveCountdown(Mathf.CeilToInt(rig.reviveLeftS));
     }
 
-    public void UpdateRevive(GameController game) {
+    public void UpdateRevive(RunController game) {
         Time.timeScale = 0f;
         if (game.IsPaused) {
             return;
@@ -130,11 +147,7 @@ public sealed class SpiderKingEnding {
         }
         rig.hud.HideRevive();
         Time.timeScale = 1f;
-        rig.phase = SpiderKingPhase.Over;
-        SpiderKingFeedback.SetUntouchable(false);
-        if (GameController.I != null) {
-            GameController.I.LoseGame();
-        }
+        EndAsLoss();
     }
 
     public void SkipAd() {
@@ -152,8 +165,8 @@ public sealed class SpiderKingEnding {
         }
     }
 
-    // after the ad the fight starts over at full health; a spent armor
-    // stays spent
+    // after the ad the fight starts over at full health, on the same Loop;
+    // a spent armor stays spent
     public void RestartFight() {
         rig.hud.HideRevive();
         Time.timeScale = 1f;
@@ -177,16 +190,17 @@ public sealed class SpiderKingEnding {
         rig.spiderY = rig.startY;
         rig.Movement.ResetSpiderState();
         rig.teachTimeS = 0f;
-        // as in the Cobra King's arena: two melons, a plain EASY & a golden
-        // NORMAL; the first grabbed picks, & the fight waits till then
-        rig.isEasy = false;
+        // the Loop stays: the new try plays the Loop the fight began on, w/
+        // no difficulty card
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;
-        // a plain difficulty card, time stopped till a pick; the spider
-        // waits meanwhile
-        rig.teach = SpiderKingTeachStep.Choose;
+        rig.lastStage = 0;
+        MonkeyHearts.Begin(rig.HeartsNow);
+        // the parry lesson again only if it was never passed
+        rig.teach = rig.hasTaughtWeb ? SpiderKingTeachStep.Done
+            : SpiderKingTeachStep.Parry;
         rig.hud.HideBanner();
-        rig.hud.ShowModeChoice();
+        rig.Teaching.HideLessonToasts();
         StaminaBarController stamina = StaminaBarController.I;
         if (stamina != null) {
             stamina.AddStamina(stamina.MaxStamina);
@@ -234,7 +248,13 @@ public sealed class SpiderKingEnding {
 
     // Win  --------------------------------------------------------------------
     public void Defeat() {
+        Achievements.NoteBossBeaten(AchievementBoss.SpiderKing);
+        // only a win ends the lessons, so a lost fight teaches again
+        if (TutorialSkipManager.I != null) {
+            TutorialSkipManager.I.MarkSeen(TutorialItem.SpiderKingLesson);
+        }
         rig.phase = SpiderKingPhase.Defeated;
+        MonkeyHearts.End();
         rig.onDefeated?.Invoke();
         rig.defeatTimeS = 0f;
         rig.hud.SetHealth(0, rig.maxHealth);
@@ -258,26 +278,32 @@ public sealed class SpiderKingEnding {
         }
         rig.body.Clear();
         rig.phase = SpiderKingPhase.Rewarding;
+        rig.hud.HideBossBar();
+        // the hardcore run gives no gloves, its boons are the reward: only
+        // the defeat line
+        if (rig.IsRush) {
+            rig.hud.ShowWinPopUp(config.BossName + " DEFEATED!", "", "");
+            return;
+        }
         // the gloves: every web from now on breaks twice as fast
         if (rig.struggle != null) {
             rig.struggle.EscapeGainScale = config.GlovesEscapeGainScale;
         }
-        rig.hud.HideBossBar();
         // the gloves are only their effect, nothing worn: straight to the
-        // reward panel
-        rig.hud.ShowRewardPanel(config.WinTitle, config.WinLine,
+        // win popup
+        rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,
             config.WinDetailLine);
     }
 
-    // time stops on the reward panel till the player goes on
-    public void UpdateRewardPause(GameController game) {
+    // time stops on the win popup till the player goes on
+    public void UpdateRewardPause(RunController game) {
         Time.timeScale = 0f;
         if (game.IsPaused) {
             return;
         }
         // only once the win has played in, so a Space mashed in the fight
         // never skips it
-        if (rig.hud.IsRewardReady
+        if (rig.hud.IsWinReady
             && SpiderKingFeedback.WasPressed(config.ConfirmAction)) {
             ContinueAfterReward();
         }
@@ -287,16 +313,15 @@ public sealed class SpiderKingEnding {
         if (rig.phase != SpiderKingPhase.Rewarding) {
             return;
         }
-        rig.hud.HideRewardPanel();
+        rig.hud.HideWinPopUp();
         Time.timeScale = 1f;
         rig.phase = SpiderKingPhase.Done;
         rig.Arena.ClearMelons();
-        rig.Arena.ClearChoices();
         rig.Arena.ClearSkyWeb();
         rig.Arena.EndBareArena();
         if (rig.greatCobra != null) {
             rig.greatCobra.StopGuard();
-            rig.greatCobra.KnockBack(config.WinCobraDropU);
+            rig.greatCobra.KnockBack(rig.Layout.DropU);
         }
         if (rig.monkeyController != null) {
             rig.monkeyController.ClearHeightCeiling();
@@ -304,8 +329,9 @@ public sealed class SpiderKingEnding {
         if (rig.cameraFraming != null) {
             rig.cameraFraming.SetBossFraming(0f, 1f);
         }
-        rig.hud.ShowBannerFor("The cobra is coming!", "Climb!",
-            new Color(0.95f, 0.25f, 0.2f), 2.5f);
+        if (PopUpManager.I != null) {
+            PopUpManager.I.Show(PopUpId.BossCobraComing);
+        }
         onFightEnded?.Invoke();
         if (Debug.isDebugBuild) {
             Debug.Log(
@@ -315,19 +341,20 @@ public sealed class SpiderKingEnding {
         }
         if (rig.IsRush) {
             ArmNextRush();
+            // the roguelike side: the hearts kept & a boon picked
+            HardcoreBuffs.OfferAfterWin();
         }
     }
 
-    // Endless Boss Rush  ------------------------------------------------------
+    // Hardcore Boss Rush  ------------------------------------------------------
     // the spider waits again two bosses on, the Cobra King's in b/t, harder;
     // the gloves' effect stays on
     public void ArmNextRush() {
         rig.rushEncounter += 2;
         rig.phase = SpiderKingPhase.Waiting;
         rig.hud.ClearCallOut();
-        rig.isEasy = false;
+        rig.ResetLoop();
         rig.lastStage = 0;
-        rig.Arena.ReserveRushRange();
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "SpiderKingFightController:\tnext rush fight at "

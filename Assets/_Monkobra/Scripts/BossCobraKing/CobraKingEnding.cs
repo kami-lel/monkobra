@@ -26,11 +26,14 @@ public sealed class CobraKingEnding {
     // screen white before the king shatters; a loss flashes red & spins the
     // monkey off the tree under a K.O. banner
     public void StartFinisher(bool isWin) {
+        if (!isWin) {
+            Achievements.NoteBossLost(AchievementBoss.CobraKing);
+        }
         rig.phase = CobraKingPhase.Finishing;
         rig.isFinisherWin = isWin;
         rig.finisherTimeS = 0f;
         rig.Feedback.ClearMarkers();
-        rig.hud.SetPrompt(false, Vector3.zero);
+        CobraKingThrows.HideFirstThrowHint(rig);
         Time.timeScale = config.FinisherTimeScale;
 
         if (isWin) {
@@ -72,7 +75,8 @@ public sealed class CobraKingEnding {
             Defeat();
             return;
         }
-        if (config.CanRevive) {
+        // Hardcore Mode has no revive: the lost fight ends the run
+        if (config.CanRevive && !HardcoreBossRush.IsOn) {
             OfferRevive();
             return;
         }
@@ -82,8 +86,8 @@ public sealed class CobraKingEnding {
     public void EndAsLoss() {
         rig.phase = CobraKingPhase.Over;
         CobraKingAttacks.SetUntouchable(false);
-        if (GameController.I != null) {
-            GameController.I.LoseGame();
+        if (RunController.I != null) {
+            RunController.I.LoseGame();
         }
     }
 
@@ -99,7 +103,7 @@ public sealed class CobraKingEnding {
         rig.hud.SetReviveCountdown(Mathf.CeilToInt(rig.reviveLeftS));
     }
 
-    public void UpdateRevive(GameController game) {
+    public void UpdateRevive(RunController game) {
         // a pause & resume would run the game under the offer otherwise
         Time.timeScale = 0f;
         // the clock holds while paused; the step is capped so a long time
@@ -153,8 +157,8 @@ public sealed class CobraKingEnding {
     }
 
     // after the ad the fight starts over: the monkey flies back to where it
-    // began, in the armor, full stamina, a full-health king & the mode
-    // choice again
+    // began, in the armor, full stamina, a full-health king, always at Loop 0
+    // (EASY), w/ no difficulty card
     public void RestartFight() {
         rig.hud.HideRevive();
         Time.timeScale = 1f;
@@ -182,10 +186,12 @@ public sealed class CobraKingEnding {
         rig.hasThrown = false;
         // a new try, so the minion call is heard again
         rig.hasCalledMinions = false;
-        rig.isEasy = false;
+        // a revive restarts at Loop 0, the EASY fight, however far the run got
+        rig.bossLoop = 0;
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;
         rig.hud.SetHealth(rig.health, rig.maxHealth);
+        MonkeyHearts.Begin(rig.HeartsNow);
         rig.hasShield = true;
         StaminaBarController stamina = StaminaBarController.I;
         if (stamina != null) {
@@ -210,9 +216,11 @@ public sealed class CobraKingEnding {
         }
         rig.Arena.SpawnWebs(config.WebCount);
         rig.Arena.SpawnLowWebs();
-        // a plain difficulty card, time stopped till a pick
-        rig.isChoosing = true;
-        rig.hud.ShowModeChoice();
+        // the fight goes straight on: the new try is EASY
+        rig.Arena.SpawnFruits();
+        rig.hud.PopText(
+            "Easy mode", rig.monkey.position, new Color(0.55f, 0.95f, 0.55f)
+        );
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "CobraKingFightController:\trevived after the ad, fight "
@@ -274,23 +282,36 @@ public sealed class CobraKingEnding {
     // Victory  ----------------------------------------------------------------
     public void Defeat() {
         rig.phase = CobraKingPhase.Defeated;
+        Achievements.NoteBossBeaten(AchievementBoss.CobraKing);
+        MonkeyHearts.End();
         ProgressStore.MarkBossBeaten();
+        // only a win ends the lessons, so a lost fight teaches again
+        if (TutorialSkipManager.I != null) {
+            TutorialSkipManager.I.MarkSeen(TutorialItem.CobraKingLesson);
+        }
         rig.Feedback.ClearMarkers();
         rig.Feedback.ClearAttackObjects();
         rig.Arena.RemoveArenaFruit();
         if (rig.monkeyController != null) {
             rig.monkeyController.ClearHeightCeiling();
         }
-        rig.hud.SetPrompt(false, Vector3.zero);
+        CobraKingThrows.HideFirstThrowHint(rig);
         rig.hud.SetHealth(0, rig.maxHealth);
 
-        // a later boss of the endless run's rush: the last crown makes way
+        // a later boss of the hardcore run's rush: the last crown makes way
         if (rig.crown != null) {
             UnityEngine.Object.Destroy(rig.crown.gameObject);
             rig.crown = null;
         }
         rig.crown = rig.body.Shatter();
         rig.onShattered?.Invoke();
+        // the hardcore run gives no armor for a win, so no crown either: the
+        // king's crown bursts where it fell instead of flying to the monkey
+        if (rig.crown != null && rig.IsRush) {
+            rig.Throws.BurstAt(rig.crown.position, config.GoldenColor);
+            UnityEngine.Object.Destroy(rig.crown.gameObject);
+            rig.crown = null;
+        }
         if (rig.crown != null) {
             rig.crownStart = rig.crown.position;
             rig.crownStartScale = rig.crown.localScale;
@@ -315,8 +336,15 @@ public sealed class CobraKingEnding {
             rig.crown.localScale = rig.crownStartScale
                 * Mathf.Lerp(1.4f, config.CrownScaleOnMonkey, t);
             rig.crown.rotation = Quaternion.Euler(0f, t * 720f, 0f);
+            // landed: the king's crown becomes the armor's crown, the one
+            // crown the monkey wears while it has the armor, so never 2
             if (t >= 1f) {
-                rig.crown.SetParent(rig.monkey, true);
+                rig.Throws.BurstAt(rig.crown.position, config.GoldenColor);
+                UnityEngine.Object.Destroy(rig.crown.gameObject);
+                rig.crown = null;
+                rig.hasShield = true;
+                rig.armorRewardTimeS = -1f;
+                rig.hasArmorLanded = true;
             }
         }
         if (!rig.hasWon
@@ -330,35 +358,43 @@ public sealed class CobraKingEnding {
     // cobra's chase come back, & the climb is free again
     public void FinishWithReward() {
         rig.phase = CobraKingPhase.Rewarding;
-        rig.hasShield = true;
-        rig.isRewardPanelShown = false;
-        // the armor swirls in onto the monkey, then a badge keeps it in view
-        // & the game pauses on the reward till the player goes on
-        rig.armorRewardTimeS = 0f;
-        rig.hasArmorLanded = false;
+        rig.isRewardShown = false;
+        // the armor is the flown crown, already on (Normal Play); the
+        // hardcore run gives none, its boons are the reward; the game pauses
+        // on the win popup till the player goes on
+        if (!rig.IsRush) {
+            rig.hasShield = true;
+        }
+        rig.armorRewardTimeS = -1f;
+        rig.hasArmorLanded = true;
         rig.hud.HideBossBar();
-        rig.hud.SetPrompt(false, Vector3.zero);
+        CobraKingThrows.HideFirstThrowHint(rig);
     }
 
-    // once the swirl is done, time stops on the reward panel; the confirm
+    // once the swirl is done, time stops on the win popup; the confirm
     // action or its button goes on
-    public void UpdateRewardPause(GameController game) {
-        if (!rig.isRewardPanelShown) {
+    public void UpdateRewardPause(RunController game) {
+        if (!rig.isRewardShown) {
             if (rig.armorRewardTimeS >= 0f) {
                 return;
             }
-            rig.isRewardPanelShown = true;
-            rig.hud.ShowRewardPanel(config.WinTitle, config.WinLine,
-                config.WinDetailLine);
+            rig.isRewardShown = true;
+            // the hardcore run wins no armor: only the defeat line
+            if (rig.IsRush) {
+                rig.hud.ShowWinPopUp(config.BossName + " DEFEATED!", "", "");
+            } else {
+                rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,
+                    config.WinDetailLine);
+            }
         }
-        // a pause & resume would run the game under the panel otherwise
+        // a pause & resume would run the game under the popup otherwise
         Time.timeScale = 0f;
         if (game.IsPaused) {
             return;
         }
         // only once the win has played in, so a Space mashed in the fight
         // never skips it
-        if (rig.hud.IsRewardReady && WasPressed(config.ConfirmAction)) {
+        if (rig.hud.IsWinReady && WasPressed(config.ConfirmAction)) {
             ContinueAfterReward();
         }
     }
@@ -379,10 +415,10 @@ public sealed class CobraKingEnding {
     }
 
     public void ContinueAfterReward() {
-        if (rig.phase != CobraKingPhase.Rewarding || !rig.isRewardPanelShown) {
+        if (rig.phase != CobraKingPhase.Rewarding || !rig.isRewardShown) {
             return;
         }
-        rig.hud.HideRewardPanel();
+        rig.hud.HideWinPopUp();
         Time.timeScale = 1f;
         rig.phase = CobraKingPhase.Done;
         onFightEnded?.Invoke();
@@ -393,7 +429,7 @@ public sealed class CobraKingEnding {
         // called out a moment after
         if (rig.greatCobra != null) {
             rig.greatCobra.StopGuard();
-            rig.greatCobra.KnockBack(config.WinCobraDropU);
+            rig.greatCobra.KnockBack(rig.Layout.DropU);
         }
         rig.chaseWarnTime = Time.time + 1f;
         rig.hasWarnedChase = false;
@@ -412,14 +448,16 @@ public sealed class CobraKingEnding {
         }
         if (rig.IsRush) {
             ArmNextRush();
+            // the roguelike side: the hearts kept & a boon picked
+            HardcoreBuffs.OfferAfterWin();
         }
     }
 
-    // Endless Boss Rush  ------------------------------------------------------
+    // Hardcore Boss Rush  ------------------------------------------------------
     // the king waits again two bosses on, the Spider King's in b/t, harder;
     // the won armor stays on & the crown on the monkey's head
     public void ArmNextRush() {
-        rig.Arena.ReleaseRushRange();
+        rig.Arena.ReleaseRushArena();
         rig.rushEncounter += 2;
         rig.phase = CobraKingPhase.Waiting;
         rig.body.Clear();
@@ -442,19 +480,17 @@ public sealed class CobraKingEnding {
         rig.hasCalledMinions = false;
         rig.hasWon = false;
         rig.isFinisherWin = false;
-        rig.isEasy = false;
-        rig.isChoosing = false;
+        rig.ResetLoop();
         rig.isArenaFruitGone = false;
         rig.arenaBranchSpots.Clear();
         rig.arenaBranchFruits.Clear();
         rig.goldenIndex = -1;
-        rig.isRewardPanelShown = false;
+        rig.isRewardShown = false;
         rig.isReturningToStart = false;
         rig.hasWarnedChase = true;
         if (rig.cameraFraming != null) {
             rig.cameraFraming.SetBossFraming(0f, 1f);
         }
-        rig.Arena.ReserveRushRange();
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "CobraKingFightController:\tnext rush fight at "

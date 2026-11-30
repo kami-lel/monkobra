@@ -36,7 +36,7 @@ graph TD
 | `Player/MonkeyArmConfig` | reach speed and stroke tuning both arms read |
 | `Player/MonkeyInputConfig` | the interact action both arms read and the camera polls |
 | `Cameras/CameraClimbFraming` | shifts the climb camera's aim toward the fruit side while interact is held |
-| `Environment/FruitOutlineListener` | two-tier outline on a banana |
+| `Environment/FruitOutlineListener` | three-tier outline and see-through ghost on a fruit |
 | `Environment/BranchController` | shows the fruit its `BranchKind` names: a pineapple, a coconut, a banana, or none |
 | `Scoring/ScorePickup` | on a fruit, hands its points to `ScoreManager` once and switches the fruit off |
 | `Stamina/StaminaBarController` | `AddStaminaByFruit` restores stamina when a grab's flight lands |
@@ -81,7 +81,7 @@ Score lands at the grab (step 1), stamina one flight later. A fruit with `LeapOn
 
 A pineapple restores stamina like a banana but scores no fruit reward and no banana count. Its grab also skips a set height. `PineappleLeapController` on the monkey root runs these phases in physics steps, so a pause freezes them:
 
-1. Hands Up: `GameController.SetLeaping(true)` is called, which also ends the starting zone, as a leap may carry the monkey past its exit. `MonkeyController.IsHeld` stops input, drain, and slip, and any stun is cleared. Both arms go kinematic with collisions off and rise to a point above the shoulder, the leap distance plus the arm's rest length, past the joint's reach, and `StretchVisual` spans the arm to the hand
+1. Hands Up: `RunController.SetLeaping(true)` is called, which also ends the starting zone, as a leap may carry the monkey past its exit. `MonkeyController.IsHeld` stops input, drain, and slip, and any stun is cleared. Both arms go kinematic with collisions off and rise to a point above the shoulder, the leap distance plus the arm's rest length, past the joint's reach, and `StretchVisual` spans the arm to the hand
 2. Pull: `PullTo` carries the body straight up its ring, its speed re-read each step from the speed curve by the time since the pull began. A curve reaching 0 still finishes the leap at a small floor speed
 3. Landing: at the target the hold releases and the arms return to their joints, at rest length again. Control is back, while hazards stay off for the landing grace
 4. End: `SetLeaping(false)`, after which a fruit can be grabbed for a new leap as usual; a grab during the grace starts one at once
@@ -98,11 +98,11 @@ For a quick test press the [hack key](monkobra-tdd.md#hack-shortcuts) that spawn
 A rare fruit from higher up, kept instead of eaten: it scores more than a banana, restores no stamina, and is thrown to freeze the great cobra.
 
 - Supply: a coconut hangs on a branch of the coconut kind (`Branch_Coconut`, a variant of the branch prefab), rolled by `TreeSegmentController` like the other 3 kinds from `coconutBranchProbabilityCurve` and `coconutBranchAttemptCount` (`WorldBalanceConfig`) at the segment's ramped difficulty, its zero stretch setting where coconuts begin. `BranchController.Setup` hangs the `Coconut` prefab (`fruitPrefab`) with its top pivot on the stem's lower tip; webs rolled later keep clear of it by its `FruitCollider` tag
-- Grab: the same reach and release as a banana, with its own outline materials; its `ScorePickup` is of kind `Coconut`, so `ScoreManager` adds the coconut points of `ScoreConfig` and raises `CoconutCollected` instead of counting a banana
+- Grab: the same reach and release as a banana, with the same outline style, in its own hue; its `ScorePickup` is of kind `Coconut`, so `ScoreManager` adds the coconut points of `ScoreConfig` and raises `CoconutCollected` instead of counting a banana
 - No Stamina: `ArmController` gives a coconut's flight no restore, so its sprite flies to the counter and only pops the icon
-- Count: `CoconutManager` (on the `GameController` prefab) adds one per `CoconutCollected`; the count lives in the scene, so a restart's reload empties it
+- Count: `CoconutManager` (on the `RunController` prefab) adds one per `CoconutCollected`; the count lives in the scene, so a restart's reload empties it
 - Use: the `UseCoconut` input action, a double-tap of Space, E, or the gamepad north button, spends one and throws it: a `CoconutProjectile` falls straight down from just below the monkey at `coconutThrowSpeedU`, and when it touches the cobra or has fallen `coconutThrowDistanceU` the manager calls `CobraMotor.TryFreeze` for `cobraFreezeDurationS`, so the freeze starts at the landing, not at the tap, see [Mobs](mob-doc.md#coconut-freeze). One coconut flies at a time, and a pause holds it in the air. `UseCoconut` is an action of the Input Actions asset with a MultiTap interaction (2 taps, each press short, the gap between them short), so its timing and keys are edited in the asset, and a held reach never completes it. `CoconutManager` enables the action and listens to its `performed` event; the grab (`Interact`) is a separate action on the same keys, so a tap near fruit reaches like any short press and grabs only fruit already under the hand
-- Refused: a double-tap does nothing outside a live run (the starting zone counts, the tutorial and the lose screen do not), while paused, in a boss fight (from its start to its reward, `EndlessBossRush.IsFightOn`, as a double-tap there is a parry or a grab), while a web holds the monkey, or within `webEscapeGraceS` of an escape, so mashing out of a web never spends one; while the cobra is already frozen nothing is spent and "Cobra is already frozen" shows
+- Refused: a double-tap does nothing outside a live run (the starting zone counts, the tutorial and the lose screen do not), while paused, in a boss fight (from its start to its reward, `HardcoreBossRush.IsFightOn`, as a double-tap there is a parry or a grab), while a web holds the monkey, or within `webEscapeGraceS` of an escape, so mashing out of a web never spends one; while the cobra is already frozen nothing is spent and "Cobra is already frozen" shows
 - HUD: every part starts inactive in its prefab and an owner switches it on, since a script on an inactive object never runs. `CoconutManager` switches on `UI/CoconutHUD` (`CoconutWidget`: icon, count, dimmed at x0, and a "Double-tap Space" hint under it, flashing when the cobra surges, until the first use of the session) at the first coconut of the scene, and the `FreezeTimerHUD` prefab under `UI` (`FreezeTimerWidget`: countdown and shrinking bar) only while the cobra is frozen in a run. `CoconutMessageWidget` on `UI/CoconutMessage` stays active and hands the center prompts to `PopUpManager` ([PopUps](pop-up-doc.md)): the double-tap teaching on the first coconut, the freeze, a refused second one, and the thaw. The widgets are passive views reading the manager
 
 For a quick test use the [hack key](monkobra-tdd.md#hack-shortcuts) that spawns a branch bearing a coconut straight above the monkey.
@@ -116,6 +116,7 @@ For a quick test use the [hack key](monkobra-tdd.md#hack-shortcuts) that spawns 
 | `EnergyBar` | banana (no `FruitFlyOnGrab`) | the `StaminaBar` |
 | `TopRightCounter` | `Coconut` | the icon of `CoconutHUD` |
 | `Monkey` | `Pineapple` | the monkey, found as the `MonkeyController` at start |
+| `ArmorMark` | golden watermelon (both boss arenas; `BossFightHud.FlyArmor`, a gold armor sprite) | the armor mark beside the boss fight hearts (`BossFightHud.ArmorMarkTarget`); the armor counts as worn at once, its mark pops in on landing |
 
 - Per Frame: the target's screen point is re-read every frame, so a punching bar or a moving camera never strands the sprite
 - Time: the flight runs on scaled time, so a pause freezes it
@@ -128,16 +129,27 @@ For a quick test use the [hack key](monkobra-tdd.md#hack-shortcuts) that spawns 
 
 ## Feedback
 
-`FruitOutlineListener` adds an extra material slot, using the `FruitOutline` inverted-hull Shader Graph, in two tiers:
+`FruitOutlineListener` adds extra material slots in three tiers. Each tier is a hue per fruit kind at a concentration: the lower the tier, the thinner the outline: Normal is muted, Reachable is whitish, Grabbable is fully saturated. Widths are in world units, the same for every fruit and the monkey, so a scaled model never thickens it.
 
-| Tier | When | Priority |
-| --- | --- | --- |
-| Reachable | the fruit is `ReachTarget`, the one a reach would aim at | lower |
-| Grabbable | a hand overlaps the fruit, so a release would grab it | higher, wins |
+| Tier | When | Priority | Width | Concentration |
+| --- | --- | --- | --- | --- |
+| Normal | at rest, no hand near | lowest | 0.018 u | muted (S 0.45, V 0.80) |
+| Reachable | the fruit is `ReachTarget`, the one a reach would aim at | middle | 0.065 u | whitish (S 0.18, V 1.0) |
+| Grabbable | a hand overlaps the fruit, so a release would grab it | highest, wins | 0.090 u | saturated (S 1.0, V 1.0) |
 
-The listener sits on the object holding the fruit's collider and outlines the meshes under it, or under its `meshRoot` when set, as on the `Pineapple` prefab, whose `PineappleCollider` and `PineappleModel` are siblings. `FruitOutline` measures its width in the mesh's own units, so a scaled model thickens it: the pineapple has its own `PineappleReachable` and `PineappleGrabbable` materials for that reason.
+Hues: banana 48 deg (yellow), pineapple 35 deg (orange-gold), coconut 22 deg darkened by a value scale of 0.65 on its Normal and Grabbable tiers (brown, so it never reads as the orange pineapple), melon 345 deg (reddish pink, worn by the arena melons of both kings: they grow from `Prefabs/Environment/Branch_Watermelon`, a Prefab Variant of `Branch_Banana` whose listener kind is `Melon`, built by `Monkobra > Build > Watermelon Prefab` and held by each king's `WatermelonBranchPrefab`; the golden melon still wears the thick gold outline). Every number lives in one asset, `Settings/FruitOutline/FruitOutlineStyle.asset` (`FruitOutlineStyle`): retune the widths, the tier S and V, a hue, the monkey look or the ghost there, no code change. `FruitOutlineStyle.GetTierMaterial(kind, tier)` builds and caches 1 shared hull material per fruit kind and tier, so every banana shares one. The hull shader is `Shaders/Outline/OutlineHull`, hand written, which cancels the object's scale so the width stays in world units; it keeps the property names `_Outline_Color` and `_Outline_Width`, which the boss golden fruit sets.
 
-The monkey wears the same outline always on, in white: `MonkeyOutline` adds the `Monkey_Outline` material to the skinned model's renderers at start. Its width is in the model's own units, so tune it on the material.
+The listener sits on the object holding the fruit's collider and outlines the meshes under it, or under its `meshRoot` when set, as on the `Pineapple` prefab, whose `PineappleCollider` and `PineappleModel` are siblings. Each prefab's listener holds the style asset and its fruit kind, set by `Monkobra > Build > Outline Prefab Wiring`, never by hand in prefab YAML.
+
+**Whole-fruit silhouette**: a fruit of several meshes (the banana bunch) is outlined once round the whole shape, not once per part. Every fruit mesh also wears a shared mask slot (`Shaders/Outline/OutlineMask`, drawn just before any body or hull) that marks the fruit's body in stencil bit 8; the fruit hulls skip those pixels, so no outline shows between parts. The monkey does the same on its own bit 16 (`Outline_MonkeyMask`, wired by `Monkobra > Build > Outline Prefab Wiring` into `MonkeyOutline.maskMat`), so a fruit and the monkey never hide each other's outline. The boss golden fruit wear the fruit mask too.
+
+**See-through ghost**: a third slot on every fruit mesh, in every tier, drawn by `Shaders/Outline/OutlineSeeThrough` only where something nearer covers the fruit (depth test Greater, no depth write). The player sees a hidden fruit through the trunk, a branch or the monkey: a misty halo round the fruit, 0.1 alpha next to it and fading to nothing 0.14 u out on a Gaussian curve (sigma 0.9, so it reads out of focus), while the fruit's own shape is cut out (a stencil pass marks the hidden fruit, the halo pass skips it), steady with no pulse. Its color is the Reachable one of the fruit, or the Grabbable one while grabbable. It relies on the occluder writing depth, so a transparent occluder would not hide a fruit.
+
+**Golden fruit**: the boss golden banana and melon clone `Materials/Outline/Outline_Banana_Grabbable.mat` (the Grabbable width), set the gold color and scale the width by `goldenOutlineWidthScale`, as before.
+
+The monkey wears the same outline always on, in cream: `MonkeyOutline` adds `Materials/Outline/Outline_Monkey.mat` to the skinned model's renderers at start, 0.040 u. Tune it in `FruitOutlineStyle`, then run `Monkobra > Build > Outline Materials`.
+
+Menu: `Monkobra > Build > Outline Materials` writes the style asset, the monkey, ghost and golden base materials.
 
 ## Fruit Supply
 

@@ -48,6 +48,8 @@ public class SpiderKingCrescent {
     public float distanceU;
     // how far it has flown
     public Transform[] parts;
+    public Transform[] path;
+    // its danger path, ahead of it to the end of its range
     public bool isReflected;
     // batted back at the spider
     public float clashS;
@@ -87,6 +89,12 @@ public class SpiderKingShot {
     public Transform ball;
     public Transform wave;
     // a web shot's silk bullet
+    public Transform web;
+    // the web the bullet turns into, a harmless decor copy of the laid web
+    public Vector3 webRestScale;
+    // that web's size at rest
+    public Transform[] path;
+    // its danger path, from where it is to the monkey
     public Vector3 from;
     public Vector3 target;
     public float t;
@@ -231,7 +239,7 @@ public sealed class SpiderKingRig {
     // where a fly back ends
     public Quaternion entryRotation;
     public SpiderKingPhase phase = SpiderKingPhase.Waiting;
-    // the endless run's boss rush: this fight's encounter (1, 3, 5, ...), -1
+    // the hardcore run's boss rush: this fight's encounter (1, 3, 5, ...), -1
     // outside the rush
     public int rushEncounter = -1;
     public SpiderKingMode mode = SpiderKingMode.Idle;
@@ -259,7 +267,9 @@ public sealed class SpiderKingRig {
     // the second golden melon, shown w/ it
     public SpiderKingMelon choiceEasy;
     public SpiderKingMelon choiceNormal;
-    public bool isEasy;
+    public int bossLoop = 1;
+    // if this fight plays Loop 0, the EASY fight
+    public bool isEasy => bossLoop == 0;
     public bool hasTaughtWeb;
     // the first bullet has stopped time to teach
     public bool hasTaughtSlash;
@@ -314,6 +324,14 @@ public sealed class SpiderKingRig {
     public System.Action onAttackStruck;
     public System.Action onSpiderHit;
     public System.Action onDefeated;
+    // & each charge as it begins (a web bullet, a slash, a dash's wind up),
+    // & each parry's clash
+    public System.Action onWebCharge;
+    public System.Action onSlashCharge;
+    public System.Action onDashWarn;
+    public System.Action onParried;
+    // a dash ended on its own w/o a hit
+    public System.Action onDashDodged;
     public SpiderKingShot volleyCharge;
     // a volley's next bullet, charging
     public float callOutEndTime;
@@ -381,6 +399,8 @@ public sealed class SpiderKingRig {
     public GameObject stuckWeb;
     public bool isTimeBent;
     public bool isTeachFrozen;
+    // slashes batted back in a row this slash attack, for the achievements
+    public int slashParryRow;
     // the parry lesson stops time on a gold wave
     public SpiderKingShot frozenShot;
     public float bareBottomY;
@@ -418,79 +438,137 @@ public sealed class SpiderKingRig {
             ? 1 : 2);
 
     // its chase's speed scale, 1 at full health up to lateChaseScale at none;
-    // an endless boss keeps up w/ the faster monkey
+    // a hardcore boss keeps up w/ the faster monkey
     public float ChaseScale => teach == SpiderKingTeachStep.Done
         ? Mathf.Lerp(1f, config.LateChaseScale, Rage)
-            * (isEasy ? config.EasySpeedScale : 1f) * RushSpeedScale
-        : RushSpeedScale;
+            * (isEasy ? config.EasySpeedScale : 1f) * LoopSpeedScale
+        : LoopSpeedScale;
 
-    // an endless boss's bullets & slashes come faster, so their gold & parry
+    // a hardcore boss's bullets & slashes come faster, so their gold & parry
     // reach grow w/ them: the time to bat one back stays the same
     public float ReachScale => teach == SpiderKingTeachStep.Done
-        ? RushSpeedScale * (isEasy ? config.EasyReachScale : 1f) : 1f;
+        ? LoopSpeedScale * (isEasy ? config.EasyReachScale : 1f) : 1f;
 
     public float WaveGoldNowU => config.WaveGoldU * ReachScale;
 
     public float ParryReachNowU => config.ParryReachU * ReachScale;
 
-    // an endless boss's blades are wider, as the monkey is quicker to step
+    // a hardcore boss's blades are wider, as the monkey is quicker to step
     // out of their way
-    public float SlashWidthNowU => config.SlashWidthU
-        * (IsRush ? config.EndlessSlashWidthScale : 1f);
+    public float SlashWidthNowU => config.SlashWidthU;
 
     // speed scale, 1 at full health up to lateSpeedScale at none; a later
-    // boss of the endless run's rush faster still
+    // boss of the hardcore run's rush faster still
     public float SpeedScale => teach == SpiderKingTeachStep.Done
         ? Mathf.Lerp(1f, config.LateSpeedScale, Rage)
-            * (isEasy ? config.EasySpeedScale : 1f) * RushSpeedScale
+            * (isEasy ? config.EasySpeedScale : 1f) * LoopSpeedScale
         : 1f;
 
     // wind up & gap scale, 1 at full health down to lateTimeScale at none; a
-    // later boss of the endless run's rush shorter still
+    // later boss of the hardcore run's rush shorter still
     public float TimeScaleNow => teach == SpiderKingTeachStep.Done
         ? Mathf.Lerp(1f, config.LateTimeScale, Rage)
-            * (isEasy ? config.EasyTimeScale : 1f) * RushTimeScale
+            * (isEasy ? config.EasyTimeScale : 1f) * LoopTimeScale
         : 1f;
 
-    /// <returns>if this fight is a boss of the endless run's rush</returns>
+    /// <returns>if this fight is a boss of the hardcore run's rush</returns>
     public bool IsRush => rushEncounter >= 0;
 
-    /// <returns>scale on shot, slash & dash speeds of a boss of the endless
-    /// run's rush, 1 outside it</returns>
-    public float RushSpeedScale => IsRush
-        ? EndlessBossRush.SpeedScale(rushEncounter) : 1f;
+    /// <returns>the Loop a fight plays unless EASY is picked: 1 on Normal, its
+    /// own in the hardcore run's rush</returns>
+    public int NormalLoop => IsRush
+        ? HardcoreBossRush.LoopOf(rushEncounter) + HardcoreBuffs.BossLoopBonus
+        : overrideLoop;
 
-    /// <returns>scale on wind ups, gaps & rests of a boss of the endless
-    /// run's rush, 1 outside it</returns>
-    public float RushTimeScale => IsRush
-        ? EndlessBossRush.TimeScale(rushEncounter) : 1f;
+    // the Loop a dev scene forces on its boss, 1 in the game
+    public int overrideLoop = 1;
 
-    /// <returns>the spider's full health on normal: more for a later boss of
-    /// the endless run's rush</returns>
-    public int BaseMaxHealth => Mathf.Max(1, Mathf.RoundToInt(
-        worldBalanceConfig.SpiderMaxHealth
-            * (IsRush ? EndlessBossRush.HealthScale(rushEncounter) : 1f)));
+    /// <returns>hearts the monkey has in this fight: the config's at Loop 0 &
+    /// 1, fewer from Loop 2 on</returns>
+    public int HeartsNow => bossLoop < 2 ? worldBalanceConfig.MonkeyHeartCount
+        : Mathf.Max(1, Mathf.RoundToInt(
+            worldBalanceConfig.SpiderKingLoopGrowth.hearts
+                .Evaluate(worldBalanceConfig.MonkeyHeartCount, bossLoop)));
+
+    /// <returns>scale on this fight's defeat points: 1 at Loop 0 & 1, more
+    /// from Loop 2 on</returns>
+    public float PointsScale => (bossLoop < 2 ? 1f
+        : Mathf.Max(1f, worldBalanceConfig.SpiderKingLoopGrowth.points.Evaluate(1f, bossLoop)));
+
+    /// <summary>Plays the Normal Loop of this fight again.</summary>
+    public void ResetLoop() {
+        bossLoop = NormalLoop;
+    }
+
+    /// <returns>scale on shot, slash & dash speeds at Loop 2 and up, 1
+    /// before</returns>
+    public float LoopSpeedScale => (bossLoop < 2 ? 1f
+        : worldBalanceConfig.SpiderKingLoopGrowth.speed.Evaluate(1f, bossLoop))
+        * HardcoreBuffs.BossSpeedScale;
+
+    /// <returns>scale on wind ups, gaps & rests at Loop 2 and up, 1 before
+    /// </returns>
+    public float LoopTimeScale => (bossLoop < 2 ? 1f
+        : worldBalanceConfig.SpiderKingLoopGrowth.time.Evaluate(1f, bossLoop))
+        * HardcoreBuffs.BossTimeScale;
+
+    /// <returns>the spider's full health at this Loop: EASY's share of Loop
+    /// 1, Loop 1's, or grown from Loop 2 on</returns>
+    public int BaseMaxHealth => HardcoreBuffs.BossHealthScale >= 1f
+        ? LoopMaxHealth : Mathf.Max(1, Mathf.CeilToInt(
+            LoopMaxHealth * HardcoreBuffs.BossHealthScale));
+
+    private int LoopMaxHealth {
+        get {
+            int loopOne = worldBalanceConfig.SpiderMaxHealth;
+            if (bossLoop >= 2) {
+                return Mathf.Max(1, Mathf.RoundToInt(
+                    worldBalanceConfig.SpiderKingLoopGrowth.health
+                        .Evaluate(loopOne, bossLoop)));
+            }
+            return bossLoop == 0 ? Mathf.Max(1, Mathf.RoundToInt(
+                loopOne * config.EasyHealthScale)) : loopOne;
+        }
+    }
 
     /// <returns>climbed height the fight begins at: the config's, or this
-    /// boss's in the endless run's rush; u</returns>
-    public float TriggerClimbU => IsRush
-        ? EndlessBossRush.TriggerU(rushEncounter)
-        : worldBalanceConfig.SpiderTriggerHeightU;
+    /// boss's in the hardcore run's rush; u</returns>
+    public float TriggerClimbU => Layout.locationU;
 
-    /// <returns>slashes in a row now: one at a time, except in the endless
-    /// run's rush, where each later Spider King fight adds one per stage, up
-    /// to the endless most</returns>
+    /// <returns>this fight's arena: the config's, or this boss's in the
+    /// hardcore run's rush</returns>
+    public BossArenaLayout Layout => IsRush
+        ? HardcoreBossRush.Layout(rushEncounter)
+        : worldBalanceConfig.SpiderKingLayout;
+
+    /// <returns>this fight's bare zone, bottom & top in world y</returns>
+    public Vector2 WorldBare {
+        get {
+            RampedDifficultyManager ramp = RampedDifficultyManager.I;
+            return Layout.WorldBare(
+                ramp != null ? ramp.PlayerGameStartYPosition : 0f);
+        }
+    }
+
+    /// <returns>world y of the guard cobra's head: the config's depth below
+    /// the start, never deeper than the layout allows</returns>
+    public float GuardBottomY => entryY
+        - Mathf.Min(config.GuardDepthU, Layout.heightU * 0.5f);
+
+    /// <returns>slashes in a row now: its Normal count per stage, grown from
+    /// Loop 2 on in stages 2 & 3, stage 1 always one</returns>
     public int SlashesNow {
         get {
             int normal = SpiderKingMovement.PerStage(config.SlashesPerStage,
                 Stage);
-            if (!IsRush) {
+            if (bossLoop < 2 || Stage == 0) {
                 return normal;
             }
-            int most = SpiderKingMovement.PerStage(
-                config.EndlessSlashesPerStage, Stage);
-            int later = Mathf.Max(0, (rushEncounter - 1) / 2);
-            return Mathf.Min(most, normal + later);
+            SpiderKingLoopGrowth growth = worldBalanceConfig.SpiderKingLoopGrowth;
+            LoopGrowth slashes = Stage == 1 ? growth.slashesStage2
+                : growth.slashesStage3;
+            return Mathf.Max(1, Mathf.RoundToInt(
+                slashes.Evaluate(normal, bossLoop)));
         }
     }
 

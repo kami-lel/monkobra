@@ -22,7 +22,7 @@ The code twin is `UIStyle` (`Scripts/UI/UIStyle.cs`). Gameplay signals keep thei
 
 ## Type
 
-One family, Baloo 2 (OFL, `Fonts/Baloo2/`), in two weights; weight and size make the levels. Three accent fonts sit on fixed text only: BadaBoom (`Fonts/badaboom/`) on the score numbers (HUD score, bonus popups, lose screen final score; digits, comma and plus only), Chewy (`Fonts/chewy/`) on the level-select labels and Download Analytic, Life Is Goofy (`Fonts/life-is-goofy/`) on the Endless unlock hint. The `UIStyleBuilder` HUD and screen builders set Baloo 2 on those objects again when rerun, so re-point them after a rerun.
+One family, Baloo 2 (OFL, `Fonts/Baloo2/`), in two weights; weight and size make the levels. Five accent fonts sit on fixed text only: BadaBoom (`Fonts/badaboom/`) on the score numbers (HUD score, bonus popups, lose screen final score; digits, comma and plus only), Chewy (`Fonts/chewy/`) on the level-select labels and Download Analytic, Life Is Goofy (`Fonts/life-is-goofy/`) on the Hardcore unlock hint, Anton (`Fonts/Anton/`, built by `Monkobra > Build > Warning Font`) on the boss attack signs' "!" and word, in sentence case, Creepster (`Fonts/Creepster/`, same menu) on the boss name above the health bar. The `UIStyleBuilder` HUD and screen builders set Baloo 2 on those objects again when rerun, so re-point them after a rerun.
 
 - Files: `Baloo2-SemiBold.ttf` and `Baloo2-ExtraBold.ttf`, static instances of the variable font cut to the Latin set (Basic Latin, Latin-1, common punctuation), 37 KB each, so a WebGL build stays small
 - TMP: `Baloo2-SemiBold SDF` and `Baloo2-ExtraBold SDF`, static 1024 atlases of the same set; SemiBold is the TMP default, so text made in code without a font gets it, and a Bold style on SemiBold text draws the real ExtraBold; LiberationSans is the fallback for any glyph outside the set
@@ -59,7 +59,7 @@ A panel that shows what is behind it: `Sprites/UI/Plate_Fill`, tinted Panel at a
 
 ## Key Icons
 
-The input icons (`Sprites/InputIcons/`) stay, worn as keycaps: the icon's Image draws the matching `*_keycap` silhouette in Brown with a Shadow component (2 right, 3 down, Shadow color), and a child `Outline` Image draws the original outline in Cream on top (`UIStyleBuilder.MakeKeycap`). The fill has no holes, so the shadow never shows through the key.
+The input icons (`Sprites/InputIcons/`) stay, worn as keycaps: the icon's Image draws the matching `*_keycap` silhouette in Brown with a Shadow component (2 right, 3 down, Shadow color), and a child `Outline` Image draws the original outline in Cream on top. The fill has no holes, so the shadow never shows through the key.
 
 A Space icon with a press clip keeps its keycap on the root Image and draws the key on the `Outline` child, so the clip's sprite curve points at `Outline`; the finger icons are no keys and only take the Cream. An animated input icon (the `InputIcon_Key` and `InputIcon_Touch` entities in `Prefabs/InputIcons/`, driven by the controllers in `Animations/InputIcons/`) is sized by its rect, never by its scale: its press clip writes the scale (1, 0.92, back to 1), so a scaled icon looks right in the Editor and shrinks back in Play. `UIStyleBuilder.SizeAnimatedIcons` moves any such scale into the rect.
 
@@ -67,24 +67,18 @@ A Space icon with a press clip keeps its keycap on the root Image and draws the 
 
 - Lay out against the 1280×720 Canvas Scaler (match 0.5) with anchors, layout groups, and a 24 unit margin from the screen edge, never a fixed position that only fits 16:9; check 16:9, 16:10, and 4:3
 - Full-screen menus hang the loading page's vines (`TitleScreenLayoutBuilder.BuildVines`), so they read as the same place
-- A `ControlStyleSwitch` picks its keyboard or touch group only in Play, so the Editor would show both rows on top of each other; the builders leave the keyboard group on and the touch group off (`UIStyleBuilder.ShowKeyboardGroups`), and Play switches them as usual
+- A `ControlStyleSwitch` picks its keyboard or touch group only in Play, so the Editor would show both rows on top of each other; leave the keyboard group on and the touch group off in the prefab, and Play switches them as usual
 
 ## Applying It
 
-All of it is built by Editor menus, never by editing prefab YAML:
+Only the fonts and the buttons are built by Editor menus, never by editing prefab YAML:
 
-1. `Monkobra > UI Style > 1. Build Fonts`: the two TMP font assets, the Title material, and the TMP default font; existing font assets are kept, since a rebuild would change their GUIDs
-2. `Monkobra > UI Style > 2. Build Button Prefabs`: `MenuButton` and `IconButton`
-3. `Monkobra > UI Style > 3. Style Level Select`: the level selection and its key hint rows
-4. `Monkobra > UI Style > 4. Style HUD`: the input icons, the HUD prefabs, the popups, the tutorial, and the font overrides of both gameplay scenes
-5. `Monkobra > UI Style > 5. Style Pause and Lose Screens`: the pause screen, the lose screen, and the leaderboard
-6. `Monkobra > Build Title Screen`: the title picture, whose start prompt words take the loading page's font
-7. `Monkobra > UI Style > 6. Build Leaderboard Name Input`: the Baloo 2 nickname
-   field and gold MenuButton SAVE control; the screen and Firebase setup builders
-   apply it too. The same ten rows use 27-unit spacing to leave room for the input
-   and a small-print hint inside the existing plate.
+1. `Monkobra > Build > UI Fonts`: the two TMP font assets, the Title material, and the TMP default font; existing font assets are kept, since a rebuild would change their GUIDs
+2. `Monkobra > Build > UI Button Prefabs`: `MenuButton` and `IconButton`
+3. `Monkobra > Build > Title Screen`: the title picture, whose start prompt words take the loading page's font
+4. `Monkobra > Build > Intro Comic`: the comic's caption plate, Skip button ("Hold to Skip") and its hold ring (a dim track w/ a Gold radial fill, on its left; the screen draws the ring sprite at runtime)
 
-`Build All` runs steps 1 to 3. To change the character set, cut the fonts again from the Google Fonts variable `Baloo2[wght].ttf` with fontTools (instance at weight 600 and 800, then subset), delete the two SDF assets, and run step 1.
+The level selection, HUD, popups, tutorial, pause and lose screens and the leaderboard were restyled once with this look and now keep it in their prefabs; a new element follows this document by hand in the Editor, using the shared helpers of `UIStyleBuilder` where they fit. To change the character set, cut the fonts again from the Google Fonts variable `Baloo2[wght].ttf` with fontTools (instance at weight 600 and 800, then subset), delete the two SDF assets, and run step 1.
 
 ## HUD
 
@@ -94,13 +88,14 @@ All of it is built by Editor menus, never by editing prefab YAML:
 - Score: a [plate](#plate) 220×64 in the top-left safe margin, level with the pause button, a "Score" caption at its left and the number right-aligned (it grows leftward, away from the bonus feed on its right), Gold with the HudNumber material; the bonus numbers take that material too, in their per-reward colors
 - Popups: a [plate](#plate), as see-through as the old black one, so the monkey's reaching arm stays in sight behind a grab hint; plain text is Cream, while a popup's own signal color (a warning red, a frozen blue) stays
 - Tutorial: a dark Background wash, Baloo 2 words, keycaps
-- Hack key list: hidden when a scene starts, F12 shows or hides it (and turns the hack keys on or off)
+- Hack key list: hidden when a scene starts, F12 shows or hides it (and turns the hack keys on or off); it shows a heading per key group (Cheats, Progress, Analytics, Spawn, Switch); the level selection has no list, but F12 turns the hack keys on there too, F4 locks or unlocks Hardcore
 
 ## Run Screens
 
 - Pause: a Background wash over the frozen game, "Paused" as a screen title, and a column of square `IconButton`s (Resume, Restart, Exit, with the `Icon_Resume`, `Icon_Restart`, `Icon_Exit` glyphs), faces 20 apart; each button's words sit 14 right of its face in ExtraBold Cream, its key (Esc, R), keyboard only, on a keycap 10 left of it; the column is placed so its widest row is centered (`UIStyleBuilder.StyleIconColumn`)
 - Lose: a near-opaque Background wash; the run card and the leaderboard are [plates](#plate) of one height (520), centered, and the key hint row sits at its true size under both, so nothing crowds the card at 4:3; on the card, "Game Over!" in the Title look, the final score in Gold with the HudNumber material, the rest in Cream, every line shrinking to fit its width; Restart and Exit are the same icon column as the pause screen; the dev-only Download Analytic button is a small `MenuButton` in the top-right safe margin
 - Leaderboard: a plate whose gold rim replaces the old gold top line, a Cream title, Divider rules, Cream rows on faint Cream stripes, the player's row in Gold on a Gold stripe, drawn Bold, ie ExtraBold
-- Boss fight panels, built in code by `BossFightHud`: the win's reward panel, the revive card, the badge, tags, the health bar plate and the speech bubble take `UIStyle` colors (Background wash, Panel plates, Gold titles drawn Bold, Cream words, a Gold button with a Brown label for the main choice); the mock course ad keeps its own course colors, and the signal colors (health red, warning red, the EASY green) stay
+- Boss fight hearts: while a fight runs the stamina bar is hidden (`StaminaBarBossHider`) and a row of the monkey's hearts takes its place, bottom left, each a 44 px heart (full red, a lost one dimmed with a pop), then a gold shield symbol after the hearts, shown only while armor is worn; `BossFightHudConfig` takes a heart and an armor sprite, blank draws a plain heart and a gold shield; the stamina bar carries no "Energy" label (its text component is disabled); the climb shows the stamina bar and the bottom right badge as before
+- Boss fight panels, built in code by `BossFightHud`: the revive card, the kept-crown mark (a small drawn gold crown, `UIStyle.Gold`, never a diamond, right after the stamina bar; the same crown marks the hearts row & the flying armor), the health bar plate and the speech bubble take `UIStyle` colors (Background wash, Panel plates, Gold titles drawn Bold, Cream words, a Gold button with a Brown label for the main choice); the mock course ad keeps its own course colors, and the signal colors (health red, warning red, the EASY green) stay
 
-Every screen is in the style; the tutorial's Noto Sans TC subset and the old popup plate sprite are gone, so Baloo 2 is the UI font, with BadaBoom, Chewy and Life Is Goofy back as accents on the text listed under Type, and LiberationSans left only as TMP's fallback for a glyph outside the set.
+Every screen is in the style; the tutorial's Noto Sans TC subset and the old popup plate sprite are gone, so Baloo 2 is the UI font, with BadaBoom, Chewy, Life Is Goofy, Anton and Creepster as accents on the text listed under Type, and LiberationSans left only as TMP's fallback for a glyph outside the set.

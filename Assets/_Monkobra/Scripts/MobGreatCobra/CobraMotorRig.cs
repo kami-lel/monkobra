@@ -32,6 +32,9 @@ public sealed class CobraMotorRig {
     public float headAngle;
     public float headHeight;
     public bool isGuarding;
+    // the head reared up for the camera's look, from & till; Time.time
+    public float alertRearStartTime = -1f;
+    public float alertRearEndTime = -1f;
     // holding below the boss arena, never chasing
     public float nextPeekTime;
     // Time.time the next guard peek starts
@@ -60,6 +63,18 @@ public sealed class CobraMotorRig {
     // length of the running or last freeze; s
     public float frozenTimeS;
     // total time spent frozen, kept off the wave; s
+    public bool isStoryHeld;
+    // climb stopped by a story event, orbit & slither go on
+    public bool isStartHold;
+    // the running story hold is the chase's start look
+    public bool isStartEasing;
+    // easing up slowly after the start hold, till the target speed
+    public float exitBoostBankedS;
+    // exit boost time kept through a start hold; s
+    public float startCreepSpeedU;
+    // climb speed set for the cut scene, 0 for none; u/s
+    public float startCreepMinGapU;
+    // the cut scene climb stops this near below the monkey; u
     public HitBranchSensor playerSensor;
     public SpiderWebStruggle playerStruggle;
     public Transform player;
@@ -73,8 +88,8 @@ public sealed class CobraMotorRig {
 
     // Public Methods  #########################################################
     public static bool IsInStartingZone =>
-        GameController.I != null
-        && GameController.I.State == GameState.StartingZone;
+        RunController.I != null
+        && RunController.I.State == GameState.StartingZone;
 
     public float Direction => config.Clockwise ? -1f : 1f;
 

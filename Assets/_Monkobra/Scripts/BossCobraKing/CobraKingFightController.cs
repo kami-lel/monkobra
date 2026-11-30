@@ -5,7 +5,7 @@ using static CobraKingRig;
 
 /// <summary>
 /// Runs the boss fight against the Cobra King. Once the monkey has climbed
-/// <see cref="WorldBalanceConfig.BossTriggerHeightU"/> the screen flashes and
+/// <see cref="WorldBalanceConfig.CobraKingLayout"/> the screen flashes and
 /// the run enters the boss arena: the king coils round the tree top above,
 /// the great cobra stops chasing and guards below, and the spawners of webs,
 /// falling cobras and wet bark stop. Banana branches grow on the trunk in
@@ -30,7 +30,7 @@ using static CobraKingRig;
 /// then; a monkey below the arena hears "Nowhere to run!".
 /// The camera tilts up so the king stays in view. At zero health the king
 /// shatters into cubes, its crown flies onto the monkey's head and the run
-/// is won (<see cref="GameController.WinGame"/>).
+/// is won (<see cref="RunController.WinGame"/>).
 /// </para>
 /// </summary>
 [RequireComponent(typeof(CobraKingBody), typeof(BossFightHud))]
@@ -41,9 +41,9 @@ public class CobraKingFightController: MonoBehaviour {
     }
 
     /// <returns>if the monkey is in the boss arena, fighting or done; never
-    /// in the endless run, which skips the fight</returns>
+    /// in the hardcore run, which skips the fight</returns>
     public bool IsInArena => rig.phase != CobraKingPhase.Waiting
-        && !rig.isEndlessStart;
+        && !rig.isHardcoreStart;
 
     /// <returns>if the fight is on, from its start to its reward; not once
     /// done & the climb goes on</returns>
@@ -58,6 +58,19 @@ public class CobraKingFightController: MonoBehaviour {
         return rig.body != null
             ? rig.body.BuildFigure(config.MarkerFigureScale) : null;
     }
+
+    /// <summary>
+    /// Test hook for the boss dev scenes (<see cref="BossDevStart"/>): this
+    /// fight plays <paramref name="loop"/>, 0 EASY, 1 Normal, 2 and up
+    /// grown; a revive keeps Normal Play's rule.
+    /// </summary>
+    public void SetLoopOverride(int loop) {
+        rig.overrideLoop = Mathf.Max(0, loop);
+        rig.ResetLoop();
+    }
+
+    /// <returns>scale on this fight's defeat points, by its Loop</returns>
+    public float PointsScale => rig.PointsScale;
 
     /// <returns>climbed height the fight starts at, eg for its trunk height
     /// marker; u, -1 when unknown</returns>
@@ -105,8 +118,8 @@ public class CobraKingFightController: MonoBehaviour {
                 RampedDifficultyManager ramp = RampedDifficultyManager.I;
                 // a hair over, so landing there surely starts the fight
                 return ramp != null && worldBalanceConfig != null
-                    ? ramp.PlayerGameStartYPosition
-                        + rig.TriggerClimbU + 0.05f
+                    ? ramp.PlayerGameStartYPosition + rig.TriggerClimbU
+                        - worldBalanceConfig.BossEnterEarlyU + 0.05f
                     : float.PositiveInfinity;
             }
             bool isOver = rig.phase == CobraKingPhase.Defeated
@@ -177,7 +190,8 @@ public class CobraKingFightController: MonoBehaviour {
 
     /// <summary>
     /// Spends the kept gold armor on a fatal hit somewhere else, eg in the
-    /// Spider King fight: the badge goes & "Saved!" pops at the monkey.
+    /// Spider King fight: a gold -1 flies from the monkey to the armor mark
+    /// & the badge goes as it lands.
     /// </summary>
     /// <returns>if there was armor to spend</returns>
     public bool TrySpendArmor() {
@@ -185,9 +199,10 @@ public class CobraKingFightController: MonoBehaviour {
             return false;
         }
         rig.hasShield = false;
+        MonkeyHearts.NoteHit();
         ArmorAbsorbed?.Invoke();
+        rig.hud.PopLoss(BossFightHudLoss.Armor, rig.monkey.position);
         rig.hud.ShowArmorBadge(false);
-        rig.hud.PopText("Saved!", rig.monkey.position, config.GoldenColor);
         rig.hud.Flash(config.GoldenColor);
         // the armor shatters off at once, never left hanging where it was
         if (rig.armor != null) {
@@ -201,8 +216,9 @@ public class CobraKingFightController: MonoBehaviour {
     }
 
     /// <summary>
-    /// Test hook for the spider jump hack key: a fight not begun yet is
-    /// skipped as if beaten, in the armor, like the endless start.
+    /// Test hook for the Spider King dev scene (<see cref="BossDevStart"/>): a
+    /// fight not begun yet is skipped as if beaten, in the armor, like the
+    /// hardcore start.
     /// </summary>
     public void SkipForTest() {
         if (rig.phase == CobraKingPhase.Waiting) {
@@ -218,6 +234,18 @@ public class CobraKingFightController: MonoBehaviour {
         if (Time.time < rig.cobraSaveGraceEndTime) {
             return true;
         }
+        if (rig.phase == CobraKingPhase.Fighting) {
+            Achievements.NoteKingHit();
+        }
+        // the hardcore invincible boon: untouchable a while after a hit
+        if (rig.phase == CobraKingPhase.Fighting
+            && MonkeyHearts.IsInvulnerable) {
+            Achievements.NoteInvincibleDodge();
+            return true;
+        }
+        // a hardcore temporary armor takes it first
+        bool isTempArmor = rig.phase == CobraKingPhase.Fighting
+            && HardcoreBuffs.TryUseTempArmor();
         // the finisher, revive offer & ad already handle the monkey's end
         if (
             rig.phase == CobraKingPhase.Finishing
@@ -226,7 +254,7 @@ public class CobraKingFightController: MonoBehaviour {
         ) {
             return true;
         }
-        // waiting for the next boss of the endless run's rush, the won armor
+        // waiting for the next boss of the hardcore run's rush, the won armor
         // saves on the climb b/t as after a win
         bool canSave = rig.phase == CobraKingPhase.Fighting
             || rig.phase == CobraKingPhase.Defeated
@@ -237,25 +265,36 @@ public class CobraKingFightController: MonoBehaviour {
         if (!canSave) {
             return false;
         }
-        if (!rig.hasShield) {
-            // caught by the guard in the fight: a boss fight loss, w/ its
-            // slow motion & the revive offer, not a plain end of the run
+        // no armor in the fight: a heart takes the catch, the same save as the
+        // armor's; none left, a boss fight loss, w/ its slow motion & the
+        // revive offer, not a plain end of the run
+        bool isHeartSave = false;
+        if (!isTempArmor && !rig.hasShield) {
             if (rig.phase == CobraKingPhase.Fighting) {
-                ending.StartFinisher(false);
-                return true;
+                if (!MonkeyHearts.TryLose()) {
+                    ending.StartFinisher(false);
+                    return true;
+                }
+                isHeartSave = true;
+            } else {
+                return false;
             }
-            return false;
         }
-        rig.hasShield = false;
-        ArmorAbsorbed?.Invoke();
-        rig.hud.ShowArmorBadge(false);
         rig.cobraSaveGraceEndTime = Time.time + 1f;
-        rig.hud.PopText("Saved!", rig.monkey.position, config.GoldenColor);
+        rig.hud.PopLoss(isHeartSave
+            ? BossFightHudLoss.Heart : BossFightHudLoss.Armor,
+            rig.monkey.position);
+        if (!isHeartSave && !isTempArmor) {
+            rig.hasShield = false;
+            MonkeyHearts.NoteHit();
+            ArmorAbsorbed?.Invoke();
+            rig.hud.ShowArmorBadge(false);
+        }
         rig.hud.Flash(config.GoldenColor);
         // in the fight that is the guard below: its peek ends & the monkey
         // flies back up to where the fight began, never left under the guard,
         // where it could not climb back alive; no freeze, as in the fight
-        // the armor only saves, the same "Saved!" as any fatal hit
+        // the armor only saves, the same as any fatal hit
         bool isGuardStill = rig.phase == CobraKingPhase.Fighting
             || rig.phase == CobraKingPhase.Defeated
             || rig.phase == CobraKingPhase.Rewarding;
@@ -297,30 +336,20 @@ public class CobraKingFightController: MonoBehaviour {
             return false;
         }
 
-        // the first throw picks the mode: plain banana easy, golden normal
-        int choice = rig.choices.FindIndex(f => f.trigger == fruit);
-        if (choice >= 0) {
-            bool isEasyPick = !rig.choices[choice].isGolden;
-            StaminaBarController staminaBar = StaminaBarController.I;
-            if (staminaBar != null) {
-                staminaBar.AddStaminaByFruit();
-            }
-            LaunchBanana(fruit.gameObject, from);
-            arena.ChooseMode(isEasyPick);
-            return true;
-        }
-
         int index = rig.fruits.FindIndex(f => f.trigger == fruit);
         if (index >= 0) {
             CobraKingArenaFruit picked = rig.fruits[index];
             if (picked.isGolden) {
                 armor.HideGolden();
-                rig.nextGoldenTime = Time.time + config.GoldenIntervalS;
+                GoldenMelonHint.Grabbed();
+                rig.hud.FlyArmor(from);
+                rig.nextGoldenTime = Time.time
+                    + config.GoldenIntervalS * HardcoreBuffs.GoldenWaitScale;
                 armor.TakeGoldenBanana();
                 return true;
             }
-            picked.respawnTime = Time.time
-                + config.BananaRespawnS * rig.BananaRespawnScale;
+            picked.respawnTime = Time.time + HardcoreBuffs.RegrowS(
+                config.BananaRespawnS * rig.BananaRespawnScale);
             rig.fruits[index] = picked;
         }
 
@@ -336,7 +365,7 @@ public class CobraKingFightController: MonoBehaviour {
     // a copy of the grabbed banana arcs up at the king, spinning, with a
     // trail of fading dots, so the throw reads at a glance
     private void LaunchBanana(GameObject source, Vector3 from) {
-        // the armor intro stays up until the first throw
+        Achievements.NoteAttack();
         if (!rig.hasThrown) {
             rig.hasThrown = true;
             rig.hud.HideBanner();
@@ -402,6 +431,7 @@ public class CobraKingFightController: MonoBehaviour {
         armor = new CobraKingArmor(rig);
         throws = new CobraKingThrows(rig);
         attacks = new CobraKingAttacks(rig);
+        kingIntro = new CobraKingIntro(rig);
         minions = new CobraKingMinions(rig);
         ending = new CobraKingEnding(rig, () => Revived?.Invoke(),
             () => FightEnded?.Invoke());
@@ -423,10 +453,11 @@ public class CobraKingFightController: MonoBehaviour {
             return;
         }
 
-        if (config.BananaBranchPrefab == null) {
+        if (config.WatermelonBranchPrefab == null) {
             Debug.LogError(
                 "CobraKingFightController:\tmust assign Inspector Field: "
-                    + "bananaBranchPrefab",
+                    + "watermelonBranchPrefab (run Monkobra > Build > "
+                    + "Watermelon Prefab)",
                 this
             );
             enabled = false;
@@ -466,29 +497,15 @@ public class CobraKingFightController: MonoBehaviour {
         rig.hud.CoursePageClicked += ending.OpenCoursePage;
         rig.hud.ContinueClicked += ending.ContinueAfterReward;
         rig.hud.SkipAdClicked += ending.SkipAd;
-        rig.hud.ModeChosen += OnModeChosen;
         rig.colorBlock = new MaterialPropertyBlock();
     }
 
-    // the revive's difficulty card picked: time runs again & the fight goes
-    // on in that mode
-    private void OnModeChosen(bool isEasy) {
-        if (!rig.isChoosing || rig.phase != CobraKingPhase.Fighting) {
-            return;
-        }
-        Time.timeScale = 1f;
-        arena.ChooseMode(isEasy);
-    }
-
-    // the endless run starts in the armor, the boss rush's first fight, the
-    // king's, waiting a boss interval up
+    // the hardcore run starts as Normal Play does, w/o armor: the boss rush's
+    // first fight, the king's, waits a boss interval up & plays as Loop 1
     private void Start() {
         if (I == this && GameController.I != null
-            && GameController.I.Mode == RunMode.Endless) {
-            StartAsDone();
-            rig.isEndlessStart = false;
+            && GameController.I.Mode == RunMode.Hardcore) {
             rig.rushEncounter = 0;
-            rig.phase = CobraKingPhase.Waiting;
         }
     }
 
@@ -534,14 +551,13 @@ public class CobraKingFightController: MonoBehaviour {
     }
 
     private void Update() {
-        GameController game = GameController.I;
+        RunController game = RunController.I;
         if (game == null) {
             return;
         }
         if (rig.phase == CobraKingPhase.Waiting) {
-            // the endless run's rush keeps the coming arena bare; kept up
-            // every frame, as the run's start y is only known after a Start
-            arena.ReserveRushRange();
+            // the coming arena grows as the rest of the tree till the fight
+            // begins, then it is cleared (ClearRushArena)
             // armor lent to the Spider King test fight b4 this one; the
             // ring update also hides it once spent
             if (rig.monkey != null && rig.armor != null) {
@@ -554,12 +570,6 @@ public class CobraKingFightController: MonoBehaviour {
             return;
         }
         if (!game.IsRunLive || rig.monkey == null) {
-            return;
-        }
-        // the revive's difficulty card holds time still till a pick
-        if (rig.phase == CobraKingPhase.Fighting && rig.isChoosing
-            && rig.hud.IsChoosingMode) {
-            Time.timeScale = 0f;
             return;
         }
         // after a win only the reward armor is left to follow the monkey
@@ -583,6 +593,11 @@ public class CobraKingFightController: MonoBehaviour {
         }
 
         rig.body.Track(rig.monkey.position);
+        // the intro cut scene holds the fight: only the king's gaze runs
+        if (intro.IsPlaying) {
+            intro.Tick();
+            return;
+        }
         rig.hud.SpeechAnchor = rig.body.HeadPosition;
         throws.UpdateProjectiles();
         arena.UpdateFruits();
@@ -593,7 +608,6 @@ public class CobraKingFightController: MonoBehaviour {
             ending.UpdateReturnToStart();
             feedback.UpdatePendingLine();
             attacks.UpdateWarnings();
-            arena.UpdateChoiceTags();
             throws.UpdateFirstThrowHint();
             attacks.UpdateFightLoop();
             minions.UpdateMinionStream();
@@ -607,15 +621,21 @@ public class CobraKingFightController: MonoBehaviour {
         }
     }
 
+    // the cut scene that opens the fight, ticked while it plays
+    private readonly BossIntroCutScene intro = new BossIntroCutScene();
+    // the king's feints during that scene, its animation hook
+    private CobraKingIntro kingIntro;
+
     // Setup  ------------------------------------------------------------------
     private bool HasReachedTrigger() {
         RampedDifficultyManager ramp = RampedDifficultyManager.I;
         return ramp != null
-            && ramp.CurrentPlayerClimbedYDistance >= rig.TriggerClimbU;
+            && ramp.CurrentPlayerClimbedYDistance
+                >= rig.TriggerClimbU - worldBalanceConfig.BossEnterEarlyU;
     }
 
-    // the endless start: the armor worn, hazards on, the fight already over;
-    // no arena, no FightStarted, and never marks the king beaten
+    // skipping the fight for a test: the armor worn, hazards on, the fight
+    // already over; no arena, no FightStarted, and never marks the king beaten
     private void StartAsDone() {
         MonkeyController monkeyController = MonkeyController.I;
         if (monkeyController == null
@@ -635,17 +655,17 @@ public class CobraKingFightController: MonoBehaviour {
         rig.cameraFraming = FindFirstObjectByType<CameraClimbFraming>();
         rig.struggle = FindFirstObjectByType<SpiderWebStruggle>();
 
-        rig.isEndlessStart = true;
+        rig.isHardcoreStart = true;
         armor.BuildShieldRing();
         rig.hasShield = true;
         rig.phase = CobraKingPhase.Done;
-        // never shown as a fight, so its UI is built here: "Saved!" & the
-        // flash of a save need it
+        // never shown as a fight, so its UI is built here: the loss numbers
+        // & the flash of a save need it
         rig.hud.BuildQuiet();
         // no chase call: the cobra is already after the monkey
         rig.hasWarnedChase = true;
         if (Debug.isDebugBuild) {
-            Debug.Log("CobraKingFightController:\tendless start in armor",
+            Debug.Log("CobraKingFightController:\tskipped, in armor",
                 this);
         }
     }
@@ -669,6 +689,11 @@ public class CobraKingFightController: MonoBehaviour {
         rig.entryPosition = rig.monkey.position;
         rig.entryRotation = rig.monkey.rotation;
         rig.coilBottomY = rig.entryY + config.NestHeightU;
+        // the hardcore boons for the next fight take hold b4 its Loop &
+        // health are read
+        HardcoreBuffs.BeginFight();
+        Achievements.NoteFightBegun();
+        rig.ResetLoop();
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;
         rig.phase = CobraKingPhase.Fighting;
@@ -676,10 +701,9 @@ public class CobraKingFightController: MonoBehaviour {
         rig.loop = CobraKingLoop.Intro;
 
         arena.WarnIfArenaLeavesZone();
-        // the endless tree grew here b4 the rush reserved it: cleared
-        if (rig.IsRush) {
-            arena.ClearRushArena();
-        }
+        // the tree grew in the arena as anywhere till now: cleared & kept
+        // bare from here on, in a normal or a hardcore run
+        arena.ClearRushArena();
         // the boss zone grows nothing but the fight; only a branch of a
         // segment reaching past the zone end can hang near the nest
         arena.ClearBranchesNearNest(
@@ -690,7 +714,7 @@ public class CobraKingFightController: MonoBehaviour {
         rig.cameraFraming = FindFirstObjectByType<CameraClimbFraming>();
         rig.greatCobra = FindFirstObjectByType<CobraMotor>();
         if (rig.greatCobra != null) {
-            rig.greatCobra.StartGuard(rig.entryY - config.GuardDepthU);
+            rig.greatCobra.StartGuard(rig.GuardBottomY);
         }
 
         rig.body.Build(rig.trunkCenter, rig.coilBottomY,
@@ -706,32 +730,14 @@ public class CobraKingFightController: MonoBehaviour {
         if (rig.struggle != null) {
             rig.struggle.EscapeGainScale = config.WebEscapeGainScale;
         }
-        // a later fight of the endless run's rush keeps the ones it has
-        if (rig.dots == null) {
-            armor.BuildDots();
-        }
+        // a later fight of the hardcore run's rush keeps the ones it has
         if (rig.armor == null) {
             armor.BuildShieldRing();
         }
 
-        rig.hud.Show(config.BossName);
-        rig.hud.SetHealth(rig.health, rig.maxHealth);
-        rig.hud.Flash();
-        // the monkey starts in the gold armor, a spare life against the
-        // king; the golden banana brings it back once lost
-        rig.hasShield = true;
-        // the armor's words only the first time the player ever gets it, in
-        // any run of either mode; after that, or at a later boss of the
-        // endless run's rush, the king only names itself
-        if (rig.rushEncounter <= 0
-            && !ProgressStore.HasSeen(ProgressStore.ARMOR_INTRO)) {
-            ProgressStore.MarkSeen(ProgressStore.ARMOR_INTRO);
-            rig.hud.ShowBannerFor(config.ArmorIntroTitle,
-                config.ArmorIntroLine, config.GoldenColor, 0f);
-        } else {
-            rig.hud.ShowBannerFor(config.BossName, "",
-                config.GoldenColor, 2f);
-        }
+        // no free armor at a fight's start: the golden watermelon is its
+        // only source (a retry or revive still hands it out, & armor won
+        // earlier stays); the monkey's hearts are its spare lives
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "CobraKingFightController:\tboss fight begins at y "
@@ -739,6 +745,26 @@ public class CobraKingFightController: MonoBehaviour {
                 this
             );
         }
+        // the fight opens on the cut scene, then the boss name; a skipped
+        // scene shows the name at once
+        kingIntro.Begin();
+        intro.Playing += kingIntro.Update;
+        intro.Begin(
+            () => rig.body.HeadPosition, TutorialItem.CobraKingIntro,
+            OnIntroEnded
+        );
+    }
+
+    // the intro cut scene is over: the UI of the fight shows, the boss name,
+    // health & hearts; the attack loop starts on its own the frame after
+    // (CobraKingAttacks.UpdateFightLoop), w/o a hit
+    private void OnIntroEnded() {
+        intro.Playing -= kingIntro.Update;
+        rig.isIntroWaitPending = true;
+        rig.hud.Show(config.BossName);
+        rig.hud.SetHealth(rig.health, rig.maxHealth);
+        HardcoreBuffs.BeginHearts(rig.HeartsNow);
+        rig.hud.Flash();
     }
 
 }

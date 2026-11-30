@@ -82,8 +82,10 @@ public class HitBranchSensor: MonoBehaviour {
 
     // private methods  ########################################################
     private void ApplyHit(Collider source, HitKind kind) {
-        // a leap passes through every hazard
-        if (GameController.I != null && GameController.I.IsLeaping) {
+        // a leap passes through every hazard; invincible after a fight hit,
+        // nothing harms the monkey
+        if ((RunController.I != null && RunController.I.IsLeaping)
+            || MonkeyHearts.IsInvulnerable) {
             return;
         }
 

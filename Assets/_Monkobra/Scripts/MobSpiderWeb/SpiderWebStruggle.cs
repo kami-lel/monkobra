@@ -49,6 +49,10 @@ public class SpiderWebStruggle: MonoBehaviour {
     /// </summary>
     public float EscapeGainScale { get; set; } = 1f;
 
+    /// <returns>the web holding the monkey right now, null when free,
+    /// eg for a HUD that follows it</returns>
+    public SpiderWebTrap TrapWeb => trapWeb;
+
     /// <returns>escape progress, 0~1, 1 breaks free</returns>
     public float EscapeProgress => escapeProgress;
 
@@ -73,11 +77,16 @@ public class SpiderWebStruggle: MonoBehaviour {
         ) {
             return false;
         }
+        // invincible after a fight hit: no web holds the monkey
+        if (MonkeyHearts.IsInvulnerable) {
+            return false;
+        }
 
         isTrapped = true;
         trapWeb = web;
         escapeProgress = 0f;
         trapCount++;
+        Achievements.NoteWebbed();
 
         monkeyRoot.IsHeld = true;
         // the web's origin is its hub, the center of the strands in 3D
@@ -214,7 +223,8 @@ public class SpiderWebStruggle: MonoBehaviour {
 
     // Event Handlers  #########################################################
     private void OnEscapePerformed(InputAction.CallbackContext context) {
-        if (!isTrapped || IsGameHalted) {
+        if (!isTrapped || IsGameHalted
+            || (monkeyRoot != null && monkeyRoot.IsInputLocked)) {
             return;
         }
 
@@ -247,8 +257,8 @@ public class SpiderWebStruggle: MonoBehaviour {
     // so the struggle stays stopped even if a game over keeps time running
     private static bool IsGameHalted =>
         Time.timeScale <= 0f
-        || (GameController.I != null
-            && GameController.I.State != GameState.Playing);
+        || (RunController.I != null
+            && RunController.I.State != GameState.Playing);
 
     // cached references  ------------------------------------------------------
     private MonkeyController monkeyRoot;

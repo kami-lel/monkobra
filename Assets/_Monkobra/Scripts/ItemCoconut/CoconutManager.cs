@@ -20,7 +20,7 @@ using UnityEngine.InputSystem;
 /// <para>
 /// A coconut is only used while the run is live (<see cref="IsRunLive"/>: the
 /// starting zone or playing), not paused
-/// (<see cref="GameController.IsPaused"/>), and the monkey is neither caught
+/// (<see cref="RunController.IsPaused"/>), and the monkey is neither caught
 /// in a web nor just out of one.
 /// While the cobra is already frozen, nothing is used and
 /// <see cref="FreezeRefused"/> is raised. The count lives in this scene only,
@@ -54,13 +54,9 @@ public class CoconutManager: MonoBehaviour {
     public CobraMotor Cobra => cobra;
 
     /// <returns>if the run is live, ie in the starting zone or playing, so the
-    /// coconut HUD and prompts work; true w/o a GameController</returns>
+    /// coconut HUD and prompts work; true w/o a RunController</returns>
     public static bool IsRunLive =>
-        GameController.I == null || GameController.I.IsRunLive;
-
-    /// <returns>if a coconut was used since the app launched, so the how-to
-    /// is no longer needed</returns>
-    public static bool HasUsedThisSession => hasUsedThisSession;
+        RunController.I == null || RunController.I.IsRunLive;
 
     /// <summary>
     /// Raised w/ the new count whenever it changes: a pickup or a use.
@@ -283,15 +279,6 @@ public class CoconutManager: MonoBehaviour {
         UpdateFreezeHud();
     }
 
-    // a session is one app run: restarts reload the scene, statics stay;
-    // reset on Play too, for an Editor w/o domain reload
-    [RuntimeInitializeOnLoadMethod(
-        RuntimeInitializeLoadType.SubsystemRegistration
-    )]
-    private static void ResetSession() {
-        hasUsedThisSession = false;
-    }
-
     // Editor Validation  ######################################################
     private void OnValidate() {
         webEscapeGraceS = Mathf.Max(0f, webEscapeGraceS);
@@ -321,7 +308,9 @@ public class CoconutManager: MonoBehaviour {
 
     // a duplicate instance waits to be destroyed, it must not act
     private void OnUseCoconutPerformed(InputAction.CallbackContext _) {
-        if (I == this) {
+        // nor while the camera has cut away from the monkey
+        bool isLocked = MonkeyController.I != null && MonkeyController.I.IsInputLocked;
+        if (I == this && !isLocked) {
             TryUseCoconut();
         }
     }
@@ -334,8 +323,6 @@ public class CoconutManager: MonoBehaviour {
     private const string PLAYER_TAG = "Player";
 
     // private members  ########################################################
-    private static bool hasUsedThisSession; // a coconut was used since launch
-
     private int count;
     private CobraMotor cobra;
     private CoconutWidget coconutHud; // its object is the HUD root
@@ -384,7 +371,9 @@ public class CoconutManager: MonoBehaviour {
         }
 
         SetCount(count - 1);
-        hasUsedThisSession = true;
+        if (TutorialSkipManager.I != null) {
+            TutorialSkipManager.I.MarkSeen(TutorialItem.CoconutDoubleTap);
+        }
         Used?.Invoke();
 
         if (projectilePrefab == null || player == null) {
@@ -419,6 +408,9 @@ public class CoconutManager: MonoBehaviour {
         }
         bool isFrozenNow =
             cobra.TryFreeze(playerBalanceConfig.CobraFreezeDurationS);
+        if (isFrozenNow) {
+            Achievements.NoteCobraFrozen(cobra, player);
+        }
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "CoconutManager:\tcoconut landed, "
@@ -434,12 +426,12 @@ public class CoconutManager: MonoBehaviour {
     private bool CanUseNow() {
         bool isPaused =
             Time.timeScale <= 0f
-            || (GameController.I != null && GameController.I.IsPaused);
+            || (RunController.I != null && RunController.I.IsPaused);
         if (!IsRunLive || isPaused || Time.time < escapeGraceEndTime) {
             return false;
         }
         // a double-tap in a boss fight is a grab or a parry, not a coconut
-        if (EndlessBossRush.IsFightOn) {
+        if (HardcoreBossRush.IsFightOn) {
             return false;
         }
         return struggle == null

@@ -356,6 +356,18 @@ public static class AnalyticsMarkdownWriter {
                 return "Height Marker";
             case RewardKind.WebEscape:
                 return "Web Escape";
+            case RewardKind.CobraKingDefeat:
+                return "Cobra King Defeat";
+            case RewardKind.SpiderKingDefeat:
+                return "Spider King Defeat";
+            case RewardKind.CrownHit:
+                return "Crown Hit";
+            case RewardKind.SpiderHit:
+                return "Spider Hit";
+            case RewardKind.TailParry:
+                return "Tail Parry";
+            case RewardKind.DashDodge:
+                return "Dash Dodge";
             default:
                 return kind.ToString();
         }
@@ -375,6 +387,8 @@ public static class AnalyticsMarkdownWriter {
                 return AnalyticsMetric.HeightMarker;
             case RewardKind.WebEscape:
                 return AnalyticsMetric.WebEscape;
+            case RewardKind.SpiderKingDefeat:
+                return AnalyticsMetric.SpiderWin;
             default:
                 return null;
         }

@@ -4,7 +4,7 @@ How the game records playtests: one markdown report per game launch, with a reco
 
 ## Overview
 
-`AnalyticsManager` is a singleton on its own `Analytics` prefab, placed in every scene and made by `PersistentBootstrapLoader` when a scene has none; the first instance is kept across all scene loads, and a later copy destroys itself with an expected warning. It listens to the game and writes the data to a markdown file, so a playtest can be read with any markdown viewer that renders Mermaid.
+`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game and writes the data to a markdown file, so a playtest can be read with any markdown viewer that renders Mermaid.
 
 - Session: one game launch, one file; menus, scene loads and restarts keep the same session
 - Run: one attempt from the start of play to a game over; every run adds one entry to the session file
@@ -12,7 +12,7 @@ How the game records playtests: one markdown report per game launch, with a reco
 
 ```mermaid
 graph LR
-  Game[GameController] -->|StateChanged| AM[AnalyticsManager]
+  Game[RunController] -->|StateChanged| AM[AnalyticsManager]
   Score[ScoreManager] -->|BananaCollected| AM
   Coconut[CoconutManager] -->|Collected, Used| AM
   Hit[HitBranchDetection] -->|BranchHit| AM
@@ -67,7 +67,7 @@ Drawn from the `Lost` runs only; when lost runs of both run modes occur, one blo
 
 ### Run Header
 
-- Mode: `Full` or `Endless`, the run mode of the scene that played the run
+- Mode: `Full` or `Hardcore`, the run mode of the scene that played the run
 - Status: shown only when the run is not `Lost`
 - Highest Height: highest point reached, which can exceed where the run ended
 - Death Height: height at the moment of the loss, shown for a lost run
@@ -85,7 +85,7 @@ Drawn from the `Lost` runs only; when lost runs of both run modes occur, one blo
 - Final Score: total score of the run
 - Score from Height: points earned by climbing
 - Score from Banana, Score from Coconut: points earned by each fruit, kept apart in `RunData.RewardScoreByKind` (one slot per `RewardKind`), shown as `unit * count = total` when every grab paid the same; both lines always show
-- Score from Pineapple, Cobra Freeze, Height Marker, Web Escape: the other good deeds, each line shown only once it scored; the pineapple, marker and escape lines carry the count form, the freeze line the plain total because its metric also counts the boss armor
+- Score from Pineapple, Cobra Freeze, Height Marker, Web Escape, Cobra King Defeat, Spider King Defeat: the other good deeds, each line shown only once it scored; the pineapple, marker, escape and Spider King lines carry the count form (the Spider King's from Spider Win), the freeze line the plain total because its metric also counts the boss armor, and the Cobra King line the plain total because no metric counts its wins
 - Score Split: pie of height score against the score of every reward kind that scored
 
 ### Events
@@ -146,9 +146,9 @@ The keys work in every build, their hints show only in a development build or th
 
 | Action | Default Key | Effect |
 | --- | --- | --- |
-| `RestartSession` | F9 | closes the session and opens a new file, run numbering restarts |
-| `DownloadReport` | F8 | downloads the report in the browser, saves the file elsewhere |
-| `MockSession` | F10 | saves a mock session file |
+| `RestartSession` | F7 | closes the session and opens a new file, run numbering restarts |
+| `DownloadReport` | F6 | downloads the report in the browser, saves the file elsewhere |
+| `MockSession` | F8 | saves a mock session file |
 
 The lose screen also carries a Download Analytics button at the top right (`LoseScreenDownloadWidget`) that does what `DownloadReport` does. It is for development builds and the Editor only: outside one the button turns itself off.
 
@@ -159,7 +159,7 @@ The lose screen also carries a Download Analytics button at the top right (`Lose
 - Per Run: a small simulation of the real game, ie the monkey climbs on the climb speed curve, stamina drains and refills, hazards and fruit are rolled per trunk segment from the difficulty ramp and each chance curve, and the great cobra chases on its base and distance speed curves with its surge and exit boost
 - Ending: a run ends where a real one would, when the cobra catches a monkey that lost too much time to branches, webs, and grabs; a run past the boss zone trigger plays out a timed Cobra King fight, with armor saves, revives, and an occasional win, and a run that won it plays out a timed Spider King fight at its trigger the same way (a little harder, with its own start, revive and win rows)
 - Skill: each run has a skill value from 0 to 1 that sets how often the monkey walks into hazards, grabs fruit, and uses coconuts; it climbs over the session along a learning curve, with the odd distracted run
-- Modes: Endless runs appear only once the tester has beaten the king, in this session or an earlier one
+- Modes: Hardcore runs appear only once the tester has beaten the king, in this session or an earlier one
 - Metrics: every event metric of the report is generated, and scores follow the real scoring rule
 - Mirror: the generator holds a copy of the balance numbers it needs, flagged at the top of its constants, so a retune of `PlayerBalanceConfig`, `WorldBalanceConfig`, `CobraBalanceConfig`, `MonkeyClimbConfig`, or `PineappleLeapConfig` needs the copy updated by hand
 - Assumptions: the trunk segment height, the starting zone exit height, and the cobra's opening gap are not in any asset, so the generator guesses them

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// the intro comic's panels, written by <c>Monkobra/Build Intro Comic</c> from
+/// the intro comic's panels, written by <c>Monkobra/Build/Intro Comic</c> from
 /// <c>tools/comic/panels/panels.json</c>: each panel's caption, its layers back
 /// to front, the view its camera eases between, and the cue of each layer
 /// that moves on its own. Positions are 1280x720 canvas units from the
@@ -78,6 +78,8 @@ public class IntroComicConfig: ScriptableObject {
     public float FadeS => fadeS;
     public float HintDelayS => hintDelayS;
     public float InputDelayS => inputDelayS;
+    public float SkipHoldS => skipHoldS;
+    public float TapMaxS => tapMaxS;
 
 #if UNITY_EDITOR
     /// <summary>the builder's way in; keeps the timings</summary>
@@ -88,7 +90,7 @@ public class IntroComicConfig: ScriptableObject {
 
     // Inspector Fields  #######################################################
     [SerializeField]
-    [Tooltip("written by Monkobra/Build Intro Comic; edit panels.json and "
+    [Tooltip("written by Monkobra/Build/Intro Comic; edit panels.json and "
         + "build again rather than here")]
     private Panel[] panels = new Panel[0];
 
@@ -108,4 +110,14 @@ public class IntroComicConfig: ScriptableObject {
     [Tooltip("unscaled seconds a press is ignored after load, so the press "
         + "that left the title does not turn the first page")]
     private float inputDelayS = 0.4f;
+
+    [SerializeField]
+    [Min(0.1f)]
+    [Tooltip("unscaled seconds a confirm press is held to skip the comic")]
+    private float skipHoldS = 1f;
+
+    [SerializeField]
+    [Min(0.05f)]
+    [Tooltip("a press released w/i this many unscaled seconds is a tap, which turns the page; held longer, the ring shows and a release cancels")]
+    private float tapMaxS = 0.25f;
 }

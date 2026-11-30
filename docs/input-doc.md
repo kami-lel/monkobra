@@ -24,7 +24,7 @@ Four intents, the same in every screen. Each has one Preferred key and fixed Sup
 | --- | --- |
 | Menus | pick the highlighted option |
 | Title | open the intro comic the first time a launch, else level select |
-| Intro comic | let the panel finish, then turn the page; the last page opens level select |
+| Intro comic | tap: let the panel finish, then turn the page, the last page opens level select; hold 1 s (`IntroComicConfig.skipHoldS`): skip to level select, a ring fills left of the Skip button, a release cancels |
 | Tutorial | start the run |
 | Climbing | hold, release: grab |
 | Climbing | double-tap: throw a coconut |
@@ -44,7 +44,7 @@ Four intents, the same in every screen. Each has one Preferred key and fixed Sup
 
 | Context | Back, Pause | Restart |
 | --- | --- | --- |
-| Intro comic | skip to level select (or the Skip button) | ➖ |
+| Intro comic | skip to level select (or hold the confirm inputs or the Skip button) | ➖ |
 | Level select | back to title | ➖ |
 | Climbing | pause | ➖ |
 | Pause screen | resume | restart run |
@@ -83,7 +83,7 @@ Four intents, the same in every screen. Each has one Preferred key and fixed Sup
 - Preferred Only: a hint teaches the Preferred input of the style in use; a Support key (P, arrows, E, Enter) is never drawn or written
 - In-Run Pause Button: Keyboard shows the Esc key icon and "to Pause" left of it; Touch shows the button alone
 - Pause & Lose Screens: each option is a row of key icon, square button, text label; Keyboard shows the Esc and R key icons in the left column beside Resume and Restart, Touch hides that column and shows the button and label
-- Button Colours: the [UI Style](ui-style-doc.md#buttons) gold buttons are gold, lighter in a cream ring while hovered or keyboard-selected, sunk onto their shadow while pressed, sand with a lock when locked (the endless button before it unlocks)
+- Button Colours: the [UI Style](ui-style-doc.md#buttons) gold buttons are gold, lighter in a cream ring while hovered or keyboard-selected, sunk onto their shadow while pressed, sand with a lock when locked (the hardcore button before it unlocks)
 - Button Shapes: the level selection uses the wide `MenuButton` of the UI Style; the in-run pause button, the pause screen's Resume, Restart and Exit, and the lose screen's Restart and Exit are its square `IconButton`, with their words beside them; the boss fight's buttons are built in code by `BossFightHud`
 
 ## Control Style Switching

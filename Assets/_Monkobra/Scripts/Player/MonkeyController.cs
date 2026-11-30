@@ -29,6 +29,15 @@ public class MonkeyController: MonoBehaviour {
     }
 
     /// <summary>
+    /// While true the player's input does nothing: no climb, no reach, no
+    /// coconut, no struggle against a web; the body still falls, is pulled
+    /// or held as ever. Set by <see cref="CameraRigManager"/> while the
+    /// camera has cut away from the monkey to the great cobra. Apart from
+    /// <see cref="IsHeld"/>, which webs & leaps own.
+    /// </summary>
+    public bool IsInputLocked { get; set; }
+
+    /// <summary>
     /// While true the body stays exactly where it is, ignoring input and any
     /// branch-hit fall. Set by <see cref="SpiderWebStruggle"/> while the
     /// monkey is caught in a web. Either change zeroes the climb speed, so
@@ -278,7 +287,6 @@ public class MonkeyController: MonoBehaviour {
 
     private void Update() {
         UpdateSpeedBuffKey();
-        UpdateBossJumpKey();
         UpdateSpiderJumpKey();
     }
 
@@ -313,8 +321,8 @@ public class MonkeyController: MonoBehaviour {
         bool isStunned = IsStunned;
         roughContacts.RemoveWhere(
             zone => zone == null || !zone.isActiveAndEnabled);
-        bool roughContact = roughContacts.Count > 0 && GameController.I != null
-            && GameController.I.IsRunLive && !GameController.I.IsLeaping;
+        bool roughContact = roughContacts.Count > 0 && RunController.I != null
+            && RunController.I.IsRunLive && !RunController.I.IsLeaping;
         float targetScale = roughContact
             ? worldBalanceConfig.RoughBarkSpeedMultiplier
             : 1f;
@@ -323,7 +331,7 @@ public class MonkeyController: MonoBehaviour {
             / Mathf.Max(0.01f, worldBalanceConfig.RoughBarkBlendS);
         roughBarkSpeedScale = Mathf.MoveTowards(
             roughBarkSpeedScale, targetScale, blendStep);
-        Vector2 directionalInput = isStunned || MoveAction == null
+        Vector2 directionalInput = isStunned || IsInputLocked || MoveAction == null
             ? Vector2.zero
             : MoveAction.action.ReadValue<Vector2>();
         bool hasInput = directionalInput.sqrMagnitude > INPUT_DEADZONE_SQR;
@@ -338,17 +346,17 @@ public class MonkeyController: MonoBehaviour {
             staminaBar.NotifyMoveAttempt();
         }
         // the starting zone softens the exhaustion slow down
-        bool isInStartingZone = GameController.I != null
-            && GameController.I.IsInStartingZone;
+        bool isInStartingZone = RunController.I != null
+            && RunController.I.IsInStartingZone;
         float exhaustedScale = isInStartingZone
             ? playerBalanceConfig.StartingZoneExhaustedSpeedMultiplier
             : climbConfig.ExhaustedSpeedMultiplier;
         float upSpeedScale = isExhausted ? exhaustedScale : 1f;
 
-        // rough bark slows the body, a boss arena, the endless run's boss
+        // rough bark slows the body, a boss arena, the hardcore run's boss
         // rush (outside a fight) & the dev speed buff multiply it
         float moveScale = roughBarkSpeedScale * ArenaSpeedScale
-            * EndlessBossRush.ClimbSpeedScale
+            * HardcoreBossRush.ClimbSpeedScale
             * (IsSpeedBuff ? SPEED_BUFF_SCALE : 1f);
 
         orbitAngleDeg -= directionalInput.x
@@ -472,7 +480,7 @@ public class MonkeyController: MonoBehaviour {
     // constants  ##############################################################
     private const float INPUT_DEADZONE = 0.1f;
     private const float INPUT_DEADZONE_SQR = INPUT_DEADZONE * INPUT_DEADZONE;
-    private const float SPEED_BUFF_SCALE = 3f; // dev buff on climb & orbit
+    private const float SPEED_BUFF_SCALE = 5f; // dev buff on climb & orbit
     // the spider jump lands this far below the Spider King's trigger; u
     private const float SPIDER_JUMP_BELOW_U = 6f;
 
@@ -495,7 +503,9 @@ public class MonkeyController: MonoBehaviour {
     private float activePullSpeedU; // speed of the current pull; u/s
     private bool isReturning; // whether the body glides back onto its ring
 
-    private bool IsStunned => Time.time < stunEndTime;
+    /// <returns>if a hit has knocked the monkey off its climb: input is
+    /// ignored while it falls the drop distance</returns>
+    public bool IsStunned => Time.time < stunEndTime;
 
     // body and arms share one action, held on the input config asset
     private InputActionReference MoveAction =>
@@ -521,46 +531,6 @@ public class MonkeyController: MonoBehaviour {
         }
     }
 
-    // dev/hack key teleporting the monkey to the boss zone start, so the
-    // approach to the fight can be tested from its first metre
-    private void UpdateBossJumpKey() {
-        if (hackShortcuts == null || !HackShortcutConfig.IsActive) {
-            return;
-        }
-
-        if (!hackShortcuts.WasPressedThisFrame(HackAction.BossJump)) {
-            return;
-        }
-
-        RampedDifficultyManager ramp = RampedDifficultyManager.I;
-        bool isLive = GameController.I != null && GameController.I.IsRunLive;
-        if (ramp == null || worldBalanceConfig == null || body == null
-            || !isLive) {
-            return;
-        }
-
-        // the jump from the starting zone ends it, so the run is normal
-        // climbing & the boss trigger can fire (it needs Playing)
-        GameController.I.EndStartingZone();
-
-        // a hair over the zone start, so landing there surely counts as inside
-        Vector3 target = transform.position;
-        target.y = ramp.PlayerGameStartYPosition
-            + worldBalanceConfig.BossZoneStartU + 0.05f;
-        transform.position = target;
-        body.position = target;
-        climbSpeedU = 0f;
-        upHeldS = 0f;
-        downHeldS = 0f;
-        Physics.SyncTransforms();
-        if (Debug.isDebugBuild) {
-            Debug.Log(
-                $"MonkeyController:\tboss jump to y {target.y}",
-                this
-            );
-        }
-    }
-
     // dev/hack key teleporting the monkey to just below the Spider King's
     // fight, the Cobra King counted as beaten (its armor worn), so the
     // second boss is tested w/o the climb
@@ -574,10 +544,10 @@ public class MonkeyController: MonoBehaviour {
         }
 
         RampedDifficultyManager ramp = RampedDifficultyManager.I;
-        bool isLive = GameController.I != null && GameController.I.IsRunLive;
-        // the endless run's boss rush brings its own Spider King fights
+        bool isLive = RunController.I != null && RunController.I.IsRunLive;
+        // the hardcore run's boss rush brings its own Spider King fights
         if (ramp == null || worldBalanceConfig == null || body == null
-            || !isLive || IsHeld || EndlessBossRush.IsOn) {
+            || !isLive || IsHeld || HardcoreBossRush.IsOn) {
             return;
         }
         // not in the middle of a boss fight
@@ -590,7 +560,7 @@ public class MonkeyController: MonoBehaviour {
             return;
         }
 
-        GameController.I.EndStartingZone();
+        RunController.I.EndStartingZone();
         if (cobraKing != null) {
             cobraKing.SkipForTest();
         }
@@ -599,7 +569,8 @@ public class MonkeyController: MonoBehaviour {
         // waiting above & the fight starts after a short climb
         Vector3 target = transform.position;
         target.y = ramp.PlayerGameStartYPosition
-            + worldBalanceConfig.SpiderTriggerHeightU - SPIDER_JUMP_BELOW_U;
+            + worldBalanceConfig.SpiderKingLayout.locationU
+            - SPIDER_JUMP_BELOW_U;
         transform.position = target;
         body.position = target;
         climbSpeedU = 0f;

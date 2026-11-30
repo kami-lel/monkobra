@@ -408,3 +408,5 @@ MonoBehaviour:
   fadeS: 0.45
   hintDelayS: 1.5
   inputDelayS: 0.4
+  skipHoldS: 1
+  tapMaxS: 0.25

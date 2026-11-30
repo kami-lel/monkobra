@@ -12,6 +12,11 @@ using UnityEngine;
 /// <see cref="CinemachineCamera.Priority"/>, the <c>CinemachineBrain</c> on
 /// the main camera blends, with the per-pair times of its blender settings.
 /// <para>
+/// The cobra alert cuts away from the monkey, so while it is live the
+/// monkey's input is locked (<see cref="MonkeyController.IsInputLocked"/>)
+/// and <see cref="ShotChanged"/> tells the cut away bars to show.
+/// </para>
+/// <para>
 /// Reads no input: the grab framing lives in
 /// <see cref="CameraClimbFraming"/>, so nothing here touches the shared
 /// interact action.
@@ -26,7 +31,33 @@ public class CameraRigManager: MonoBehaviour {
         Coconut,
         CobraAlert,
         Leap,
+        SpiderIntro,
+        // a boss fight's opening look at the boss, on the spider intro camera
+        BossIntro,
     }
+
+    /// <param name="kind">which shot</param>
+    /// <returns>if the shot looks away from the monkey, so the input is
+    /// locked & the cut away bars show</returns>
+    public static bool IsCutAwayShot(ShotKind kind) {
+        return kind == ShotKind.CobraAlert || kind == ShotKind.SpiderIntro
+            || kind == ShotKind.BossIntro;
+    }
+
+    /// <returns>how long a boss intro cut scene lasts; s, 0 w/o a config
+    /// </returns>
+    public float BossIntroHoldS => config != null ? config.BossIntroHoldS : 0f;
+
+    /// <summary>
+    /// Raised as an event shot goes live (true) or ends (false).
+    /// </summary>
+    public event System.Action<ShotKind, bool> ShotChanged;
+
+    /// <summary>
+    /// Raised once per cut away shot as its camera starts moving back to the
+    /// monkey, before the shot ends. Only the cobra alert has a return phase
+    /// </summary>
+    public event System.Action<ShotKind> CutAwayReturning;
 
     // Public Methods  #########################################################
     /// <summary>
@@ -65,8 +96,10 @@ public class CameraRigManager: MonoBehaviour {
         state.startTimeS = now;
         state.endTimeS = now + holdS;
         state.minHoldEndS = now + settings.MinHoldS;
+        state.isReturnRaised = false;
         liveKind = kind;
         ApplyPriorities();
+        AnnounceShot(kind, true);
         if (Debug.isDebugBuild) {
             Debug.Log($"CameraRigManager:\tshot live: {kind}", this);
         }
@@ -126,6 +159,11 @@ public class CameraRigManager: MonoBehaviour {
     [SerializeField]
     private CinemachineCamera leapCamera;
 
+    [Tooltip("shot that looks up at the spider king's intro; the shot is "
+        + "refused if unset")]
+    [SerializeField]
+    private CinemachineCamera spiderIntroCamera;
+
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
         // Inspector Assignment Guard  -----------------------------------------
@@ -168,6 +206,13 @@ public class CameraRigManager: MonoBehaviour {
                 this
             );
         }
+        if (spiderIntroCamera == null) {
+            Debug.LogWarning(
+                "CameraRigManager:\tmust assign Inspector Field: "
+                    + "spiderIntroCamera, no spider intro shot",
+                this
+            );
+        }
 
         for (int i = 0; i < states.Length; i++) {
             states[i] = new ShotState();
@@ -177,10 +222,10 @@ public class CameraRigManager: MonoBehaviour {
 
     private void Start() {
         SubscribeCobra();
-        game = GameController.I;
+        game = RunController.I;
         if (game == null) {
             Debug.LogWarning(
-                "CameraRigManager:\tfail to get singleton: GameController, "
+                "CameraRigManager:\tfail to get singleton: RunController, "
                     + "no leap shot",
                 this
             );
@@ -211,10 +256,19 @@ public class CameraRigManager: MonoBehaviour {
     }
 
     private void OnDisable() {
+        EndCobraBoost();
+        ReleaseStartBoost();
         UnsubscribeCobra();
+        // never leave the monkey locked behind a shot that can no longer end
+        if (liveKind.HasValue && IsCutAwayShot(liveKind.Value)
+            && MonkeyController.I != null) {
+            MonkeyController.I.IsInputLocked = false;
+        }
     }
 
     private void OnDestroy() {
+        EndCobraBoost();
+        ReleaseStartBoost();
         UnsubscribeCobra();
         if (game != null) {
             game.LeapChanged -= OnLeapChanged;
@@ -237,6 +291,16 @@ public class CameraRigManager: MonoBehaviour {
         if (liveKind == ShotKind.Leap && game != null && !game.IsLeaping) {
             ReleaseShot(ShotKind.Leap);
         }
+        // the cobra's boosted climb ends as the camera arrives at it, or when
+        // the shot is gone; its held exit boost starts as the shot ends
+        if (isCobraBoosted
+            && (Time.time >= cobraBoostEndTime
+                || liveKind != ShotKind.CobraAlert)) {
+            EndCobraBoost();
+        }
+        if (isStartBoostPending && liveKind != ShotKind.CobraAlert) {
+            ReleaseStartBoost();
+        }
         if (!liveKind.HasValue) {
             return;
         }
@@ -247,6 +311,19 @@ public class CameraRigManager: MonoBehaviour {
         float capS = state.startTimeS + GetSettings(kind).DurationS;
         if (now >= state.endTimeS || now >= capS) {
             EndShot(kind);
+            return;
+        }
+        // the cobra alert's camera starts back after the travel & the hold;
+        // polled with a per shot flag, so it fires once and only while live
+        if (kind == ShotKind.CobraAlert && !state.isReturnRaised
+            && now >= state.startTimeS + config.CobraAlertTravelS
+                + config.CobraAlertSeeS) {
+            state.isReturnRaised = true;
+            CutAwayReturning?.Invoke(kind);
+            if (Debug.isDebugBuild) {
+                Debug.Log(
+                    $"CameraRigManager:\tcut away returning: {kind}", this);
+            }
         }
     }
 
@@ -295,15 +372,24 @@ public class CameraRigManager: MonoBehaviour {
         public float endTimeS;
         public float minHoldEndS;
         public float cooldownEndS;
+        public bool isReturnRaised; // CutAwayReturning went out this shot
     }
 
     private readonly ShotState[] states =
         new ShotState[System.Enum.GetValues(typeof(ShotKind)).Length];
     private ShotKind? liveKind;
     private CoconutManager coconuts;
-    private GameController game;
+    private RunController game;
     private PineappleLeapController leapController;
     private CobraMotor cobra;
+    private CameraCobraAlertFraming alertFraming;
+    private bool isCobraBoosted; // this director boosts the cobra's climb
+    private bool isStartBoostPending; // the held exit boost awaits the end
+    private float cobraBoostEndTime; // Time.time the camera arrives
+
+    // how long the head stays reared after the camera arrives, so it lowers
+    // as the cobra settles to its chase speed; s
+    private const float ALERT_REAR_AFTER_ARRIVAL_S = 1f;
 
     // private methods  ########################################################
     private void SubscribeCobra() {
@@ -327,8 +413,62 @@ public class CameraRigManager: MonoBehaviour {
         if (config == null || cobra == null || cobra.IsGuarding) {
             return;
         }
-        if (RequestShot(ShotKind.CobraAlert, config.CobraAlertShot.DurationS)) {
+        // a seen or dev-skipped cut scene is not played; the cobra keeps its
+        // normal exit boost, as no start creep is banked
+        if (TutorialSkipManager.I != null
+            && TutorialSkipManager.I.ShouldSkip(TutorialItem.CobraChaseStart)) {
+            return;
+        }
+        // the shot is a journey: pull away, look, pull back the same way
+        float travelS = config.CobraAlertTravelS;
+        float totalS = 2f * travelS + config.CobraAlertSeeS;
+        if (RequestShot(ShotKind.CobraAlert, totalS)) {
+            if (TutorialSkipManager.I != null) {
+                TutorialSkipManager.I.MarkSeen(TutorialItem.CobraChaseStart);
+            }
+            if (alertFraming == null) {
+                alertFraming =
+                    FindFirstObjectByType<CameraCobraAlertFraming>();
+            }
+            if (alertFraming != null) {
+                alertFraming.BeginJourney(
+                    travelS, config.CobraAlertSeeS, travelS);
+            }
             cobra.PlayChaseAlertHiss();
+            // the cobra climbs at the boosted speed, at once, from the first
+            // moment the camera pulls away, so the climb is plain to see;
+            // it ends as the camera arrives
+            float boostU = config.CobraAlertCreepSpeedU;
+            if (boostU > 0f && !cobra.IsStoryHeld) {
+                cobra.SetStartCreep(boostU, config.CobraAlertMinGapU);
+                isCobraBoosted = true;
+                isStartBoostPending = true;
+                cobraBoostEndTime = Time.time + travelS;
+            }
+            cobra.PlayAlertRear(travelS + ALERT_REAR_AFTER_ARRIVAL_S);
+        }
+    }
+
+    // the cobra is back at the required chase speed, its exit boost still
+    // held; idempotent
+    private void EndCobraBoost() {
+        if (!isCobraBoosted) {
+            return;
+        }
+        isCobraBoosted = false;
+        if (cobra != null) {
+            cobra.SetStartCreep(0f);
+        }
+    }
+
+    // the held exit boost starts, as the monkey is free again; idempotent
+    private void ReleaseStartBoost() {
+        if (!isStartBoostPending) {
+            return;
+        }
+        isStartBoostPending = false;
+        if (cobra != null) {
+            cobra.ReleaseStartBoost();
         }
     }
 
@@ -340,6 +480,8 @@ public class CameraRigManager: MonoBehaviour {
             ShotKind.Coconut => config.CoconutShot,
             ShotKind.CobraAlert => config.CobraAlertShot,
             ShotKind.Leap => config.LeapShot,
+            ShotKind.SpiderIntro => config.SpiderIntroShot,
+            ShotKind.BossIntro => config.BossIntroShot,
             _ => null,
         };
     }
@@ -349,6 +491,8 @@ public class CameraRigManager: MonoBehaviour {
             ShotKind.Coconut => coconutCamera,
             ShotKind.CobraAlert => cobraAlertCamera,
             ShotKind.Leap => leapCamera,
+            ShotKind.SpiderIntro => spiderIntroCamera,
+            ShotKind.BossIntro => spiderIntroCamera,
             _ => null,
         };
     }
@@ -356,21 +500,36 @@ public class CameraRigManager: MonoBehaviour {
     private void EndShot(ShotKind kind) {
         ShotState state = states[(int)kind];
         state.isLive = false;
+        state.isReturnRaised = false;
         state.cooldownEndS = Time.time + GetSettings(kind).CooldownS;
         liveKind = null;
         ApplyPriorities();
+        AnnounceShot(kind, false);
         if (Debug.isDebugBuild) {
             Debug.Log($"CameraRigManager:\tshot ended: {kind}", this);
         }
     }
 
+    // cut away from the monkey, the player only watches: no input till it ends
+    private void AnnounceShot(ShotKind kind, bool isLive) {
+        if (IsCutAwayShot(kind) && MonkeyController.I != null) {
+            MonkeyController.I.IsInputLocked = isLive;
+        }
+        ShotChanged?.Invoke(kind, isLive);
+    }
+
     // the climb view always stands ready, the live shot rises above it
     private void ApplyPriorities() {
         SetPriority(climbCamera, CLIMB_PRIORITY);
+        // judged per camera: 2 shots may share one, so a standby shot never
+        // lowers the camera its live sibling is using
+        CinemachineCamera liveCamera =
+            liveKind.HasValue ? GetCamera(liveKind.Value) : null;
         foreach (ShotKind kind in System.Enum.GetValues(typeof(ShotKind))) {
-            bool isLive = liveKind.HasValue && liveKind.Value == kind;
+            CinemachineCamera view = GetCamera(kind);
+            bool isLive = view != null && view == liveCamera;
             SetPriority(
-                GetCamera(kind),
+                view,
                 isLive ? SHOT_LIVE_PRIORITY : SHOT_STANDBY_PRIORITY
             );
         }

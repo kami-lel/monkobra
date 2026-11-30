@@ -91,26 +91,37 @@ public class RunScreenMenu: MonoBehaviour {
             return;
         }
 
-        GameController game = GameController.I;
+        RunController game = RunController.I;
         if (game != null && game.CanRestartNow) {
+            // once, after the main line: the Hardcore card first
+            if (HardcoreGuide.TryShowInstead(transform)) {
+                return;
+            }
             game.RestartRun();
         }
     }
 
     // Event Handlers  #########################################################
     private void OnResumeClicked() {
-        if (GameController.I != null) {
-            GameController.I.SetPaused(false);
+        if (RunController.I != null) {
+            RunController.I.SetPaused(false);
         }
     }
 
     private void OnRestartClicked() {
-        if (GameController.I != null) {
-            GameController.I.RestartRun();
+        // once, after the main line: the Hardcore card first
+        if (HardcoreGuide.TryShowInstead(transform)) {
+            return;
+        }
+        if (RunController.I != null) {
+            RunController.I.RestartRun();
         }
     }
 
     private void OnExitClicked() {
+        if (HardcoreGuide.TryShowInstead(transform)) {
+            return;
+        }
         SceneNames.Load(SceneNames.LEVEL_SELECT);
     }
 }

@@ -21,4 +21,22 @@ public enum RewardKind {
 
     /// <summary>the monkey broke free of a spider web</summary>
     WebEscape,
+
+    /// <summary>the Cobra King was beaten & its reward taken</summary>
+    CobraKingDefeat,
+
+    /// <summary>the Spider King was beaten & its reward taken</summary>
+    SpiderKingDefeat,
+
+    /// <summary>a thrown fruit landed on the Cobra King's crown</summary>
+    CrownHit,
+
+    /// <summary>a melon or batted slash hurt the Spider King</summary>
+    SpiderHit,
+
+    /// <summary>the monkey parried a Spider King tail strike</summary>
+    TailParry,
+
+    /// <summary>the monkey dodged a Spider King dash</summary>
+    DashDodge,
 }
