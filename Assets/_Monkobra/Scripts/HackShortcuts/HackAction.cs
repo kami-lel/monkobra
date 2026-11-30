@@ -3,8 +3,8 @@
 /// </summary>
 public enum HackAction {
     // the values are the ones the config asset stores, so they stay fixed
-    // whatever the declaration order: 3 & 12 belonged to the boss jump keys,
-    // removed for the boss dev scenes, never reuse them
+    // whatever the declaration order: 3 belonged to the boss jump key,
+    // removed for the boss dev scenes, never reuse it
     /// <summary>toggles <see cref="RunController.CobraNoClip"/></summary>
     NoClip,
 
@@ -20,6 +20,11 @@ public enum HackAction {
     /// it while locked, locks it again (<see cref="ProgressStore"/>) while
     /// unlocked; it replaced the Editor menu Monkobra/Progress</summary>
     ToggleHardcoreLock = 13,
+
+    /// <summary>teleports the monkey to just below the Spider King's
+    /// trigger height, the Cobra King counted as beaten (its armor worn), in
+    /// the normal run; back w/ its old value</summary>
+    SpiderJump = 12,
 
     /// <summary>downloads the analytics session report in the browser</summary>
     DownloadReport = 8,

@@ -459,7 +459,9 @@ public class FallingCobraController: MonoBehaviour {
         if (other == null || rig.state != FallingCobraState.Falling
             || !rig.hitCollider.enabled
             || RunController.I == null || !RunController.I.IsRunLive
-            || RunController.I.IsLeaping || Time.timeScale <= 0f) {
+            || RunController.I.IsLeaping || Time.timeScale <= 0f
+            // invincible after a fight hit: nothing harms the monkey
+            || MonkeyHearts.IsInvulnerable) {
             return;
         }
         HitBranchSensor sensor = other.GetComponent<HitBranchSensor>();
@@ -468,6 +470,7 @@ public class FallingCobraController: MonoBehaviour {
         }
         rig.state = FallingCobraState.Done;
         rig.hitCollider.enabled = false;
+        Achievements.NoteSnakeHit();
         HitBranchSensor receiver = sensor != null ? sensor : rig.playerSensor;
         if (receiver != null) {
             receiver.ReportHit(

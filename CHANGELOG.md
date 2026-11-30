@@ -36,11 +36,24 @@ todo add 3x fruit
 
 ##### Wenhai Dong
 
-- a one-time guide to Hardcore Mode: once the Spider King is beaten in
+- achievements: 22 to unlock (the 2 kings, Hardcore feats, Spider King
+  parries & sticks, a flawless Cobra King, its minion waves slipped & butts
+  taken, bananas, leaps, close calls & hidden jokes); each pops at
+  once at the top of the screen on a rounded plate in the menu buttons' look,
+  & the mode menu's Achievements button (a copy of its other buttons) gets a
+  red dot till its page is opened: one rounded row per achievement in a list
+  that scrolls (wheel, drag, bar, up & down), the hidden ones last
+- the jump to the Spider King dev key is back, now on F9
+- Editor menu `Monkobra > Reset Progress & Achievements` & `Reset Achievements
+  Only`, to test the Hardcore guide & the achievements again
+- the invincible boon now also keeps webs, branch hits & falling snakes off
+  the monkey
+- reaching the Spider King's fight in Normal Play also unlocks Hardcore Mode
+- a one-time guide to Hardcore Mode: once the Spider King is met in
   Normal Play, the next lose screen first shows the results as usual, then
   Restart or Exit brings up a short card ("NEW MODE!", the monkey vs a king,
-  "Hardcore: endless bosses") whose Continue goes to the mode menu; there the Hardcore button wears NEW! & shines, a pulsing gold
-  glow, till the first Hardcore run
+  "Hardcore: endless bosses") whose Continue goes to the mode menu; there the Hardcore button wears NEW! & flashes its own hover
+  highlight, till the first Hardcore run
 - Hardcore boons: the hearts carry over from fight to fight, and after each
   boss win the player picks 1 of 2 boons, each a drawn icon & a few words in
   a frame that tells only how long it lasts (sky once, gold the whole run):

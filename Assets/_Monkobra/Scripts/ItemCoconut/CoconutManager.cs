@@ -408,6 +408,9 @@ public class CoconutManager: MonoBehaviour {
         }
         bool isFrozenNow =
             cobra.TryFreeze(playerBalanceConfig.CobraFreezeDurationS);
+        if (isFrozenNow) {
+            Achievements.NoteCobraFrozen(cobra, player);
+        }
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "CoconutManager:\tcoconut landed, "

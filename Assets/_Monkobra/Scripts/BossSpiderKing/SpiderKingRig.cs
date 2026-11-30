@@ -399,6 +399,8 @@ public sealed class SpiderKingRig {
     public GameObject stuckWeb;
     public bool isTimeBent;
     public bool isTeachFrozen;
+    // slashes batted back in a row this slash attack, for the achievements
+    public int slashParryRow;
     // the parry lesson stops time on a gold wave
     public SpiderKingShot frozenShot;
     public float bareBottomY;

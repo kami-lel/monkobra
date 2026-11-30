@@ -77,11 +77,16 @@ public class SpiderWebStruggle: MonoBehaviour {
         ) {
             return false;
         }
+        // invincible after a fight hit: no web holds the monkey
+        if (MonkeyHearts.IsInvulnerable) {
+            return false;
+        }
 
         isTrapped = true;
         trapWeb = web;
         escapeProgress = 0f;
         trapCount++;
+        Achievements.NoteWebbed();
 
         monkeyRoot.IsHeld = true;
         // the web's origin is its hub, the center of the strands in 3D

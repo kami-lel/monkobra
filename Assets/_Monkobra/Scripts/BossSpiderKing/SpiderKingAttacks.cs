@@ -372,6 +372,7 @@ public sealed class SpiderKingAttacks {
     // batted back w/ the tail as it turns gold, which hurts the spider
     public void StartSlash(bool isTeaching = false) {
         rig.isSlashing = true;
+        rig.slashParryRow = 0;
         rig.slashLeft = isTeaching ? 1 : rig.SlashesNow;
         rig.slashSlow = isTeaching ? config.TeachSlowScale : 1f;
         rig.slashChargeLeftS = config.SlashChargeS * rig.slashSlow;

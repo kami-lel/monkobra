@@ -33,6 +33,7 @@ public sealed class CobraKingMinions {
         rig.minions.Clear();
         rig.waveTimeS = 0f;
         rig.isWaveRunning = true;
+        Achievements.NoteWaveBegun();
         // its own lock, so a bite or sweep running alongside keeps theirs
         rig.minionLockAngle = rig.AngleOf(rig.monkey.position);
         rig.minionLockY = rig.monkey.position.y;
@@ -142,6 +143,7 @@ public sealed class CobraKingMinions {
             return;
         }
         rig.isWaveRunning = false;
+        Achievements.NoteWaveEnded();
         rig.Feedback.ClearStripMarkers();
         // the finale's stream starts its next wave after a short gap
         if (rig.isMinionStreaming) {

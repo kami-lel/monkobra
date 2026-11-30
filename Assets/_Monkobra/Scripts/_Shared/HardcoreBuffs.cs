@@ -162,6 +162,8 @@ public static class HardcoreBuffs {
         pending.Clear();
         isHarderInFight = isHarderPending;
         isHarderPending = false;
+        isGlassWatchInFight = isGlassWatchPending;
+        isGlassWatchPending = false;
         tempArmorLeft = inFight.Contains(HardcoreBuff.TempArmor)
             ? TEMP_ARMORS : 0;
     }
@@ -184,6 +186,7 @@ public static class HardcoreBuffs {
     public static void BeginHearts(int fightHearts) {
         if (IsOn) {
             EnsureStarted();
+            fightStartHearts = hearts;
             MonkeyHearts.Begin(maxHearts, hearts);
         } else {
             MonkeyHearts.Begin(fightHearts);
@@ -202,6 +205,15 @@ public static class HardcoreBuffs {
         EnsureStarted();
         wins++;
         hearts = Mathf.Clamp(MonkeyHearts.Hearts, 1, maxHearts);
+        // the fight after the glass cannon won w/o a heart lost
+        if (isGlassWatchInFight && hearts >= fightStartHearts) {
+            Achievements.Unlock(AchievementId.GlassCannon);
+        }
+        isGlassWatchInFight = false;
+        // the gamble's harder boss beaten
+        if (isHarderInFight) {
+            Achievements.Unlock(AchievementId.HighRoller);
+        }
         tempArmorLeft = 0;
         HardcoreBuffPicker.Show(Roll());
     }
@@ -209,10 +221,17 @@ public static class HardcoreBuffs {
     /// <summary>Takes a picked boon.</summary>
     public static void Take(HardcoreBuff buff) {
         EnsureStarted();
+        taken.Add(buff);
+        if (taken.Count >= FULLY_LOADED_BOONS) {
+            Achievements.Unlock(AchievementId.FullyLoaded);
+        }
         switch (buff) {
             case HardcoreBuff.MaxHeart:
                 maxHearts++;
                 hearts++;
+                if (maxHearts >= SIX_HEARTS) {
+                    Achievements.Unlock(AchievementId.SixHearts);
+                }
                 break;
             case HardcoreBuff.FullHeal:
                 hearts = maxHearts;
@@ -220,6 +239,7 @@ public static class HardcoreBuffs {
             case HardcoreBuff.GlassCannon:
                 maxHearts = Mathf.Max(1, maxHearts - 1);
                 hearts = Mathf.Min(hearts, maxHearts);
+                isGlassWatchPending = true;
                 break;
             case HardcoreBuff.Gamble:
                 isHarderPending = true;
@@ -291,6 +311,15 @@ public static class HardcoreBuffs {
     // the gamble's harder next boss, waiting & in the fight now
     private static bool isHarderPending;
     private static bool isHarderInFight;
+    // the achievements: boons taken, the hearts a fight began w/, & the
+    // fight after the glass cannon, waiting & in the fight now
+    private const int FULLY_LOADED_BOONS = 8;
+    private const int SIX_HEARTS = 6;
+    private static readonly HashSet<HardcoreBuff> taken =
+        new HashSet<HardcoreBuff>();
+    private static int fightStartHearts;
+    private static bool isGlassWatchPending;
+    private static bool isGlassWatchInFight;
 
     private static bool IsInFight(HardcoreBuff buff) => IsOn
         && inFight.Contains(buff);
@@ -421,5 +450,9 @@ public static class HardcoreBuffs {
         tempArmorLeft = 0;
         isHarderPending = false;
         isHarderInFight = false;
+        taken.Clear();
+        fightStartHearts = 0;
+        isGlassWatchPending = false;
+        isGlassWatchInFight = false;
     }
 }

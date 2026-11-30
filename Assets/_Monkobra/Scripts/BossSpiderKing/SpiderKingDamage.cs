@@ -85,6 +85,7 @@ public sealed class SpiderKingDamage {
         }
         // the hardcore invincible boon: untouchable a while after a hit
         if (MonkeyHearts.IsInvulnerable) {
+            Achievements.NoteInvincibleDodge();
             return;
         }
         // till the first parry is learnt nothing of the spider's hurts

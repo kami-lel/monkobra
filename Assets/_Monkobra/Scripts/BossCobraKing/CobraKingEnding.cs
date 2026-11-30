@@ -26,6 +26,9 @@ public sealed class CobraKingEnding {
     // screen white before the king shatters; a loss flashes red & spins the
     // monkey off the tree under a K.O. banner
     public void StartFinisher(bool isWin) {
+        if (!isWin) {
+            Achievements.NoteBossLost(AchievementBoss.CobraKing);
+        }
         rig.phase = CobraKingPhase.Finishing;
         rig.isFinisherWin = isWin;
         rig.finisherTimeS = 0f;
@@ -279,6 +282,7 @@ public sealed class CobraKingEnding {
     // Victory  ----------------------------------------------------------------
     public void Defeat() {
         rig.phase = CobraKingPhase.Defeated;
+        Achievements.NoteBossBeaten(AchievementBoss.CobraKing);
         MonkeyHearts.End();
         ProgressStore.MarkBossBeaten();
         // only a win ends the lessons, so a lost fight teaches again

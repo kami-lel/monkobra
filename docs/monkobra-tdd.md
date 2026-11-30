@@ -38,7 +38,7 @@ A system gets its own document when it spans several scripts and carries rules a
 | --- | --- |
 | `TitleScene` | the startup scene of every build: Space, a click or a tap opens the intro comic the first time a launch, else the level selection; its picture is the last frame of the WebGL loading page, see [Build](build-doc.md#loading-page) |
 | `IntroComicScene` | the story in five motion-comic panels (the drought, the hungry family, the rainforest, the hero setting off, the cobra waiting under the fruit tree); a press lets a panel finish, then turns the page; Esc or Skip leaves at once; built by `Monkobra > Build > Intro Comic` from `tools/comic/panels/` |
-| `LevelSelectScene` | Normal Play, Hardcore Mode (locked until the Cobra King has been beaten once), Back |
+| `LevelSelectScene` | Normal Play, Hardcore Mode (locked until the Cobra King has been beaten once or the Spider King's fight reached), Back |
 | `GameplayScene` | both run modes (see Run mode below); its root is 8 prefab instances (`Cameras`, `DirectionalLight`, `GlobalVolume`, `EventSystem`, `CobraKingFight`, `SpiderKingFight`, `RunController`, `GameController`) plus 4 plain objects, `UI` (the `Canvas`), `Envs`, `Entities` (parent of `_Monkey` and `GreatCobra`, the monkey's orbit center), and a Cinemachine `Target Group`; `DynamicTreeSegmentPool` also holds the spider web and falling cobra spawners |
 
 ```mermaid
@@ -138,6 +138,7 @@ Every dev key lives in one asset, `Settings/HackShortcuts/HackShortcutConfig.ass
 | F2 | toggle max energy: the stamina bar stays at max (`StaminaBarController.IsMaxStamina`) | `StaminaBarController` |
 | F3 | toggle the speed buff: climb up, climb down and orbit run at 5 times normal speed (`MonkeyController.IsSpeedBuff`) | `MonkeyController` |
 | F4 | lock or unlock Hardcore, on the level selection (`ProgressStore`) | `LevelSelectScreen` |
+| F9 | jump to the Spider King: the monkey lands 6 u below its trigger height, the Cobra King counted as beaten (its armor worn); normal run only, not mid boss fight | `MonkeyController` |
 | F6 | download the analytics session report | `AnalyticsManager` |
 | F7 | close the analytics session and open a new file | `AnalyticsManager` |
 | F8 | save a mock analytics session file | `AnalyticsManager` |
@@ -147,7 +148,7 @@ Every dev key lives in one asset, `Settings/HackShortcuts/HackShortcutConfig.ass
 | 4 | stick a spider web on the trunk above the monkey | `HackPineappleSpawner` |
 | F12 | turn the hack layer on or off: this list on screen and every key above (dev build only, off when the game starts) | `HackShortcutPanel` |
 
-The keys group by use, one `HackGroup` each, in this order: Cheats (F1~F3, toggles), Progress (F4), Analytics (F6~F8), Spawn (digits 1~4), Switch (F12). The asset lists the entries in that order, which is the help order, and `HackShortcutPanel` writes a heading (`CHEATS`, `PROGRESS`, `ANALYTICS`, `SPAWN`, `SWITCH`) whenever the group changes along the entries. F9 and F10 and digits 5~0 stay free. F5 and F11 are never bound, since F5 reloads and F11 fullscreens a WebGL page (`OnValidate` warns on either); only the F keys F1~F4, F6~F10 are usable, so the spawns take the digits. The old boss jump keys 1 and 2 are gone: the [Boss Dev Scenes](#boss-dev-scenes) replace them, and their `HackAction` values 3 and 12 stay unused, since the asset stores the numbers.
+The keys group by use, one `HackGroup` each, in this order: Cheats (F1~F3 toggles, F9 the Spider King jump), Progress (F4), Analytics (F6~F8), Spawn (digits 1~4), Switch (F12). The asset lists the entries in that order, which is the help order, and `HackShortcutPanel` writes a heading (`CHEATS`, `PROGRESS`, `ANALYTICS`, `SPAWN`, `SWITCH`) whenever the group changes along the entries. F10 and digits 5~0 stay free. F5 and F11 are never bound, since F5 reloads and F11 fullscreens a WebGL page (`OnValidate` warns on either); only the F keys F1~F4, F6~F10 are usable, so the spawns take the digits. The old boss jump key 1 is gone (the [Boss Dev Scenes](#boss-dev-scenes) replace it) & its `HackAction` value 3 stays unused, since the asset stores the numbers; the Spider King jump is back on F9 w/ its old value 12.
 
 `HackShortcutPanel` on a TMP text writes these lines from the asset in `Awake`, and hides its object unless `AreHintsShown`, ie outside a development build; inside one the text starts hidden, so it never covers the HUD in a playtest, and `ToggleHints` turns the hack layer on or off: one shared static state (`HackShortcutConfig.TryToggleLayer`, off at every play start) that shows the list and lets every other hack key run, so a tester never triggers one by accident. `ToggleHints` reads only when `AreHintsShown`, so it never works in a release build, where the other keys stay live. The state holds across scenes, and only one script per scene flips it: the gameplay scene's panel, or `LevelSelectScreen`, which has no panel. A new hack key is a new `HackAction` plus an entry in the asset.
 
@@ -407,6 +408,16 @@ Menu buttons swap sprites by state (Transition: Sprite Swap) over the [UI Style]
 The tutorial in `GameplayScene` holds one group per control style under `TutorialScreen`, switched by a `ControlStyleSwitch`: `KeyboardControls` shows the key icons and the animated Space press with their captions, and `TouchControls` shows the touch captions with the `BlueArea` (`TutorialTouchCutout`) over the action zone. The start prompt stays below. A dark Background wash dims the game behind the tutorial to show that the run has not started; its words are Baloo 2 and its keys keycaps, per the [UI Style](ui-style-doc.md#hud), and `ScreensManager` shows and hides the whole panel.
 
 
+## Achievements
+
+`Achievements` (static) holds every achievement (`AchievementId`, values fixed as save keys, 13 & 15 retired; a name, a line, & if it shows ??? till unlocked), what is unlocked & a few counters in PlayerPrefs (bananas in total, losses in a row per king), & the one way to unlock (`Unlock`): saved at once, the toast pops & the menu turns unread. The game calls its `Note` methods where things happen (a king beaten or lost, a fight begun, a web caught, an attack, a slash parried in a row, the spider stuck, a boss's hit, catch or shot web shrugged off while invincible (never a web already on the trunk), a banana, a falling snake hit, the great cobra frozen, a Cobra King hit even if blocked, a minion wave begun & ended, a Cobra King butt); `HardcoreBuffs` unlocks the Hardcore ones (6 max hearts, 8 different boons, the glass cannon & gamble wins). `AchievementTracker` (one per scene, made at load) watches what no event tells: the stamina hitting 0 on the climb, a loss in the first 10 s, a pineapple leap's hazards passed (branches, webs, falling snakes, rough bark b/t its start & end height) & 60 s of a boss fight w/o an attack.
+
+- Look: every plate is rounded, in the menu buttons' look (`RoundedPlate`: a 9-sliced rounded sprite drawn in code, the warm drop shadow down & right, a brown outline, a rim & a face)
+- Toast (`AchievementToast`): on its own overlay canvas kept across scenes, on real time: a rounded dark green plate w/ a gold rim slides down at the top, a gold trophy, "ACHIEVEMENT UNLOCKED" & the name, holds 2.6 s & slides up; more in a row queue
+- Menu (`AchievementsMenu`, made by `LevelSelectScreen`): an Achievements button at the top right, a copy of the Normal Play button (same sprites, hover & press), w/ a red dot while one is unread; it opens a page on its own overlay canvas at the menu's reference size (1280x720): a rounded plate w/ the title, the count, & a list that scrolls (mouse wheel, drag, the bar at its right, or up & down / W & S / stick), one full-width row per achievement, the hidden ones last (a gold rim, trophy & UNLOCKED once unlocked; dim, & ??? while a hidden one is locked); opening it reads them all; Esc or its Back (another copy of the menu button) closes it, the keys kept on Back meanwhile
+- Icons: the trophy & the dot are drawn in code (`HardcoreBuffIcons.Trophy`, `Dot`)
+- Reset: the Editor menu `Monkobra > Reset Progress & Achievements` (`ProgressStore.ResetProgress`: the Hardcore unlock, the main line, the Hardcore guide seen, Hardcore played & the achievements) or `Monkobra > Reset Achievements Only`, in or out of Play mode (`ProgressResetMenu`); F4 on the level selection while Hardcore is unlocked does the same as the first
+
 ## Editor Menu
 
 The `Monkobra` menu is the one layout reference; every other doc names an item by its path here. A separator marks a priority gap above 10.
@@ -422,6 +433,8 @@ The `Monkobra` menu is the one layout reference; every other doc names an item b
 | `Build` | `Falling Cobra Body` | the falling cobra's skinned body mesh & prefab |
 | top level | `Report Trunk Scatter` | per-channel trunk scatter report |
 | top level | `Reset Leaderboard Emulator Identity` | forget the demo emulator's refresh token |
+| top level | `Reset Progress & Achievements` | forget the saved progress: the Hardcore unlock, the main line, the Hardcore guide seen, Hardcore played & the achievements |
+| top level | `Reset Achievements Only` | forget only the achievements & their counters |
 
 `Build` items regenerate an asset from its source, top-down in dependency order (fonts before the title & comic, materials before wiring).
 

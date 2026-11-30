@@ -23,6 +23,9 @@ public sealed class SpiderKingEnding {
 
     // Public Methods  #########################################################
     public void StartFinisher(bool isWin) {
+        if (!isWin) {
+            Achievements.NoteBossLost(AchievementBoss.SpiderKing);
+        }
         rig.phase = SpiderKingPhase.Finishing;
         rig.isFinisherWin = isWin;
         rig.finisherTimeS = 0f;
@@ -245,17 +248,13 @@ public sealed class SpiderKingEnding {
 
     // Win  --------------------------------------------------------------------
     public void Defeat() {
+        Achievements.NoteBossBeaten(AchievementBoss.SpiderKing);
         // only a win ends the lessons, so a lost fight teaches again
         if (TutorialSkipManager.I != null) {
             TutorialSkipManager.I.MarkSeen(TutorialItem.SpiderKingLesson);
         }
         rig.phase = SpiderKingPhase.Defeated;
         MonkeyHearts.End();
-        // the last boss of Normal Play: the main line is done, so the lose
-        // screen may point to Hardcore Mode once (HardcoreGuide)
-        if (!rig.IsRush) {
-            ProgressStore.MarkMainLineDone();
-        }
         rig.onDefeated?.Invoke();
         rig.defeatTimeS = 0f;
         rig.hud.SetHealth(0, rig.maxHealth);

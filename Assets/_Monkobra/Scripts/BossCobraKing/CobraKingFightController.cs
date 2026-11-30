@@ -234,9 +234,13 @@ public class CobraKingFightController: MonoBehaviour {
         if (Time.time < rig.cobraSaveGraceEndTime) {
             return true;
         }
+        if (rig.phase == CobraKingPhase.Fighting) {
+            Achievements.NoteKingHit();
+        }
         // the hardcore invincible boon: untouchable a while after a hit
         if (rig.phase == CobraKingPhase.Fighting
             && MonkeyHearts.IsInvulnerable) {
+            Achievements.NoteInvincibleDodge();
             return true;
         }
         // a hardcore temporary armor takes it first
@@ -361,6 +365,7 @@ public class CobraKingFightController: MonoBehaviour {
     // a copy of the grabbed banana arcs up at the king, spinning, with a
     // trail of fading dots, so the throw reads at a glance
     private void LaunchBanana(GameObject source, Vector3 from) {
+        Achievements.NoteAttack();
         if (!rig.hasThrown) {
             rig.hasThrown = true;
             rig.hud.HideBanner();
@@ -687,6 +692,7 @@ public class CobraKingFightController: MonoBehaviour {
         // the hardcore boons for the next fight take hold b4 its Loop &
         // health are read
         HardcoreBuffs.BeginFight();
+        Achievements.NoteFightBegun();
         rig.ResetLoop();
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;
