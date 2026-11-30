@@ -36,6 +36,11 @@ todo add 3x fruit
 
 ##### Wenhai Dong
 
+- a one-time guide to Hardcore Mode: once the Spider King is beaten in
+  Normal Play, the next lose screen first shows the results as usual, then
+  Restart or Exit brings up a short card ("NEW MODE!", the monkey vs a king,
+  "Hardcore: endless bosses") whose Continue goes to the mode menu; there the Hardcore button wears NEW! & shines, a pulsing gold
+  glow, till the first Hardcore run
 - Hardcore boons: the hearts carry over from fight to fight, and after each
   boss win the player picks 1 of 2 boons, each a drawn icon & a few words in
   a frame that tells only how long it lasts (sky once, gold the whole run):
@@ -215,6 +220,14 @@ todo add 3x fruit
 
 ##### Wenhai Dong
 
+- boss arenas grow as the rest of the tree till their fight begins, then are
+  cleared, so the climb up to a boss no longer looks empty
+- a boss fight begins 3 u sooner (`bossEnterEarlyU`), both kings & modes
+- no fruit grab prompt & no falling cobra waking in a boss fight; the cobras
+  stay where they hang
+- the Cobra King's height marker figure is back to the look-alike lying on
+  the plate, its crowned head facing the player, instead of the ring of loose
+  beads
 - the starting zone grows a manageable amount of bananas: each banana branch
   attempt at 0.2 instead of 0.4 (`startingZoneBananaBranchChance`), about 2
   banana branches a segment instead of 4
@@ -277,6 +290,12 @@ todo add 3x fruit
 
 - cobra alert cinema bars now draw out as the camera starts back to the
   monkey, not after it arrives; the UI still returns when the shot ends
+
+##### Wenhai Dong
+
+- the Spider King's parry lesson no longer gets stuck: the web shot's web
+  morph read its decor copy after the copy's script was destroyed, so an
+  exception every frame halted the shots (`BuildWebDecor`)
 
 ### Security
 

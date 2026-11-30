@@ -132,6 +132,10 @@ public class WorldBalanceConfig: ScriptableObject {
     /// hardcore run, outside a boss fight</returns>
     public float HardcoreSpeedScale => hardcoreSpeedScale;
 
+    /// <returns>how far below a boss's trigger height the fight already
+    /// begins, so the monkey counts as there a little sooner; u</returns>
+    public float BossEnterEarlyU => bossEnterEarlyU;
+
     // Inspector Fields  #######################################################
     [Header("Ramped Difficulty")]
     [SerializeField]
@@ -347,6 +351,13 @@ public class WorldBalanceConfig: ScriptableObject {
         + "run, outside a boss fight")]
     [FormerlySerializedAs("endlessSpeedScale")]
     private float hardcoreSpeedScale = 1f;
+
+    [Header("Boss Entry")]
+    [SerializeField]
+    [Min(0f)]
+    [Tooltip("how far below a boss's trigger height its fight already "
+        + "begins, both kings & both modes; u")]
+    private float bossEnterEarlyU = 3f;
 
     // Editor Validation  ######################################################
     private void OnValidate() {

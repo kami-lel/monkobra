@@ -133,12 +133,12 @@ public class CobraKingBody: MonoBehaviour {
     /// </summary>
     /// <returns>the figure's root, w/o a parent</returns>
     public Transform BuildFigure(float scale) {
-        return BossMarkerFigure.Create(BossMarkerFigure.Kind.Cobra,
-            bodyMaterial, bodyColor, crownColor, Color.white);
+        return BuildLyingFigure(scale);
     }
 
-    // the old flat look-alike lying on the plate, before the king coiled
-    // round it (BossMarkerFigure)
+    // the look-alike lying on the plate's top, its crowned head facing the
+    // player: kept over the coil round the plate (BossMarkerFigure's), whose
+    // loose beads read as scattered dots
     private Transform BuildLyingFigure(float scale) {
         if (colorBlock == null) {
             colorBlock = new MaterialPropertyBlock();

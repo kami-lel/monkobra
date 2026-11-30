@@ -70,9 +70,11 @@ public class RampedDifficultyManager: MonoBehaviour {
     }
 
     /// <param name="y">any y position; world u</param>
-    /// <returns>if <paramref name="y"/> lies in the boss zone, from its start
-    /// to its end in climbed height, where only the boss fight generates
-    /// anything</returns>
+    /// <returns>if <paramref name="y"/> lies in a fight's bare arena, where
+    /// only the boss fight generates anything; an arena only counts once its
+    /// fight has begun (<see cref="SetExtraBossZone"/>), so till then the
+    /// tree there grows as anywhere & the fight clears it at its start
+    /// </returns>
     public bool IsInBossZoneY(float y) {
         // a fight's own arena, eg the Spider King's test fight near the start
         // or a boss of the hardcore run's boss rush
@@ -81,7 +83,19 @@ public class RampedDifficultyManager: MonoBehaviour {
                 return true;
             }
         }
-        // the hardcore tree has no boss zone, so no hazard-free gap
+        return false;
+    }
+
+    /// <param name="y">any y position; world u</param>
+    /// <returns>if <paramref name="y"/> lies in a bare arena or in Normal
+    /// Play's fixed boss zones, from start to end in climbed height, fight
+    /// begun or not; eg for story events that must not play by a boss
+    /// </returns>
+    public bool IsInBossLayoutY(float y) {
+        if (IsInBossZoneY(y)) {
+            return true;
+        }
+        // the hardcore tree has no fixed boss zone
         if (worldBalanceConfig == null || IsHardcore) {
             return false;
         }

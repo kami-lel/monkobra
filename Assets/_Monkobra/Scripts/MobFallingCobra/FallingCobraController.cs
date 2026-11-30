@@ -434,6 +434,10 @@ public class FallingCobraController: MonoBehaviour {
             || rig.supportBranch == null) {
             return;
         }
+        // a boss fight is the fight: a cobra stays dormant where it hangs
+        if (HardcoreBossRush.IsFightOn) {
+            return;
+        }
         Vector3 position = rig.ThreatPosition;
         float wakeDistanceU = tracking.IsMonkeyReaching()
             ? Mathf.Max(config.TriggerDistanceU, rig.reachWakeDistanceU)

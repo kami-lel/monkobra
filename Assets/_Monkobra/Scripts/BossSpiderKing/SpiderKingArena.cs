@@ -513,11 +513,14 @@ public sealed class SpiderKingArena {
         // built under the inactive holder, so nothing wakes b4 it is decor
         SpiderWebTrap copy = UnityEngine.Object.Instantiate(
             template, template.transform.parent, false);
-        SpiderKingFeedback.MakeDecor(copy.gameObject);
-        restScale = copy.transform.localScale;
-        copy.transform.SetParent(rig.host, false);
-        copy.gameObject.SetActive(false);
-        return copy.transform;
+        // its transform kept b4 MakeDecor, which destroys the trap script
+        // (copy itself), so copy can't be read after it
+        Transform web = copy.transform;
+        SpiderKingFeedback.MakeDecor(web.gameObject);
+        restScale = web.localScale;
+        web.SetParent(rig.host, false);
+        web.gameObject.SetActive(false);
+        return web;
     }
 
     // the web prefab once, kept under an inactive holder (so nothing of it
