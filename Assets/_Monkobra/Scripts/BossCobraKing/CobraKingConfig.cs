@@ -76,6 +76,10 @@ public class CobraKingConfig: ScriptableObject {
     /// <returns>rest with the jewel lit between attack rounds; s</returns>
     public float RestS => restS;
 
+    /// <returns>wait between the end of the intro cut scene and the first
+    /// attack round; s</returns>
+    public float IntroToFirstAttackS => introToFirstAttackS;
+
     /// <returns>rest in the last third of the king's health; s</returns>
     public float RestFinalS => restFinalS;
 
@@ -578,6 +582,12 @@ public class CobraKingConfig: ScriptableObject {
     [SerializeField]
     [Tooltip("rest with the jewel lit between attack rounds; s")]
     private float restS = 2f;
+
+    [SerializeField]
+    [Tooltip("wait between the end of the intro cut scene and the first "
+        + "attack round; s")]
+    [Min(0f)]
+    private float introToFirstAttackS = 2f;
 
     [SerializeField]
     [Tooltip("rest in the last third of the king's health; s")]

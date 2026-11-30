@@ -30,6 +30,7 @@ MonoBehaviour:
   pushCooldownS: 0.8
   sweepFromLostShare: 0.2
   restS: 2
+  introToFirstAttackS: 2
   restFinalS: 1.5
   finalWarnScale: 0.75
   biteWarnS: 1.2
