@@ -475,7 +475,8 @@ public sealed class SpiderKingRig {
     /// <returns>the Loop a fight plays unless EASY is picked: 1 on Normal, its
     /// own in the hardcore run's rush</returns>
     public int NormalLoop => IsRush
-        ? HardcoreBossRush.LoopOf(rushEncounter) : overrideLoop;
+        ? HardcoreBossRush.LoopOf(rushEncounter) + HardcoreBuffs.BossLoopBonus
+        : overrideLoop;
 
     // the Loop a dev scene forces on its boss, 1 in the game
     public int overrideLoop = 1;
@@ -489,8 +490,8 @@ public sealed class SpiderKingRig {
 
     /// <returns>scale on this fight's defeat points: 1 at Loop 0 & 1, more
     /// from Loop 2 on</returns>
-    public float PointsScale => bossLoop < 2 ? 1f
-        : Mathf.Max(1f, worldBalanceConfig.SpiderKingLoopGrowth.points.Evaluate(1f, bossLoop));
+    public float PointsScale => (bossLoop < 2 ? 1f
+        : Mathf.Max(1f, worldBalanceConfig.SpiderKingLoopGrowth.points.Evaluate(1f, bossLoop)));
 
     /// <summary>Plays the Normal Loop of this fight again.</summary>
     public void ResetLoop() {
@@ -499,17 +500,23 @@ public sealed class SpiderKingRig {
 
     /// <returns>scale on shot, slash & dash speeds at Loop 2 and up, 1
     /// before</returns>
-    public float LoopSpeedScale => bossLoop < 2 ? 1f
-        : worldBalanceConfig.SpiderKingLoopGrowth.speed.Evaluate(1f, bossLoop);
+    public float LoopSpeedScale => (bossLoop < 2 ? 1f
+        : worldBalanceConfig.SpiderKingLoopGrowth.speed.Evaluate(1f, bossLoop))
+        * HardcoreBuffs.BossSpeedScale;
 
     /// <returns>scale on wind ups, gaps & rests at Loop 2 and up, 1 before
     /// </returns>
-    public float LoopTimeScale => bossLoop < 2 ? 1f
-        : worldBalanceConfig.SpiderKingLoopGrowth.time.Evaluate(1f, bossLoop);
+    public float LoopTimeScale => (bossLoop < 2 ? 1f
+        : worldBalanceConfig.SpiderKingLoopGrowth.time.Evaluate(1f, bossLoop))
+        * HardcoreBuffs.BossTimeScale;
 
     /// <returns>the spider's full health at this Loop: EASY's share of Loop
     /// 1, Loop 1's, or grown from Loop 2 on</returns>
-    public int BaseMaxHealth {
+    public int BaseMaxHealth => HardcoreBuffs.BossHealthScale >= 1f
+        ? LoopMaxHealth : Mathf.Max(1, Mathf.CeilToInt(
+            LoopMaxHealth * HardcoreBuffs.BossHealthScale));
+
+    private int LoopMaxHealth {
         get {
             int loopOne = worldBalanceConfig.SpiderMaxHealth;
             if (bossLoop >= 2) {

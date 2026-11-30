@@ -108,7 +108,8 @@ public sealed class CobraKingThrows {
         }
 
         int lastThird = rig.Third;
-        int damage = rig.worldBalanceConfig.BossBananaDamage;
+        int damage = rig.worldBalanceConfig.BossBananaDamage
+            + HardcoreBuffs.FruitDamageBonus;
         rig.health = Mathf.Max(0, rig.health - damage);
         rig.body.FlashHit();
         rig.onJewelHit?.Invoke();
@@ -122,7 +123,8 @@ public sealed class CobraKingThrows {
         if (!rig.hasHit) {
             rig.hasHit = true;
             rig.Feedback.Say(config.FirstHitLine);
-            rig.nextGoldenTime = Time.time + config.GoldenFirstDelayS;
+            rig.nextGoldenTime = Time.time
+                + config.GoldenFirstDelayS * HardcoreBuffs.GoldenWaitScale;
         } else if (rig.Third > lastThird) {
             // each lost third: more bananas to throw & more webs
             rig.Arena.AddBananas(config.BananasPerThird);

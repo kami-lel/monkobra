@@ -199,6 +199,7 @@ public class CobraKingFightController: MonoBehaviour {
             return false;
         }
         rig.hasShield = false;
+        MonkeyHearts.NoteHit();
         ArmorAbsorbed?.Invoke();
         rig.hud.PopLoss(BossFightHudLoss.Armor, rig.monkey.position);
         rig.hud.ShowArmorBadge(false);
@@ -233,6 +234,14 @@ public class CobraKingFightController: MonoBehaviour {
         if (Time.time < rig.cobraSaveGraceEndTime) {
             return true;
         }
+        // the hardcore invincible boon: untouchable a while after a hit
+        if (rig.phase == CobraKingPhase.Fighting
+            && MonkeyHearts.IsInvulnerable) {
+            return true;
+        }
+        // a hardcore temporary armor takes it first
+        bool isTempArmor = rig.phase == CobraKingPhase.Fighting
+            && HardcoreBuffs.TryUseTempArmor();
         // the finisher, revive offer & ad already handle the monkey's end
         if (
             rig.phase == CobraKingPhase.Finishing
@@ -256,7 +265,7 @@ public class CobraKingFightController: MonoBehaviour {
         // armor's; none left, a boss fight loss, w/ its slow motion & the
         // revive offer, not a plain end of the run
         bool isHeartSave = false;
-        if (!rig.hasShield) {
+        if (!isTempArmor && !rig.hasShield) {
             if (rig.phase == CobraKingPhase.Fighting) {
                 if (!MonkeyHearts.TryLose()) {
                     ending.StartFinisher(false);
@@ -271,8 +280,9 @@ public class CobraKingFightController: MonoBehaviour {
         rig.hud.PopLoss(isHeartSave
             ? BossFightHudLoss.Heart : BossFightHudLoss.Armor,
             rig.monkey.position);
-        if (!isHeartSave) {
+        if (!isHeartSave && !isTempArmor) {
             rig.hasShield = false;
+            MonkeyHearts.NoteHit();
             ArmorAbsorbed?.Invoke();
             rig.hud.ShowArmorBadge(false);
         }
@@ -329,12 +339,13 @@ public class CobraKingFightController: MonoBehaviour {
                 armor.HideGolden();
                 GoldenMelonHint.Grabbed();
                 rig.hud.FlyArmor(from);
-                rig.nextGoldenTime = Time.time + config.GoldenIntervalS;
+                rig.nextGoldenTime = Time.time
+                    + config.GoldenIntervalS * HardcoreBuffs.GoldenWaitScale;
                 armor.TakeGoldenBanana();
                 return true;
             }
-            picked.respawnTime = Time.time
-                + config.BananaRespawnS * rig.BananaRespawnScale;
+            picked.respawnTime = Time.time + HardcoreBuffs.RegrowS(
+                config.BananaRespawnS * rig.BananaRespawnScale);
             rig.fruits[index] = picked;
         }
 
@@ -673,6 +684,9 @@ public class CobraKingFightController: MonoBehaviour {
         rig.entryPosition = rig.monkey.position;
         rig.entryRotation = rig.monkey.rotation;
         rig.coilBottomY = rig.entryY + config.NestHeightU;
+        // the hardcore boons for the next fight take hold b4 its Loop &
+        // health are read
+        HardcoreBuffs.BeginFight();
         rig.ResetLoop();
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;
@@ -744,7 +758,7 @@ public class CobraKingFightController: MonoBehaviour {
         rig.isIntroWaitPending = true;
         rig.hud.Show(config.BossName);
         rig.hud.SetHealth(rig.health, rig.maxHealth);
-        MonkeyHearts.Begin(rig.HeartsNow);
+        HardcoreBuffs.BeginHearts(rig.HeartsNow);
         rig.hud.Flash();
     }
 
