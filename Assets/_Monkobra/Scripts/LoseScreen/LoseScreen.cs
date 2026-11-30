@@ -81,6 +81,8 @@ public class LoseScreen: MonoBehaviour {
         RefreshFinalHeight();
         RefreshFinalScore();
         RefreshFruitCounts();
+        // once, after the main line: a card pointing to Hardcore Mode
+        HardcoreGuide.TryShow(transform);
     }
 
     // private methods  ########################################################

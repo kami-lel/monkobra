@@ -110,7 +110,34 @@ public class LevelSelectScreen: MonoBehaviour {
         if (hardcoreLockedHint != null) {
             hardcoreLockedHint.gameObject.SetActive(!isUnlocked);
         }
+        // a NEW tag on the button till the first Hardcore run, so a player
+        // who unlocked it notices it
+        bool isNew = isUnlocked && !ProgressStore.HasPlayedHardcore;
+        if (isNew && newTag == null) {
+            newTag = CreateNewTag((RectTransform)hardcoreButton.transform);
+        }
+        if (newTag != null) {
+            newTag.gameObject.SetActive(isNew);
+        }
     }
+
+    // a tilted gold NEW! at the button's top right corner
+    private static TMPro.TextMeshProUGUI CreateNewTag(RectTransform button) {
+        TMPro.TextMeshProUGUI tag = BossFightHudBuilder.CreateLabel("NewTag",
+            button, "NEW!", 30f, UIStyle.Gold);
+        tag.fontStyle = TMPro.FontStyles.Bold;
+        tag.outlineColor = UIStyle.Brown;
+        tag.outlineWidth = 0.3f;
+        RectTransform rect = tag.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(-10f, -2f);
+        rect.sizeDelta = new Vector2(110f, 40f);
+        rect.localRotation = Quaternion.Euler(0f, 0f, -12f);
+        return tag;
+    }
+
+    private TMPro.TextMeshProUGUI newTag;
 
     // the dev key flips the unlock at once; this scene has no hack key list,
     // so it also turns the hack layer on, as the gameplay scene's list does
@@ -141,6 +168,7 @@ public class LevelSelectScreen: MonoBehaviour {
 
     private void OnHardcoreClicked() {
         if (ProgressStore.IsHardcoreUnlocked) {
+            ProgressStore.MarkHardcorePlayed();
             SceneNames.Load(SceneNames.GAMEPLAY, RunMode.Hardcore);
         }
     }

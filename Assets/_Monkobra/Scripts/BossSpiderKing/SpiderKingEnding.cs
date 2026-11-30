@@ -251,6 +251,11 @@ public sealed class SpiderKingEnding {
         }
         rig.phase = SpiderKingPhase.Defeated;
         MonkeyHearts.End();
+        // the last boss of Normal Play: the main line is done, so the lose
+        // screen may point to Hardcore Mode once (HardcoreGuide)
+        if (!rig.IsRush) {
+            ProgressStore.MarkMainLineDone();
+        }
         rig.onDefeated?.Invoke();
         rig.defeatTimeS = 0f;
         rig.hud.SetHealth(0, rig.maxHealth);
@@ -351,7 +356,6 @@ public sealed class SpiderKingEnding {
         rig.hud.ClearCallOut();
         rig.ResetLoop();
         rig.lastStage = 0;
-        rig.Arena.ReserveRushArena();
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "SpiderKingFightController:\tnext rush fight at "

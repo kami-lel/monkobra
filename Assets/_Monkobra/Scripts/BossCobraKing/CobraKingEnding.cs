@@ -487,7 +487,6 @@ public sealed class CobraKingEnding {
         if (rig.cameraFraming != null) {
             rig.cameraFraming.SetBossFraming(0f, 1f);
         }
-        rig.Arena.ReserveRushArena();
         if (Debug.isDebugBuild) {
             Debug.Log(
                 "CobraKingFightController:\tnext rush fight at "

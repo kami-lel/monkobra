@@ -118,8 +118,8 @@ public class CobraKingFightController: MonoBehaviour {
                 RampedDifficultyManager ramp = RampedDifficultyManager.I;
                 // a hair over, so landing there surely starts the fight
                 return ramp != null && worldBalanceConfig != null
-                    ? ramp.PlayerGameStartYPosition
-                        + rig.TriggerClimbU + 0.05f
+                    ? ramp.PlayerGameStartYPosition + rig.TriggerClimbU
+                        - worldBalanceConfig.BossEnterEarlyU + 0.05f
                     : float.PositiveInfinity;
             }
             bool isOver = rig.phase == CobraKingPhase.Defeated
@@ -551,9 +551,8 @@ public class CobraKingFightController: MonoBehaviour {
             return;
         }
         if (rig.phase == CobraKingPhase.Waiting) {
-            // the hardcore run's rush keeps the coming arena bare; kept up
-            // every frame, as the run's start y is only known after a Start
-            arena.ReserveRushArena();
+            // the coming arena grows as the rest of the tree till the fight
+            // begins, then it is cleared (ClearRushArena)
             // armor lent to the Spider King test fight b4 this one; the
             // ring update also hides it once spent
             if (rig.monkey != null && rig.armor != null) {
@@ -626,7 +625,8 @@ public class CobraKingFightController: MonoBehaviour {
     private bool HasReachedTrigger() {
         RampedDifficultyManager ramp = RampedDifficultyManager.I;
         return ramp != null
-            && ramp.CurrentPlayerClimbedYDistance >= rig.TriggerClimbU;
+            && ramp.CurrentPlayerClimbedYDistance
+                >= rig.TriggerClimbU - worldBalanceConfig.BossEnterEarlyU;
     }
 
     // skipping the fight for a test: the armor worn, hazards on, the fight
@@ -695,10 +695,9 @@ public class CobraKingFightController: MonoBehaviour {
         rig.loop = CobraKingLoop.Intro;
 
         arena.WarnIfArenaLeavesZone();
-        // the hardcore tree grew here b4 the rush reserved it: cleared
-        if (rig.IsRush) {
-            arena.ClearRushArena();
-        }
+        // the tree grew in the arena as anywhere till now: cleared & kept
+        // bare from here on, in a normal or a hardcore run
+        arena.ClearRushArena();
         // the boss zone grows nothing but the fight; only a branch of a
         // segment reaching past the zone end can hang near the nest
         arena.ClearBranchesNearNest(

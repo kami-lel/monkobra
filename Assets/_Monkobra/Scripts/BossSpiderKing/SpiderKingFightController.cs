@@ -369,9 +369,8 @@ public class SpiderKingFightController: MonoBehaviour {
             return;
         }
         if (rig.phase == SpiderKingPhase.Waiting) {
-            // the hardcore run's rush keeps the coming arena bare; kept up
-            // every frame, as the run's start y is only known after a Start
-            arena.ReserveRushArena();
+            // the coming arena grows as the rest of the tree till the fight
+            // begins, then it is cleared (MakeArenaBare)
             UpdatePreview(game);
             if (CanBegin(game)) {
                 BeginFight();
@@ -431,9 +430,11 @@ public class SpiderKingFightController: MonoBehaviour {
         if (!game.IsRunLive || game.IsLeaping || ramp == null) {
             return false;
         }
+        // a little b4 its trigger height, as the Cobra King's
+        float enterU = rig.TriggerClimbU - worldBalanceConfig.BossEnterEarlyU;
         if (rig.IsRush) {
             return game.State == GameState.Playing
-                && ramp.CurrentPlayerClimbedYDistance >= rig.TriggerClimbU;
+                && ramp.CurrentPlayerClimbedYDistance >= enterU;
         }
         if (GameController.I.Mode == RunMode.Hardcore) {
             return false;
@@ -447,8 +448,7 @@ public class SpiderKingFightController: MonoBehaviour {
             || (cobraKing != null && !cobraKing.IsDone)) {
             return false;
         }
-        return ramp.CurrentPlayerClimbedYDistance
-            >= rig.TriggerClimbU;
+        return ramp.CurrentPlayerClimbedYDistance >= enterU;
     }
 
     // from just below the spider jump height on, the Spider King already

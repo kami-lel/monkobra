@@ -93,6 +93,27 @@ public static class HardcoreBuffIcons {
         return heart;
     }
 
+    /// <returns>the monkey's face in its gold aura, in the same look
+    /// </returns>
+    public static Sprite Monkey() {
+        if (monkey == null) {
+            IconCanvas canvas = new IconCanvas(SIZE);
+            DrawMonkey(canvas, Vector2.zero, 0.95f);
+            monkey = canvas.ToSprite("HardcoreBuff Monkey");
+        }
+        return monkey;
+    }
+
+    /// <returns>a boss king's crowned angry face, in the same look</returns>
+    public static Sprite King() {
+        if (king == null) {
+            IconCanvas canvas = new IconCanvas(SIZE);
+            DrawKing(canvas);
+            king = canvas.ToSprite("HardcoreBuff King");
+        }
+        return king;
+    }
+
     /// <returns>the frame color of a boon's kind: sky for the next fight
     /// only, gold for the whole run</returns>
     public static Color FrameOf(HardcoreBuffKind kind) {
@@ -106,6 +127,8 @@ public static class HardcoreBuffIcons {
     private static readonly Dictionary<HardcoreBuff, Sprite> cache =
         new Dictionary<HardcoreBuff, Sprite>();
     private static Sprite heart;
+    private static Sprite monkey;
+    private static Sprite king;
 
     private static readonly Color RIM_COLOR = new Color(0.21f, 0.13f, 0.09f);
     private static readonly Color HEART = new Color(0.92f, 0.2f, 0.27f);

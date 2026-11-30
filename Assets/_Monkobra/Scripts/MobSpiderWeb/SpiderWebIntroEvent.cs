@@ -227,8 +227,8 @@ public class SpiderWebIntroEvent: MonoBehaviour {
         float monkeyY = monkey.transform.position.y;
         return difficulty.GetClimbedYDistance(monkeyY)
                 >= config.TriggerClimbedHeightU
-            && !difficulty.IsInBossZoneY(monkeyY)
-            && !difficulty.IsInBossZoneY(monkeyY + config.KingAboveU);
+            && !difficulty.IsInBossLayoutY(monkeyY)
+            && !difficulty.IsInBossLayoutY(monkeyY + config.KingAboveU);
     }
 
     // looks up what lives in other prefabs; false while the monkey is not in

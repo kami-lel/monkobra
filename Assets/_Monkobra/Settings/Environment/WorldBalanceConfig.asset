@@ -957,3 +957,4 @@ MonoBehaviour:
   hardcoreBossIntervalU: 100
   hardcoreArenaHeightU: 40
   hardcoreSpeedScale: 1
+  bossEnterEarlyU: 3

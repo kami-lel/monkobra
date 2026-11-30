@@ -170,9 +170,10 @@ public class FruitGrabPrompt: MonoBehaviour {
             && !IsBossArena();
     }
 
+    // either king's fight, from its start to its reward: the fight teaches
+    // its own grabs, so no fruit prompt
     private static bool IsBossArena() {
-        CobraKingFightController boss = CobraKingFightController.I;
-        return boss != null && boss.isActiveAndEnabled && boss.IsInArena;
+        return HardcoreBossRush.IsFightOn;
     }
 
     // if the manager skips this kind's pop up: grabbed once this session, or
