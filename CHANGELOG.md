@@ -28,291 +28,145 @@ todo add 3x fruit
 
 ### Added
 
-##### Yuqing Lu
-
-- beating a boss scores: 1000 points for the Cobra King and 2000 for the
-  Spider King, added as the climb goes on after the reward, every win of the
-  Hardcore boss rush included
-
-##### Wenhai Dong
-
-- achievements: 22 to unlock (the 2 kings, Hardcore feats, Spider King
-  parries & sticks, a flawless Cobra King, its minion waves slipped & butts
-  taken, bananas, leaps, close calls & hidden jokes); each pops at
-  once at the top of the screen on a rounded plate in the menu buttons' look,
-  & the mode menu's Achievements button (a copy of its other buttons) gets a
-  red dot till its page is opened: one rounded row per achievement in a list
-  that scrolls (wheel, drag, bar, up & down), the hidden ones last
-- the jump to the Spider King dev key is back, now on F9
-- Editor menu `Monkobra > Reset Progress & Achievements` & `Reset Achievements
-  Only`, to test the Hardcore guide & the achievements again
-- the invincible boon now also keeps webs, branch hits & falling snakes off
-  the monkey
-- reaching the Spider King's fight in Normal Play also unlocks Hardcore Mode
-- a one-time guide to Hardcore Mode: once the Spider King is met in
-  Normal Play, the next lose screen first shows the results as usual, then
-  Restart or Exit brings up a short card ("NEW MODE!", the monkey vs a king,
-  "Hardcore: endless bosses") whose Continue goes to the mode menu; there the Hardcore button wears NEW! & flashes its own hover
-  highlight, till the first Hardcore run
-- Hardcore boons: the hearts carry over from fight to fight, and after each
-  boss win the player picks 1 of 2 boons, each a drawn icon & a few words in
-  a frame that tells only how long it lasts (sky once, gold the whole run):
-  +1 max heart, 2 temporary armors next fight, refill all hearts (never at
-  full, likelier w/ 2+ lost), golden fruit sooner, +1 fruit damage (never at the first pick), fruit
-  regrows faster, next boss -25% HP, next boss slower, invincible 2 s after
-  a hit, -1 max heart for +2 damage (w/ 4+ max hearts, half or fewer left) & score x2 for the
-  run w/ the next boss a Loop harder; each whole run boon once, but +1 max
-  heart up to 3 times & +1 fruit damage up to 2; kept mild (golden waits
-  x0.7, regrow x0.75 & never under 2.5 s, the slower boss x1.2 / x0.88); the run's hearts & boons show at the
-  left edge; Hardcore wins give no armor or gloves, the popup only says the
-  boss is defeated
-- the monkey wears one crown, the armor's, only while it has the armor: the
-  Cobra King's flown crown no longer stacks a 2nd on its head
-
-##### Houdong Pan
-
-- Spider King sound cues as each attack charges: spit for a web bullet, fang
-  bite for a slash, scrambling legs for a dash; thwack and silk snap at a parry
-- cobra alert cut away: black cinema bars grow in top and bottom, the UI hides,
-  the monkey's input locks; all return after the shot
-
-##### Erik
-
-- every boss attack shows one standard sign: a red diamond with "!" and a
-  one word name in the Impact font (`Bite!`, `Tail!`, `Web!`, `Dash!`,
-  `Slash!`), 3 times per attack per session, then none; the Spider
-  King's web shot and slash gain a sign; `Monkobra > Build > Warning Font`
-  makes the font asset
-- the right-hand distance indicator hides during a boss fight
-- uniform outline design: banana, coconut, pineapple, the Spider King arena
-  melons and the monkey share world-unit widths and are outlined once round
-  the whole shape, never per mesh part; a fruit wears 3 tiers in its own hue:
-  muted at rest, whitish and thicker when reachable, saturated and thickest
-  when grabbable (banana yellow, pineapple orange-gold, coconut brown, melon
-  reddish pink); a fruit hidden by the trunk, a branch or the monkey shows a
-  soft out-of-focus halo with its own shape cut out; all values in 1 asset,
-  `FruitOutlineStyle`
-- Spider King web intro: once per Normal Play run, at 250 u climbed, the
-  camera eases to the bare trunk, the king scuttles in round it from the far
-  side, glows, and spits a web that traps the monkey, so the first web is
-  always met with its escape hint; the great cobra holds still until the
-  monkey breaks free; never in Hardcore mode
-- slower great cobra start: the camera flies its own smooth journey, an eased
-  pull away down the trunk round the tree to the cobra, a long look and the
-  same way back; the cobra climbs 7 u/s during the pull away, then chases at
-  normal speed; UI and "Run!" return the moment the shot ends
-- `TutorialSkipManager` (on the across-scene `GameController`): every tutorial
-  and cut scene shows once per session, nothing saved, so a replay skips what
-  was already seen; `TutorialSkipConfig` turns one item back to every run; a
-  boss lesson counts as seen only once that boss is beaten, and the saved
-  armor words key is gone
-- dev checkbox on `Prefabs/GameController/GameController.prefab` (off by default): skips
-  every item at once, the intro comic too; only in Editor/development build,
-  never in a release build
-- 2 boss dev scenes, `DEVBossCobraKingScene` & `DEVBossSpiderKingScene`: each
-  plays the first meeting with one boss, with no starting zone, the fight
-  beginning on the first live frame (the climb baseline moves down to the
-  boss location, test-only `startOffsetU`), through its own DEV copy of
-  `WorldBalanceConfig`; every tutorial off the boss fight is off, the boss
-  fight's own follow the `GameController` skip box; the Loop is the integer
-  `loopOverride` on the `BossDevStart` object; built by `Monkobra > Build
-  Boss Dev Scenes` or headless by `BossDevSceneBuilder.BuildInBatch`
-- boss intro cut scene: each boss fight opens on cinema bars, a cinematic
-  camera on the monkey and the boss, the monkey's input locked and a boss
-  animation, then the bars draw out and the boss name shows; the Cobra King
-  feints harmlessly left and right round the monkey, the Spider King drops in
-  on a silk line, lands, rears and screeches; the scene skips by
-  `TutorialItem.CobraKingIntro` / `SpiderKingIntro`, the name always plays
-  (`BossIntroCutScene`, `CameraRigManager.ShotKind.BossIntro`)
-- Spider King tutorial popups w/ the animated key icon: tail parry, melon
-  throw, dash dodge, web escape, each once a session on its first moment
-  (`SpiderKingTips`, `TutorialItem.SpiderTip*`)
-- Spider King web shot and wave show a thin danger path from the spider to
-  the monkey, and the "Web!" sign rides it
-- Hardcore Mode scores 1.5x on every score (`ScoreConfig.hardcoreScoreScale`)
-- hold a confirm input (Space, E, Enter, click, touch) or the Skip button 1 s
-  to skip the intro comic: a ring fills left of "Hold to Skip", a release
-  cancels, a tap still turns the page, Esc / P skips at once
-  (`IntroComicConfig.skipHoldS`, `tapMaxS`)
-- hack key F4 on the level selection locks or unlocks Hardcore
-  (`HackAction.ToggleHardcoreLock`); F12 turns the hack keys on there too
-- hack key list prints a heading per group (`HackGroup`: Cheats, Progress,
-  Analytics, Spawn, Switch); `HackShortcutConfig` warns on a key bound to F5
-  or F11
-- Cobra King first-throw lesson: a popup w/ a line to the first banana, until
-  the first hit (`PopUpId.BossFirstThrow`)
-
 ### Changed
-
-##### Yuqing Lu
-
-- Cobra King and Spider King defeat popups tinted in each king's purple
-
-##### Erik
-
-- branch bark outline thicker, 0.03 → 0.05 u
-- one `GameController` prefab in every scene now carries the launch singletons
-  as components (`AnalyticsManager`, `ControlStyleManager`, `MusicManager`,
-  `TutorialSkipManager`); no `Resources.Load`, only it destroys a duplicate &
-  keeps itself across loads, so the duplicate warnings are gone
-- `Monkobra` menu regrouped: `Build` (UI Fonts, UI Button Prefabs, Title
-  Screen, Intro Comic, Outline Materials, Outline Prefab Wiring, Falling Cobra
-  Body), `Progress` (Unlock Endless, Reset Progress), then Report Trunk
-  Scatter & Reset Leaderboard Emulator Identity
-- F3 dev speed buff 3x → 5x
-- `GameController` split: `RunController` (renamed, `GameplayScene` only) keeps
-  the run state, a new across-scene `GameController` holds the run mode
-- falling cobras lighter again: skinned body posed by bones, one shared culling
-  group for sleepers, own physics layers, capped trail & smoothing work; frame
-  8.4 → 4.2 ms with about 3 live cobras
-- branches, spider webs, falling cobras and rough bark now spread by world
-  height from a run seed, not rolled per tree segment: even spacing with no
-  bare stretches or segment seams, density curves per 10 u of trunk, a
-  random tree each run (fixed seed on `TrunkScatter` replays one), new
-  `Monkobra > Report Trunk Scatter` evenness check
-- boss name font Creepster (OFL) added, built and assigned to both HUD
-  configs by `Monkobra > Build > Warning Font`
-- boss name shows only above the health bar, in Creepster: it starts big in
-  the lower half of the screen, holds a beat, then shrinks as it glides up to
-  the bar; the start banners of both kings are gone (`BossFightHudConfig`
-  `NameIntro*` values)
-- attack sign: only the red diamond and "!" shake (wobble and jitter, wider
-  and faster as the hit nears); the word keeps a fixed scale and place
-- spider web escape bar fills in toxic purple (`SpiderWebWidget.fillColor`),
-  no longer the gold of a reward
-- Spider King parry clashes with sparks and slow motion only, no "Nice!" text
-- a lost heart or armor shows a `-1` in Anton flying from the monkey to the
-  heart row (red) or the armor mark (gold); the heart dims or the mark goes
-  as it lands (`BossFightHud.PopLoss`); "Heart lost!" and "Saved!" are gone
-- boss damage shows a deep red `-n` in Anton flying from the head or weak
-  spot to the health bar; the bar and heart count drop as it lands
-  (`BossFightHud.PopDamage`, `BossHitColor`); a kill hit's finisher starts
-  at once
-- golden watermelon: the floating word and the big toast give way to a
-  pineapple-style popup (gold watermelon icon, hold hint, a line to the
-  melon) once per session, until one is grabbed (`GoldenMelonHint`,
-  `PopUpId.GoldenWatermelonFirst`, `TutorialItem.GoldenWatermelonGrab`)
-- golden watermelon grab flies a gold armor sprite from the melon to the armor
-  mark beside the hearts (new `FruitFlyTarget.ArmorMark`); the armor counts
-  as worn at once, its mark pops in on landing
-- no free armor at a first fight's start (Loop 1 and later, both kings): the
-  armor popup is gone and the first hit costs a heart; the golden watermelon
-  is the only source, and armor won earlier stays; a retry, revive, EASY
-  (Loop 0) and the Hardcore start still hand it out
-- golden armor is now a golden crown: only the king's crown model sits on the
-  monkey's head, every text, badge and HUD symbol says Golden Crown, and every
-  golden thing uses `UIStyle.Gold`
-- boss fights start when the intro ends, not on the 1st thrown melon: the
-  Cobra King's attack loop starts at once, the Spider King's lessons and
-  attacks start at intro end
-- boss name holds 1.8 s (was 0.9) before it glides up; the -1 and -n numbers
-  start larger and punch in at spawn and again on landing
-- golden watermelon popup is small plain text, shown only within
-  `goldenMelonPopUpRadiusU` (12 u) of the melon
-- Spider King web shot and wave are pinkish purple, turning red as they near
-- boss hit, parry and dodge points ramp by Loop like the defeat points
-- revive goes straight back into the fight, w/o a difficulty card: the Cobra
-  King restarts at Loop 0 (EASY), the Spider King on the same Loop
-- both kings' wins show a held popup over the live scene (`PopUpId.BossWin`,
-  `isUnscaled` popups play while time is frozen); Space or a tap goes on; the
-  dimmed reward panel is gone
-- the kept Golden Crown shows as a small gold crown after the stamina bar, no
-  plate or "GOLDEN CROWN" words
-- hack keys regrouped and re-keyed: F1~F3 cheats, F4 Hardcore lock, F6~F8
-  analytics (were F8~F10), spawns on digits 1~4 (were 3~6), F12 the switch;
-  F5 and F11 stay unbound (the browser takes them)
-
-##### Houdong Pan
-
-- cobra alert shot: 2 s hard cut and cut back, no swoop down the trunk; camera
-  stands on the head's side of the trunk and the head rears up
-- "Run!" and "speeding up" popups smaller, orange and higher; "Run!" waits for
-  the UI to return
-- spider web brighter with a soft glow; branch bark warmer, less moss, thicker
-  outline
-
-##### Wenhai Dong
-
-- boss arenas grow as the rest of the tree till their fight begins, then are
-  cleared, so the climb up to a boss no longer looks empty
-- a boss fight begins 3 u sooner (`bossEnterEarlyU`), both kings & modes
-- no fruit grab prompt & no falling cobra waking in a boss fight; the cobras
-  stay where they hang
-- the Cobra King's height marker figure is back to the look-alike lying on
-  the plate, its crowned head facing the player, instead of the ring of loose
-  beads
-- the starting zone grows a manageable amount of bananas: each banana branch
-  attempt at 0.2 instead of 0.4 (`startingZoneBananaBranchChance`), about 2
-  banana branches a segment instead of 4
-- no fruit hangs below the monkey's start any more, so none shows up under
-  the player at the start: its branch is lifted till the fruit is level w/
-  the start, or dropped if it can't be (`KeepFruitAboveStart`)
 
 ### Deprecated
 
 ### Removed
 
-##### Erik
-
-- one-shot Editor menus already applied: UI Style 3~6 & Build All (level
-  select, HUD, pause & lose screens, nickname input), Set Up Falling Cobra
-  Layers, Check Outline Style, Prepare Firebase Leaderboard
-- `PersistentBootstrapLoader` & the `Resources/` prefabs of the 3 managers
-- tracked `tools/music/__pycache__` bytecode
-- 5 unused fields of the falling cobra config: body twist, neck thickness &
-  neck rounding (3)
-- hack keys 1 and 2, the jumps to the boss zone and to the Spider King: the
-  boss dev scenes replace them
-- the revive's difficulty card, its EASY / NORMAL tags and choice fruits
-- Editor menu `Monkobra/Progress` (Unlock Hardcore, Reset Progress): hack key
-  F4 replaces it
-- the first-throw key prompt (`KeyPromptWidget`) and the dotted line to the
-  king: the first-throw popup replaces them
-
 ### Fixed
-
-##### Erik
-
-- Boss fight UI: no longer vanishes after the intro cut scene; it was built
-  on the cut away bars' canvas, which switches off with the bars, and now
-  always joins the game UI canvas
-- Watermelon popups: the golden watermelon reads "Extra Life!" and the Spider
-  King melon tip "Grab to Attack!", both smaller; a Fruit popup without an
-  icon hides its "then release to grab" tail
-- Spider King intro: legs keep walking while the king scuttles round the trunk,
-  following its speed; new `EnterWalk` config sets the peak
-- first falling cobra no longer stalls the game: head template (about 0.6 s)
-  builds at scene start, support scan skips duplicate vertices, error check
-  runs only in `Falling Cobra Body` build
-- Spider King web shot: the silk capsule swells into the real web as it
-  flies, landing the size of the laid web; parry, hit and danger path stay;
-  new `webMorphStartShare`, `webMorphEndScale`, `webMorphBulletEndScale`
-- double crown after the Cobra King win: the freed king crown is removed as
-  it lands, only the armor crown stays on the monkey's head
-- both Kings wait after the intro cut scene before the first attack: new
-  `IntroToFirstAttackS` (2 s) in `CobraKingConfig` and `SpiderKingConfig`; the
-  Spider King's was a hard coded 2 s, the Cobra King's had no wait
-
-##### Houdong Pan
-
-- knocked-down monkey no longer cycles limbs while sliding; all 4 limbs grip
-  the bark until control returns
-- Spider King air wall no longer takes the web's glow, own see-through material
-
-##### Erik
-
-- cobra alert cinema bars now draw out as the camera starts back to the
-  monkey, not after it arrives; the UI still returns when the shot ends
-
-##### Wenhai Dong
-
-- the Spider King's parry lesson no longer gets stuck: the web shot's web
-  morph read its decor copy after the copy's script was destroyed, so an
-  exception every frame halted the shots (`BuildWebDecor`)
 
 ### Security
 
-[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.0-beta.5...dev
+[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.0...dev
+
+## 2026-11-29: Release [1.0.0]
+
+### Added
+
+##### Yuqing Lu
+
+- boss defeat points: 1000 for the Cobra King, 2000 for the Spider King, in every
+  Hardcore win too
+
+##### Wenhai Dong
+
+- 22 achievements with an unlock toast and an Achievements page in the mode
+  menu, a red dot until it is opened, hidden ones last
+- one-time Hardcore guide after the main trip: a "NEW MODE!" card on the lose
+  screen leads to the mode menu, where the Hardcore button wears NEW!
+- Hardcore boons: hearts carry over between fights, and each boss win offers a
+  choice of 2 boons, some for 1 fight, some for the whole run
+- reaching the Spider King's fight in Normal Play unlocks Hardcore
+- Editor menu `Monkobra > Reset Progress & Achievements` and `Reset
+  Achievements Only`
+- dev key F9 jumps to the Spider King
+- the monkey wears one crown only, the armor's
+
+##### Houdong Pan
+
+- Spider King sound cues for web spit, slash, dash and parry
+- cobra alert cut away with cinema bars and a locked monkey
+
+##### Erik
+
+- boss intro cut scenes: cinema bars, a cinematic camera and a boss animation
+  before each fight
+- one standard attack sign per boss attack, shown 3 times per session
+- Spider King web intro once per Normal Play run, and tutorial popups for
+  parry, melon throw, dash and web escape
+- Spider King danger path from the spider to the monkey
+- Cobra King first-throw lesson popup
+- uniform 3-tier fruit and monkey outlines in 1 asset, `FruitOutlineStyle`,
+  with a halo for fruit hidden behind the tree
+- slower great cobra start with a long camera journey to the cobra
+- `TutorialSkipManager`: every tutorial and cut scene shows once per session;
+  a dev checkbox skips all in the Editor and development builds
+- 2 boss dev scenes, built by `Monkobra > Build Boss Dev Scenes`
+- Hardcore Mode scores 1.5x
+- hold confirm or Skip for 1 s to skip the intro comic
+- dev key F4 locks or unlocks Hardcore; the F12 list shows a heading per group
+
+### Changed
+
+##### Yuqing Lu
+
+- boss defeat popups tinted in each king's purple
+
+##### Wenhai Dong
+
+- boss arenas grow with the tree until their fight begins
+- boss fights begin 3 u sooner
+- no fruit grab prompt or falling cobra waking in a boss fight
+- Cobra King height marker figure lies on its plate again
+- starting zone grows fewer bananas, and no fruit hangs below the start
+
+##### Houdong Pan
+
+- cobra alert shot is a 2 s hard cut, no swoop
+- "Run!" and "speeding up" popups smaller, orange and higher
+- brighter spider web, warmer branch bark
+
+##### Erik
+
+- boss fights start when the intro ends, with a short wait before the first
+  attack
+- boss UI: boss name in Creepster above the health bar, `-1` and `-n` loss and
+  damage numbers flying to the HUD, Spider King web escape bar in purple,
+  parry clashes with sparks only
+- both kings' wins show a held popup over the live scene; revive goes straight
+  back into the fight without a difficulty card
+- no free armor at a first fight's start; the golden watermelon is the only
+  source, and the armor is now a golden crown
+- golden watermelon popup small and near the melon; its grab flies a crown to
+  the armor mark
+- Spider King web shot and wave pinkish purple, turning red as they near
+- boss hit, parry and dodge points ramp by Loop
+- branches, webs, falling cobras and bark spread by world height from a run
+  seed, evenly and differently every run
+- falling cobras lighter: frame 8.4 → 4.2 ms with about 3 live cobras
+- one `GameController` prefab in every scene carries the launch singletons
+- `GameController` split into `RunController` and an across-scene
+  `GameController`
+- `Monkobra` Editor menu regrouped
+- dev speed buff F3 3x → 5x; hack keys regrouped, spawns on 1~4, analytics on
+  F6~F8
+- branch bark outline thicker
+
+### Removed
+
+##### Erik
+
+- one-shot Editor menus already applied, and the `Monkobra/Progress` menu
+- `PersistentBootstrapLoader` and the `Resources/` manager prefabs
+- hack keys 1 and 2, replaced by the boss dev scenes
+- the revive's difficulty card, the first-throw key prompt and the dotted line
+  to the king
+- tracked `tools/music/__pycache__` bytecode and 5 unused falling cobra fields
+
+### Fixed
+
+##### Wenhai Dong
+
+- Spider King parry lesson no longer gets stuck on a web morph exception
+
+##### Houdong Pan
+
+- knocked-down monkey no longer cycles limbs while sliding
+- Spider King air wall no longer takes the web's glow
+
+##### Erik
+
+- boss fight UI no longer vanishes after the intro cut scene
+- double crown after the Cobra King win
+- first falling cobra no longer stalls the game
+- Spider King web shot swells into the real web in flight, and its intro legs
+  keep walking
+- both kings wait after the intro before the first attack
+- Watermelon popups read "Extra Life!" and "Grab to Attack!"
+- cobra alert cinema bars draw out as the camera starts back
+
+[1.0.0]: https://github.com/kami-lel/monkobra/compare/v1.0.0-beta.5...v1.0.0
 
 
 

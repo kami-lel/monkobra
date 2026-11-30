@@ -8,6 +8,8 @@ Course project for USC CSCI-526, Fall 2026.
 
 You play a monkey racing up an endless tree. The cobra never stops climbing, and stamina drains with every meter. Dodge branches, then hold E or Space to reach for a banana and release to grab it: a clean grab is the only way to refill stamina. Every grab costs focus that would otherwise go to dodging, so each banana is a risk. Higher up, a rare coconut can be kept and spent with a quick double-tap to freeze the cobra for a while.
 
+Every 300 u a king bars the way, the Cobra King and the Spider King in turn, each fight harder than the last. Beating a boss scores points and a Golden Watermelon grants a Golden Crown, and reaching the Spider King opens Hardcore Mode: an endless boss rush where a choice of 2 boons follows every win. 22 achievements reward the feats along the way.
+
 The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md), the hazards in [Mobs](docs/mob-doc.md), grabbing in the [Grab System](docs/grab-doc.md), the center messages in [PopUps](docs/pop-up-doc.md), difficulty in [Balance Design](docs/balance-doc.md), a full run in the [Gameplay Loop](docs/gameplay-loop-doc.md), the monkey's look and climb animation in the [Monkey Model](docs/monkey-model-doc.md), the shared look of every screen in [UI Style](docs/ui-style-doc.md), and playtest reports in [Analytics](docs/analytics-doc.md).
 
 ## Controls
@@ -48,7 +50,7 @@ Open the repository folder through Unity Hub with Editor `6000.3.22f1` (Unity 6,
 
 ### Testing the Coconut
 
-Coconuts appear only high on the tree and are rare, so a normal run meets few of them. For a quick check, press 4 during Play to spawn a coconut branch above the monkey, grab it, then double-tap Space to throw it and freeze the cobra.
+Coconuts appear only high on the tree and are rare, so a normal run meets few of them. For a quick check, press 2 during Play to spawn a coconut branch above the monkey, grab it, then double-tap Space to throw it and freeze the cobra.
 
 The real values live in the Coconut group of `Settings/Player/PlayerBalanceConfig.asset`, see the [Grab System](docs/grab-doc.md#coconut).
 
