@@ -303,7 +303,8 @@ public sealed class SpiderKingArena {
             HideGoldenMelon();
             // an armor lost b4 it was made keeps its "at once"
             if (SpiderKingDamage.HasArmor()) {
-                rig.nextGoldenTime = Time.time + GOLDEN_FIRST_S;
+                rig.nextGoldenTime = Time.time
+                    + GOLDEN_FIRST_S * HardcoreBuffs.GoldenWaitScale;
             }
         }
         if (rig.goldenMelon.root == null || rig.goldenTwin == null
@@ -318,7 +319,8 @@ public sealed class SpiderKingArena {
                 HideGoldenMelon();
                 rig.goldenSinceArmor++;
                 rig.nextGoldenTime = Time.time + (rig.goldenSinceArmor == 1
-                    ? GOLDEN_AFTER_ARMOR_S : config.GoldenIntervalS);
+                    ? GOLDEN_AFTER_ARMOR_S : config.GoldenIntervalS)
+                    * HardcoreBuffs.GoldenWaitScale;
             }
             return;
         }

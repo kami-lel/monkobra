@@ -131,6 +131,10 @@ public class SpiderKingFightController: MonoBehaviour {
         if (Time.time < rig.saveGraceEndTime) {
             return true;
         }
+        // the hardcore invincible boon: untouchable a while after a hit
+        if (MonkeyHearts.IsInvulnerable) {
+            return true;
+        }
         if (damage.TryAbsorb()) {
             if (rig.greatCobra != null) {
                 rig.greatCobra.KnockBack(0f);
@@ -165,7 +169,8 @@ public class SpiderKingFightController: MonoBehaviour {
             arena.HideGoldenMelon();
             GoldenMelonHint.Grabbed();
             rig.hud.FlyArmor(from);
-            rig.nextGoldenTime = Time.time + config.GoldenIntervalS;
+            rig.nextGoldenTime = Time.time
+                + config.GoldenIntervalS * HardcoreBuffs.GoldenWaitScale;
             StaminaBarController full = StaminaBarController.I;
             if (full != null) {
                 full.AddStamina(full.MaxStamina);
@@ -176,7 +181,8 @@ public class SpiderKingFightController: MonoBehaviour {
         int index = rig.melons.FindIndex(m => m.trigger == fruit);
         if (index >= 0) {
             tips.NotifyMelonGrabbed();
-            rig.melons[index].backTime = Time.time + config.MelonRespawnS;
+            rig.melons[index].backTime = Time.time
+                + HardcoreBuffs.RegrowS(config.MelonRespawnS);
         }
         StaminaBarController stamina = StaminaBarController.I;
         if (stamina != null) {
@@ -545,6 +551,9 @@ public class SpiderKingFightController: MonoBehaviour {
         rig.startY = rig.entryY + START_ABOVE_U;
         rig.spiderAngle = rig.startAngle;
         rig.spiderY = rig.startY;
+        // the hardcore boons for the next fight take hold b4 its Loop &
+        // health are read
+        HardcoreBuffs.BeginFight();
         rig.ResetLoop();
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;
@@ -594,7 +603,7 @@ public class SpiderKingFightController: MonoBehaviour {
 
         rig.hud.Show(config.BossName);
         rig.hud.SetHealth(rig.health, rig.maxHealth);
-        MonkeyHearts.Begin(rig.HeartsNow);
+        HardcoreBuffs.BeginHearts(rig.HeartsNow);
         // flashes as the Cobra King's: at the start, the last blow & a
         // spent armor; never on a revive or a reward
         rig.hud.Flash();

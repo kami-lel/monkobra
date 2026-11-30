@@ -271,11 +271,11 @@ public sealed class CobraKingRig {
     public string ChoiceLine =>
         config.ArmorIntroLine + "\n" + config.ChooseLine;
 
-    public float BananaRespawnScale => Third >= 2
+    public float BananaRespawnScale => (Third >= 2
         ? config.BananaRespawnScaleByThird.y
         : Third >= 1
             ? config.BananaRespawnScaleByThird.x
-            : 1f;
+            : 1f);
 
     // easy mode warns a notch longer: its last third as normal's start; a
     // later boss of the hardcore run's rush warns shorter
@@ -289,7 +289,8 @@ public sealed class CobraKingRig {
     /// <returns>the Loop a fight plays unless EASY is picked: 1 on Normal, its
     /// own in the hardcore run's rush</returns>
     public int NormalLoop => IsRush
-        ? HardcoreBossRush.LoopOf(rushEncounter) : overrideLoop;
+        ? HardcoreBossRush.LoopOf(rushEncounter) + HardcoreBuffs.BossLoopBonus
+        : overrideLoop;
 
     // the Loop a dev scene forces on its boss, 1 in the game
     public int overrideLoop = 1;
@@ -303,8 +304,8 @@ public sealed class CobraKingRig {
 
     /// <returns>scale on this fight's defeat points: 1 at Loop 0 & 1, more
     /// from Loop 2 on</returns>
-    public float PointsScale => bossLoop < 2 ? 1f
-        : Mathf.Max(1f, worldBalanceConfig.CobraKingLoopGrowth.points.Evaluate(1f, bossLoop));
+    public float PointsScale => (bossLoop < 2 ? 1f
+        : Mathf.Max(1f, worldBalanceConfig.CobraKingLoopGrowth.points.Evaluate(1f, bossLoop)));
 
     /// <summary>Plays the Normal Loop of this fight again.</summary>
     public void ResetLoop() {
@@ -313,12 +314,17 @@ public sealed class CobraKingRig {
 
     /// <returns>scale on the warnings & rests at Loop 2 and up, 1 before
     /// </returns>
-    public float LoopTimeScale => bossLoop < 2 ? 1f
-        : worldBalanceConfig.CobraKingLoopGrowth.time.Evaluate(1f, bossLoop);
+    public float LoopTimeScale => (bossLoop < 2 ? 1f
+        : worldBalanceConfig.CobraKingLoopGrowth.time.Evaluate(1f, bossLoop))
+        * HardcoreBuffs.BossTimeScale;
 
     /// <returns>the king's full health at this Loop: EASY's share of Loop 1,
     /// Loop 1's, or grown from Loop 2 on</returns>
-    public int BaseMaxHealth {
+    public int BaseMaxHealth => HardcoreBuffs.BossHealthScale >= 1f
+        ? LoopMaxHealth : Mathf.Max(1, Mathf.CeilToInt(
+            LoopMaxHealth * HardcoreBuffs.BossHealthScale));
+
+    private int LoopMaxHealth {
         get {
             int loopOne = worldBalanceConfig.BossMaxHealth;
             if (bossLoop >= 2) {

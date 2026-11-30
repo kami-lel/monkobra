@@ -64,7 +64,7 @@ public sealed class SpiderKingMelons {
     }
 
     public void OnMelonHit() {
-        rig.Damage.Hurt(config.MelonDamage);
+        rig.Damage.Hurt(config.MelonDamage + HardcoreBuffs.FruitDamageBonus);
     }
 
 }
