@@ -5,55 +5,65 @@ using UnityEngine.SceneManagement;
 /// <summary>One boon the hardcore run offers after each boss win.</summary>
 public enum HardcoreBuff {
     MaxHeart, // +1 max heart & +1 heart
-    ArmorNextFight, // the next fight starts in the gold armor
-    FullHeal, // the hearts refilled; only offered when low
+    TempArmor, // 2 armors that only last the next fight
+    FullHeal, // the hearts refilled; never at full, likelier w/ 2+ lost
     GoldenSooner, // the golden fruit comes sooner & more often
     FruitDamage, // +1 damage of a thrown fruit
     FruitRegrow, // the arena fruit grows back faster
     NextBossWeaker, // the next boss has less health
     NextBossSlower, // the next boss is slower
-    HitShield, // a while untouchable after each hit
-    GlassCannon, // +2 fruit damage, -1 max heart; only offered w/ many hearts
-    Gamble, // the next boss a Loop harder, its points x3
+    HitInvincible, // a while invincible after each hit
+    GlassCannon, // -1 max heart for +2 fruit damage; w/ a high max, few left
+    Gamble, // score x2 the rest of the run, the next boss a Loop harder
 }
 
-/// <summary>How a boon reads on its card: its frame color.</summary>
+/// <summary>How long a boon lasts: its card's frame color.</summary>
 public enum HardcoreBuffKind {
-    Survive,
-    Attack,
-    Weaken,
-    Risk,
+    NextFight, // once, for the next fight only
+    WholeRun, // for the rest of the run
 }
 
 /// <summary>
 /// The hardcore run's roguelike side: the monkey's hearts carry over from
 /// fight to fight (a lost heart stays lost), and after each boss win the
 /// player picks 1 of 2 boons (<see cref="HardcoreBuff"/>), shown by
-/// <see cref="HardcoreBuffPicker"/>. Permanent boons stack up to a cap; the
-/// "next fight" ones wait for the next fight & last only through it. Both
-/// kings read the effects here; outside the hardcore run every effect is
-/// neutral. Reset on each scene load, so a new run starts clean.
+/// <see cref="HardcoreBuffPicker"/>. Whole run boons stack up to a cap; the
+/// next fight ones wait for the next fight & last only through it. Both
+/// kings read the effects here, each kept in a sane range; outside the
+/// hardcore run every effect is neutral. Reset on each scene load, so a new
+/// run starts clean.
 /// </summary>
 public static class HardcoreBuffs {
     // Constants  ##############################################################
     public const int MAX_HEART_CAP = 3;
-    public const int GOLDEN_SOONER_CAP = 2;
-    public const int FRUIT_DAMAGE_CAP = 1;
-    public const int FRUIT_REGROW_CAP = 2;
-    public const int HIT_SHIELD_CAP = 1;
+    public const int GOLDEN_SOONER_CAP = 1;
+    public const int FRUIT_DAMAGE_CAP = 2;
+    public const int FRUIT_REGROW_CAP = 1;
+    // armors the temporary armor gives for the next fight
+    public const int TEMP_ARMORS = 2;
+    // boss wins b4 the fruit damage boon is offered: never at the first
+    // pick, then as likely as the rest
+    public const int FRUIT_DAMAGE_FROM_WINS = 2;
+    // the glass cannon: only w/ many max hearts but few left, when a max
+    // heart is worth trading
     public const int GLASS_CANNON_MIN_HEARTS = 4;
-    // scale on the golden fruit's waits per stack
-    public const float GOLDEN_SCALE = 0.6f;
-    // scale on the arena fruit's regrow time per stack
-    public const float REGROW_SCALE = 0.6f;
+    // scale on the golden fruit's waits, taken once
+    public const float GOLDEN_SCALE = 0.7f;
+    // scale on the arena fruit's regrow time, taken once
+    public const float REGROW_SCALE = 0.75f;
+    // a sped up regrow never goes under this, nor under the regrow it
+    // scales; s
+    public const float MIN_REGROW_S = 2.5f;
     public const float WEAKER_HEALTH_SCALE = 0.75f;
-    // the slower boss: wind ups, warnings, gaps & rests longer, its shots,
-    // slashes & dashes slower
-    public const float SLOWER_TIME_SCALE = 1.25f;
-    public const float SLOWER_SPEED_SCALE = 0.85f;
-    public const float GAMBLE_POINTS_SCALE = 3f;
-    // untouchable after a hit w/ the hit shield; real s
-    public const float HIT_SHIELD_S = 2f;
+    // the refill's weight when it gives back 2 hearts or more; the rest's 1
+    public const float FULL_HEAL_BIG_WEIGHT = 1.8f;
+    // the slower boss: wind ups, warnings, gaps & rests a bit longer, its
+    // shots, slashes & dashes a bit slower
+    public const float SLOWER_TIME_SCALE = 1.2f;
+    public const float SLOWER_SPEED_SCALE = 0.88f;
+    public const float GAMBLE_SCORE_SCALE = 2f;
+    // invincible after a hit; real s
+    public const float INVINCIBLE_S = 2f;
 
     // Public Members  #########################################################
     /// <returns>if the hardcore run is on, so its hearts & boons count
@@ -76,33 +86,29 @@ public static class HardcoreBuffs {
         }
     }
 
-    /// <returns>how many of a permanent boon were taken</returns>
+    /// <returns>temporary armors left in the fight now</returns>
+    public static int TempArmorLeft => IsOn ? tempArmorLeft : 0;
+
+    /// <returns>how many of a whole run boon were taken</returns>
     public static int Stacks(HardcoreBuff buff) {
         return stacks.TryGetValue(buff, out int count) ? count : 0;
     }
 
-    /// <returns>if a "next fight" boon waits for the next fight</returns>
+    /// <returns>if a next fight boon waits for the next fight</returns>
     public static bool IsPending(HardcoreBuff buff) => pending.Contains(buff);
 
-    /// <returns>if a "next fight" boon is on for the fight now</returns>
-    public static bool IsInFight(HardcoreBuff buff) => IsOn
-        && inFight.Contains(buff);
-
-    /// <returns>boons owned for good, each once, in the order taken</returns>
+    /// <returns>whole run boons owned, each once, in the order taken
+    /// </returns>
     public static IReadOnlyList<HardcoreBuff> Owned => owned;
 
     /// <returns>extra damage of each thrown fruit</returns>
     public static int FruitDamageBonus => !IsOn ? 0
-        : Stacks(HardcoreBuff.FruitDamage) + 2 * Stacks(HardcoreBuff.GlassCannon);
+        : Stacks(HardcoreBuff.FruitDamage)
+            + 2 * Stacks(HardcoreBuff.GlassCannon);
 
     /// <returns>scale on the golden fruit's waits, 1 w/o the boon</returns>
     public static float GoldenWaitScale => !IsOn ? 1f
         : Mathf.Pow(GOLDEN_SCALE, Stacks(HardcoreBuff.GoldenSooner));
-
-    /// <returns>scale on the arena fruit's regrow time, 1 w/o the boon
-    /// </returns>
-    public static float FruitRegrowScale => !IsOn ? 1f
-        : Mathf.Pow(REGROW_SCALE, Stacks(HardcoreBuff.FruitRegrow));
 
     /// <returns>scale on the fight's boss health</returns>
     public static float BossHealthScale =>
@@ -116,34 +122,60 @@ public static class HardcoreBuffs {
     public static float BossSpeedScale =>
         IsInFight(HardcoreBuff.NextBossSlower) ? SLOWER_SPEED_SCALE : 1f;
 
-    /// <returns>Loops added to the fight now</returns>
-    public static int BossLoopBonus =>
-        IsInFight(HardcoreBuff.Gamble) ? 1 : 0;
+    /// <returns>Loops added to the fight now: 1 after the gamble</returns>
+    public static int BossLoopBonus => IsOn && isHarderInFight ? 1 : 0;
 
-    /// <returns>scale on the fight's points</returns>
-    public static float BossPointsScale =>
-        IsInFight(HardcoreBuff.Gamble) ? GAMBLE_POINTS_SCALE : 1f;
+    /// <returns>scale on every reward's points from now on: x2 after the
+    /// gamble</returns>
+    public static float ScoreScale => IsOn && Stacks(HardcoreBuff.Gamble) > 0
+        ? GAMBLE_SCORE_SCALE : 1f;
 
-    /// <returns>how long the monkey is untouchable after a hit; real s
+    /// <returns>how long the monkey is invincible after a hit; real s
     /// </returns>
-    public static float HitShieldS => IsOn
-        && Stacks(HardcoreBuff.HitShield) > 0 ? HIT_SHIELD_S : 0f;
+    public static float InvincibleS => IsOn
+        && Stacks(HardcoreBuff.HitInvincible) > 0 ? INVINCIBLE_S : 0f;
 
     // Public Methods  #########################################################
+    /// <param name="seconds">an arena fruit's regrow time</param>
+    /// <returns>that time w/ the regrow boon, never under
+    /// <see cref="MIN_REGROW_S"/> unless already so</returns>
+    public static float RegrowS(float seconds) {
+        if (!IsOn || Stacks(HardcoreBuff.FruitRegrow) == 0) {
+            return seconds;
+        }
+        float scaled = seconds
+            * Mathf.Pow(REGROW_SCALE, Stacks(HardcoreBuff.FruitRegrow));
+        return Mathf.Max(scaled, Mathf.Min(seconds, MIN_REGROW_S));
+    }
+
     /// <summary>
-    /// A hardcore fight begins: the waiting "next fight" boons take hold for
+    /// A hardcore fight begins: the waiting next fight boons take hold for
     /// it. Call it b4 the fight reads its Loop & health.
     /// </summary>
-    /// <returns>if this fight starts in the gold armor</returns>
-    public static bool BeginFight() {
+    public static void BeginFight() {
         if (!IsOn) {
-            return false;
+            return;
         }
         EnsureStarted();
         inFight.Clear();
         inFight.UnionWith(pending);
         pending.Clear();
-        return inFight.Contains(HardcoreBuff.ArmorNextFight);
+        isHarderInFight = isHarderPending;
+        isHarderPending = false;
+        tempArmorLeft = inFight.Contains(HardcoreBuff.TempArmor)
+            ? TEMP_ARMORS : 0;
+    }
+
+    /// <summary>A fatal fight hit: a temporary armor takes it first.</summary>
+    /// <returns>if one did, so neither the gold armor nor a heart is spent
+    /// </returns>
+    public static bool TryUseTempArmor() {
+        if (!IsOn || tempArmorLeft <= 0 || !MonkeyHearts.IsActive) {
+            return false;
+        }
+        tempArmorLeft--;
+        MonkeyHearts.NoteHit();
+        return true;
     }
 
     /// <summary>Starts a fight's hearts: the run's, carried over, in the
@@ -160,14 +192,17 @@ public static class HardcoreBuffs {
 
     /// <summary>
     /// A boss of the hardcore run is beaten & its win popup closed: the
-    /// hearts left are kept and 2 boons are offered.
+    /// hearts left are kept, the fight's temporary armors go, and 2 boons
+    /// are offered.
     /// </summary>
     public static void OfferAfterWin() {
         if (!IsOn) {
             return;
         }
         EnsureStarted();
+        wins++;
         hearts = Mathf.Clamp(MonkeyHearts.Hearts, 1, maxHearts);
+        tempArmorLeft = 0;
         HardcoreBuffPicker.Show(Roll());
     }
 
@@ -186,10 +221,12 @@ public static class HardcoreBuffs {
                 maxHearts = Mathf.Max(1, maxHearts - 1);
                 hearts = Mathf.Min(hearts, maxHearts);
                 break;
-            case HardcoreBuff.ArmorNextFight:
+            case HardcoreBuff.Gamble:
+                isHarderPending = true;
+                break;
+            case HardcoreBuff.TempArmor:
             case HardcoreBuff.NextBossWeaker:
             case HardcoreBuff.NextBossSlower:
-            case HardcoreBuff.Gamble:
                 pending.Add(buff);
                 return;
         }
@@ -199,20 +236,16 @@ public static class HardcoreBuffs {
         }
     }
 
-    /// <returns>how a boon reads: its card's frame</returns>
+    /// <returns>how long a boon lasts: its card's frame</returns>
     public static HardcoreBuffKind KindOf(HardcoreBuff buff) {
         switch (buff) {
-            case HardcoreBuff.FruitDamage:
-            case HardcoreBuff.FruitRegrow:
-                return HardcoreBuffKind.Attack;
+            case HardcoreBuff.TempArmor:
+            case HardcoreBuff.FullHeal:
             case HardcoreBuff.NextBossWeaker:
             case HardcoreBuff.NextBossSlower:
-                return HardcoreBuffKind.Weaken;
-            case HardcoreBuff.GlassCannon:
-            case HardcoreBuff.Gamble:
-                return HardcoreBuffKind.Risk;
+                return HardcoreBuffKind.NextFight;
             default:
-                return HardcoreBuffKind.Survive;
+                return HardcoreBuffKind.WholeRun;
         }
     }
 
@@ -220,21 +253,29 @@ public static class HardcoreBuffs {
     public static string LineOf(HardcoreBuff buff) {
         switch (buff) {
             case HardcoreBuff.MaxHeart: return "+1 Max Heart";
-            case HardcoreBuff.ArmorNextFight: return "Armor Next Fight";
-            case HardcoreBuff.FullHeal: return "Full Heal";
+            case HardcoreBuff.TempArmor: return "2 Armor\nNext Fight";
+            case HardcoreBuff.FullHeal: return "Refill All Hearts";
             case HardcoreBuff.GoldenSooner: return "Golden Fruit Sooner";
             case HardcoreBuff.FruitDamage: return "+1 Fruit Damage";
             case HardcoreBuff.FruitRegrow: return "Fruit Regrows Faster";
             case HardcoreBuff.NextBossWeaker: return "Next Boss -25% HP";
             case HardcoreBuff.NextBossSlower: return "Next Boss Slower";
-            case HardcoreBuff.HitShield: return "2s Shield After Hit";
-            case HardcoreBuff.GlassCannon: return "+2 Damage\n-1 Max Heart";
-            case HardcoreBuff.Gamble: return "Next Boss Harder\nScore x3";
+            case HardcoreBuff.HitInvincible: return "Invincible 2s\nAfter Hit";
+            case HardcoreBuff.GlassCannon: return "-1 Max Heart\n+2 Damage";
+            case HardcoreBuff.Gamble: return "Score x2\nNext Boss Harder";
             default: return "";
         }
     }
 
     // private members  ########################################################
+    // what a boon is for, so the 2 offered differ in it when they can
+    private enum Group {
+        Survive,
+        Attack,
+        Weaken,
+        Risk,
+    }
+
     private static readonly Dictionary<HardcoreBuff, int> stacks =
         new Dictionary<HardcoreBuff, int>();
     private static readonly HashSet<HardcoreBuff> pending =
@@ -245,6 +286,14 @@ public static class HardcoreBuffs {
     private static bool isStarted;
     private static int maxHearts;
     private static int hearts;
+    private static int wins;
+    private static int tempArmorLeft;
+    // the gamble's harder next boss, waiting & in the fight now
+    private static bool isHarderPending;
+    private static bool isHarderInFight;
+
+    private static bool IsInFight(HardcoreBuff buff) => IsOn
+        && inFight.Contains(buff);
 
     // the run's hearts start as the config's, the same as a Loop 1 fight's
     private static void EnsureStarted() {
@@ -259,34 +308,55 @@ public static class HardcoreBuffs {
         hearts = maxHearts;
     }
 
+    private static Group GroupOf(HardcoreBuff buff) {
+        switch (buff) {
+            case HardcoreBuff.FruitDamage:
+            case HardcoreBuff.FruitRegrow:
+                return Group.Attack;
+            case HardcoreBuff.NextBossWeaker:
+            case HardcoreBuff.NextBossSlower:
+                return Group.Weaken;
+            case HardcoreBuff.GlassCannon:
+            case HardcoreBuff.Gamble:
+                return Group.Risk;
+            default:
+                return Group.Survive;
+        }
+    }
+
     // weight of a boon in the roll, 0 when it can't be offered now
     private static float WeightOf(HardcoreBuff buff) {
         switch (buff) {
             case HardcoreBuff.MaxHeart:
                 return Stacks(buff) < MAX_HEART_CAP ? 1f : 0f;
             case HardcoreBuff.FullHeal:
-                // only when low: half the hearts or fewer; then likely
-                return hearts < maxHearts && hearts * 2 <= maxHearts ? 3f : 0f;
+                // never at full hearts; as likely as the rest w/ 1 lost, a
+                // bit likelier when it would give back 2 or more
+                int lost = maxHearts - hearts;
+                return lost <= 0 ? 0f : lost >= 2 ? FULL_HEAL_BIG_WEIGHT : 1f;
             case HardcoreBuff.GoldenSooner:
                 return Stacks(buff) < GOLDEN_SOONER_CAP ? 1f : 0f;
             case HardcoreBuff.FruitDamage:
-                return Stacks(buff) < FRUIT_DAMAGE_CAP ? 1f : 0f;
+                return wins >= FRUIT_DAMAGE_FROM_WINS
+                    && Stacks(buff) < FRUIT_DAMAGE_CAP ? 1f : 0f;
             case HardcoreBuff.FruitRegrow:
                 return Stacks(buff) < FRUIT_REGROW_CAP ? 1f : 0f;
-            case HardcoreBuff.HitShield:
-                return Stacks(buff) < HIT_SHIELD_CAP ? 1f : 0f;
+            case HardcoreBuff.HitInvincible:
+                return Stacks(buff) == 0 ? 1f : 0f;
             case HardcoreBuff.GlassCannon:
-                // only w/ many hearts to spare
-                return maxHearts >= GLASS_CANNON_MIN_HEARTS ? 0.6f : 0f;
+                // a high max but low hearts: half or fewer left; once
+                return maxHearts >= GLASS_CANNON_MIN_HEARTS
+                    && hearts * 2 <= maxHearts
+                    && Stacks(buff) == 0 ? 0.6f : 0f;
             case HardcoreBuff.Gamble:
-                return IsPending(buff) ? 0f : 0.5f;
+                return Stacks(buff) == 0 ? 0.5f : 0f;
             default:
-                // the next fight ones, once each
+                // the next fight ones, once at a time
                 return IsPending(buff) ? 0f : 1f;
         }
     }
 
-    // 2 boons, of 2 kinds when it can be: a real choice
+    // 2 boons, for 2 different ends when it can be: a real choice
     private static HardcoreBuff[] Roll() {
         List<HardcoreBuff> pool = new List<HardcoreBuff>();
         foreach (HardcoreBuff buff in System.Enum.GetValues(
@@ -297,18 +367,17 @@ public static class HardcoreBuffs {
         }
         HardcoreBuff first = Pick(pool, null);
         pool.Remove(first);
-        List<HardcoreBuff> otherKind = pool.FindAll(
-            b => KindOf(b) != KindOf(first));
-        HardcoreBuff second = Pick(otherKind.Count > 0 ? otherKind : pool,
-            first);
+        List<HardcoreBuff> other = pool.FindAll(
+            b => GroupOf(b) != GroupOf(first));
+        HardcoreBuff second = Pick(other.Count > 0 ? other : pool, first);
         return new[] { first, second };
     }
 
     private static HardcoreBuff Pick(List<HardcoreBuff> pool,
-        HardcoreBuff? fallbackNot) {
+        HardcoreBuff? taken) {
         if (pool.Count == 0) {
-            // never empty in practice: the next fight boons are always there
-            return fallbackNot == HardcoreBuff.NextBossWeaker
+            // never empty in practice: a next fight boon is always there
+            return taken == HardcoreBuff.NextBossWeaker
                 ? HardcoreBuff.NextBossSlower : HardcoreBuff.NextBossWeaker;
         }
         float total = 0f;
@@ -348,5 +417,9 @@ public static class HardcoreBuffs {
         isStarted = false;
         maxHearts = 0;
         hearts = 0;
+        wins = 0;
+        tempArmorLeft = 0;
+        isHarderPending = false;
+        isHarderInFight = false;
     }
 }

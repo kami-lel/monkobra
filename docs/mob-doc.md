@@ -374,24 +374,26 @@ The hardcore run is a little roguelike (`HardcoreBuffs`, static; `HardcoreBuffPi
 
 - Hearts carry over: the run has its own max hearts (`monkeyHearts`, 3, at the start) & hearts left; each fight begins w/ them as they are (`HardcoreBuffs.BeginHearts`, `MonkeyHearts.Begin(max, current)`), a heart lost stays lost, and the Loop's `hearts` growth no longer applies in this run; Normal Play still starts each fight full
 - After each win, once the win popup is closed (`ContinueAfterReward`, after `ArmNextRush`), time stops on 2 cards & the player picks 1 (A / D or the arrows, then Space or Enter; a tap or click takes a card); keys wait 0.5 s, so a Space mashed to close the popup never picks
-- A card is a big icon in its kind's frame color (red survive, orange attack, purple weaken the boss, dark red risk) & a few English words; the 2 cards are of 2 kinds when the pool allows; above them the run's hearts, the lost ones dark
-- The left edge then shows the run's hearts (hidden in a fight, where its own row counts them), each boon owned (a count when stacked) & each waiting for the next fight (faded)
+- A card is a big icon in a frame & a few English words; the frame tells only how long it lasts: sky blue for once (the next fight, or at once), gold for the whole run; the 2 cards are for 2 different ends (survive, attack, weaken the boss, risk) when the pool allows; above them the run's hearts, the lost ones dark
+- The left edge then shows the run's hearts (in a fight, its temporary armors left in their place, as the fight's own row counts the hearts), each whole run boon owned (a count when stacked) & each waiting for the next fight (faded)
 
-| Boon | Effect | Offered |
-| --- | --- | --- |
-| +1 Max Heart | max hearts & hearts +1 | up to 3 times |
-| Armor Next Fight | the next fight starts in the gold armor | once at a time |
-| Full Heal | hearts back to max | only when at half or fewer, then likelier (weight 3) |
-| Golden Fruit Sooner | the golden banana / melon waits x0.6 | up to 2 times |
-| +1 Fruit Damage | a thrown banana / melon hurts 1 more | once |
-| Fruit Regrows Faster | arena fruit regrows in x0.6 the time | up to 2 times |
-| Next Boss -25% HP | the next boss's health x0.75 (ceil) | once at a time |
-| Next Boss Slower | the next boss's wind ups, warnings, gaps & rests x1.25, its shots, slashes & dashes x0.85 | once at a time |
-| 2s Shield After Hit | 2 s (real) untouchable after any fatal hit a heart or the armor takes, the monkey blinking | once |
-| Glass Cannon (+2 Damage, -1 Max Heart) | thrown fruit +2 damage, max hearts -1 | only w/ 4 or more max hearts (weight 0.6) |
-| Gamble (Next Boss Harder, Score x3) | the next boss plays 1 Loop higher & all its points x3 | once at a time (weight 0.5) |
+| Boon | Lasts | Effect | Offered |
+| --- | --- | --- | --- |
+| +1 Max Heart | run | max hearts +1 & 1 heart back | up to 3 times |
+| 2 Armor Next Fight | once | 2 temporary armors for the next fight only, taking fatal hits b4 the gold armor & the hearts; gone at its end | once at a time |
+| Refill All Hearts | once | hearts back to max at once | never at full hearts; weight 1 (as the rest) w/ 1 lost, 1.8 w/ 2 or more lost (`FULL_HEAL_BIG_WEIGHT`) |
+| Golden Fruit Sooner | run | the golden banana / melon waits x0.7 | once |
+| +1 Fruit Damage | run | a thrown banana / melon hurts 1 more | up to 2 times, never at the first pick (from the 2nd win on), then as likely as the rest |
+| Fruit Regrows Faster | run | arena fruit regrows in x0.75 the time, never under 2.5 s (`RegrowS`) | once |
+| Next Boss -25% HP | once | the next boss's health x0.75 (ceil) | once at a time |
+| Next Boss Slower | once | the next boss's wind ups, warnings, gaps & rests x1.2, its shots, slashes & dashes x0.88 | once at a time |
+| Invincible 2s After Hit | run | 2 s (real) invincible after any fatal hit a heart or an armor takes, the monkey blinking; its icon the monkey's face in a glowing gold aura | once |
+| -1 Max Heart, +2 Damage | run | the icon a heart top left, an arrow down to a melon bottom right, the same size (the heart turned into damage): max hearts -1, thrown fruit +2 damage | once, only w/ 4 or more max hearts & half or fewer of them left (weight 0.6) |
+| Score x2, Next Boss Harder | run | every reward's points x2 for the rest of the run (`ScoreManager`; the climbed meters as they are), the next boss 1 Loop higher | once (weight 0.5) |
 
-The "next fight" boons wait (`pending`) & take hold when the next fight begins (`HardcoreBuffs.BeginFight`, b4 its Loop & health are read), lasting through it, its points included; the rest last the run. Each roll weighs the boons still offerable (weight 1 unless noted). All the effects read 1 / 0 outside the hardcore run. A new scene clears the run's boons & hearts.
+The once boons wait (`pending`) & take hold when the next fight begins (`HardcoreBuffs.BeginFight`, b4 its Loop & health are read), lasting through it; the rest last the run. Each roll weighs the boons still offerable (weight 1 unless noted). The numbers are kept mild on purpose: the fruit & golden waits never drop below about half, the slower boss only a fifth slower, no damage boon at the first pick. All the effects read 1 / 0 outside the hardcore run. A new scene clears the run's boons & hearts.
+
+The hardcore run's wins give nothing else: no armor, no gloves; the win popup shows only "<BOSS NAME> DEFEATED!", and the Cobra King's crown bursts where it fell instead of flying to the monkey. The monkey wears a crown only while it has the gold armor (the armor's crown, `CobraKingArmor`), gone w/ the armor. In Normal Play the king's flown crown becomes that armor crown as it lands, so 2 crowns never stack.
 
 ## Known Gaps
 

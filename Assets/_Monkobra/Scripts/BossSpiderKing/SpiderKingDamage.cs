@@ -83,7 +83,7 @@ public sealed class SpiderKingDamage {
             || Time.time < rig.saveGraceEndTime) {
             return;
         }
-        // the hardcore hit shield: untouchable a while after a hit
+        // the hardcore invincible boon: untouchable a while after a hit
         if (MonkeyHearts.IsInvulnerable) {
             return;
         }
@@ -194,6 +194,15 @@ public sealed class SpiderKingDamage {
 
     // the armor saves first, else a heart: either takes the fatal hit
     public bool TryAbsorb() {
+        // a hardcore temporary armor takes it first
+        if (HardcoreBuffs.TryUseTempArmor()) {
+            rig.saveGraceEndTime = Time.time + config.SaveGraceS;
+            if (rig.struggle != null) {
+                rig.struggle.ForceRelease();
+            }
+            rig.hud.PopLoss(BossFightHudLoss.Armor, rig.monkey.position);
+            return true;
+        }
         if (TrySpendArmor()) {
             return true;
         }

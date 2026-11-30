@@ -282,8 +282,14 @@ public sealed class CobraKingAttacks {
         if (rig.phase != CobraKingPhase.Fighting || rig.isReturningToStart) {
             return;
         }
-        // the hardcore hit shield: untouchable a while after a hit
+        // the hardcore invincible boon: untouchable a while after a hit
         if (MonkeyHearts.IsInvulnerable) {
+            return;
+        }
+        // a hardcore temporary armor takes it first, the same knock down
+        if (HardcoreBuffs.TryUseTempArmor()) {
+            rig.hud.PopLoss(BossFightHudLoss.Armor, rig.monkey.position);
+            KnockDown(rig.body.HeadCollider);
             return;
         }
         if (rig.hasShield) {

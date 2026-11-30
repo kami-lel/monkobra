@@ -320,7 +320,8 @@ public class ScoreManager: MonoBehaviour {
     // config points of a reward, times the caller's scale & the mode scale
     private long ScaledPoints(RewardKind kind, float scale) {
         return (long)Mathf.FloorToInt(
-            scoreConfig.PointsFor(kind) * scale * ModeScale);
+            scoreConfig.PointsFor(kind) * scale * ModeScale
+                * HardcoreBuffs.ScoreScale);
     }
 
     private void SampleHeight() {

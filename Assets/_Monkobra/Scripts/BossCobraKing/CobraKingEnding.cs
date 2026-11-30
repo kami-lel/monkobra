@@ -301,6 +301,13 @@ public sealed class CobraKingEnding {
         }
         rig.crown = rig.body.Shatter();
         rig.onShattered?.Invoke();
+        // the hardcore run gives no armor for a win, so no crown either: the
+        // king's crown bursts where it fell instead of flying to the monkey
+        if (rig.crown != null && rig.IsRush) {
+            rig.Throws.BurstAt(rig.crown.position, config.GoldenColor);
+            UnityEngine.Object.Destroy(rig.crown.gameObject);
+            rig.crown = null;
+        }
         if (rig.crown != null) {
             rig.crownStart = rig.crown.position;
             rig.crownStartScale = rig.crown.localScale;
@@ -325,8 +332,15 @@ public sealed class CobraKingEnding {
             rig.crown.localScale = rig.crownStartScale
                 * Mathf.Lerp(1.4f, config.CrownScaleOnMonkey, t);
             rig.crown.rotation = Quaternion.Euler(0f, t * 720f, 0f);
+            // landed: the king's crown becomes the armor's crown, the one
+            // crown the monkey wears while it has the armor, so never 2
             if (t >= 1f) {
-                rig.crown.SetParent(rig.monkey, true);
+                rig.Throws.BurstAt(rig.crown.position, config.GoldenColor);
+                UnityEngine.Object.Destroy(rig.crown.gameObject);
+                rig.crown = null;
+                rig.hasShield = true;
+                rig.armorRewardTimeS = -1f;
+                rig.hasArmorLanded = true;
             }
         }
         if (!rig.hasWon
@@ -340,12 +354,15 @@ public sealed class CobraKingEnding {
     // cobra's chase come back, & the climb is free again
     public void FinishWithReward() {
         rig.phase = CobraKingPhase.Rewarding;
-        rig.hasShield = true;
         rig.isRewardShown = false;
-        // the armor swirls in onto the monkey, then a badge keeps it in view
-        // & the game pauses on the reward till the player goes on
-        rig.armorRewardTimeS = 0f;
-        rig.hasArmorLanded = false;
+        // the armor is the flown crown, already on (Normal Play); the
+        // hardcore run gives none, its boons are the reward; the game pauses
+        // on the win popup till the player goes on
+        if (!rig.IsRush) {
+            rig.hasShield = true;
+        }
+        rig.armorRewardTimeS = -1f;
+        rig.hasArmorLanded = true;
         rig.hud.HideBossBar();
         CobraKingThrows.HideFirstThrowHint(rig);
     }
@@ -358,8 +375,13 @@ public sealed class CobraKingEnding {
                 return;
             }
             rig.isRewardShown = true;
-            rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,
-                config.WinDetailLine);
+            // the hardcore run wins no armor: only the defeat line
+            if (rig.IsRush) {
+                rig.hud.ShowWinPopUp(config.BossName + " DEFEATED!", "", "");
+            } else {
+                rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,
+                    config.WinDetailLine);
+            }
         }
         // a pause & resume would run the game under the popup otherwise
         Time.timeScale = 0f;

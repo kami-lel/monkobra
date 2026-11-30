@@ -273,7 +273,7 @@ public sealed class CobraKingRig {
         ? config.BananaRespawnScaleByThird.y
         : Third >= 1
             ? config.BananaRespawnScaleByThird.x
-            : 1f) * HardcoreBuffs.FruitRegrowScale;
+            : 1f);
 
     // easy mode warns a notch longer: its last third as normal's start; a
     // later boss of the hardcore run's rush warns shorter
@@ -303,8 +303,7 @@ public sealed class CobraKingRig {
     /// <returns>scale on this fight's defeat points: 1 at Loop 0 & 1, more
     /// from Loop 2 on</returns>
     public float PointsScale => (bossLoop < 2 ? 1f
-        : Mathf.Max(1f, worldBalanceConfig.CobraKingLoopGrowth.points.Evaluate(1f, bossLoop)))
-        * HardcoreBuffs.BossPointsScale;
+        : Mathf.Max(1f, worldBalanceConfig.CobraKingLoopGrowth.points.Evaluate(1f, bossLoop)));
 
     /// <summary>Plays the Normal Loop of this fight again.</summary>
     public void ResetLoop() {

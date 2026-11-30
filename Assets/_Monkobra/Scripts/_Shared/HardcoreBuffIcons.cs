@@ -21,9 +21,12 @@ public static class HardcoreBuffIcons {
                 DrawHeart(canvas, Vector2.zero, 0.72f, HEART);
                 DrawBadge(canvas, GOLD, BadgeMark.Up);
                 break;
-            case HardcoreBuff.ArmorNextFight:
-                DrawCrown(canvas, new Vector2(0f, 0.05f), 0.8f, GOLD);
-                DrawBadge(canvas, SKY, BadgeMark.Next);
+            case HardcoreBuff.TempArmor:
+                // 2 gold armor plates, one behind the other
+                DrawShield(canvas, new Vector2(-0.28f, 0.16f), 0.72f,
+                    GOLD_DARK, GOLD);
+                DrawShield(canvas, new Vector2(0.26f, -0.14f), 0.72f, GOLD,
+                    GOLD_LIGHT);
                 break;
             case HardcoreBuff.FullHeal:
                 DrawHeart(canvas, Vector2.zero, 0.72f, HEART);
@@ -54,16 +57,19 @@ public static class HardcoreBuffIcons {
                 DrawKing(canvas);
                 DrawBadge(canvas, SKY, BadgeMark.Hourglass);
                 break;
-            case HardcoreBuff.HitShield:
-                DrawBubble(canvas, Vector2.zero, 0.86f);
-                DrawHeart(canvas, Vector2.zero, 0.5f, HEART);
+            case HardcoreBuff.HitInvincible:
+                // the monkey in a glowing gold aura: nothing gets through
+                DrawMonkey(canvas, new Vector2(0f, -0.02f), 0.9f);
+                DrawShine(canvas, new Vector2(0.7f, 0.66f));
+                DrawShine(canvas, new Vector2(-0.72f, -0.6f));
                 break;
             case HardcoreBuff.GlassCannon:
-                DrawMelon(canvas, new Vector2(0.12f, 0.12f), 0.56f, MELON,
+                // a heart top left turned into a melon bottom right
+                DrawHeart(canvas, new Vector2(-0.5f, 0.5f), 0.34f, HEART);
+                DrawArrow(canvas, new Vector2(-0.18f, 0.18f),
+                    new Vector2(0.14f, -0.14f), 0.07f, 0.17f);
+                DrawMelon(canvas, new Vector2(0.48f, -0.48f), 0.4f, MELON,
                     MELON_DARK);
-                DrawHeart(canvas, new Vector2(-0.48f, -0.46f), 0.36f, HEART);
-                DrawCrack(canvas, new Vector2(-0.48f, -0.46f), 0.36f);
-                DrawBadge(canvas, ORANGE, BadgeMark.Up);
                 break;
             case HardcoreBuff.Gamble:
                 DrawDie(canvas, new Vector2(-0.08f, 0.06f), 0.62f);
@@ -87,14 +93,10 @@ public static class HardcoreBuffIcons {
         return heart;
     }
 
-    /// <returns>the frame color of a boon's kind</returns>
+    /// <returns>the frame color of a boon's kind: sky for the next fight
+    /// only, gold for the whole run</returns>
     public static Color FrameOf(HardcoreBuffKind kind) {
-        switch (kind) {
-            case HardcoreBuffKind.Attack: return ORANGE;
-            case HardcoreBuffKind.Weaken: return PURPLE;
-            case HardcoreBuffKind.Risk: return RISK;
-            default: return HEART;
-        }
+        return kind == HardcoreBuffKind.NextFight ? SKY : GOLD;
     }
 
     // private members  ########################################################
@@ -109,6 +111,11 @@ public static class HardcoreBuffIcons {
     private static readonly Color HEART = new Color(0.92f, 0.2f, 0.27f);
     private static readonly Color GOLD = new Color(0.94f, 0.71f, 0.3f);
     private static readonly Color GOLD_DARK = new Color(0.85f, 0.55f, 0.15f);
+    private static readonly Color GOLD_LIGHT = new Color(1f, 0.85f, 0.5f);
+    private static readonly Color GLOW = new Color(1f, 0.95f, 0.75f);
+    private static readonly Color FUR = new Color(0.55f, 0.33f, 0.18f);
+    private static readonly Color FACE = new Color(0.96f, 0.8f, 0.6f);
+    private static readonly Color EAR = new Color(0.93f, 0.62f, 0.55f);
     private static readonly Color MELON = new Color(0.3f, 0.66f, 0.3f);
     private static readonly Color MELON_DARK = new Color(0.13f, 0.4f, 0.18f);
     private static readonly Color ORANGE = new Color(0.95f, 0.55f, 0.15f);
@@ -184,18 +191,6 @@ public static class HardcoreBuffIcons {
             0.16f * s), Color.Lerp(color, Color.white, 0.45f), false);
     }
 
-    private static void DrawCrack(IconCanvas canvas, Vector2 c, float s) {
-        Vector2[] zig = {
-            new Vector2(0.05f, 0.5f), new Vector2(-0.15f, 0.15f),
-            new Vector2(0.15f, -0.1f), new Vector2(-0.05f, -0.45f),
-        };
-        for (int i = 0; i < zig.Length - 1; i++) {
-            Vector2 a = c + zig[i] * s;
-            Vector2 b = c + zig[i + 1] * s;
-            canvas.Fill(p => Segment(p, a, b, 0.07f * s), RIM_COLOR, false);
-        }
-    }
-
     private static void DrawCrown(IconCanvas canvas, Vector2 c, float s,
         Color color) {
         Func<Vector2, float> crown = p => {
@@ -263,14 +258,80 @@ public static class HardcoreBuffIcons {
         DrawCrown(canvas, face + new Vector2(0f, 0.68f), 0.42f, GOLD);
     }
 
-    // a see-through sky bubble
-    private static void DrawBubble(IconCanvas canvas, Vector2 c, float r) {
-        canvas.Fill(p => Circle(p, c, r), new Color(SKY.r, SKY.g, SKY.b,
-            0.35f));
-        canvas.Fill(p => Mathf.Abs(Circle(p, c, r - 0.08f)) - 0.035f,
-            Color.Lerp(SKY, Color.white, 0.4f), false);
-        canvas.Fill(p => Segment(p, c + new Vector2(-0.5f, 0.38f),
-            c + new Vector2(-0.3f, 0.56f), 0.05f), Color.white, false);
+    // a gold armor plate: flat top, curved sides to a point, a light inset
+    // & a cross on it
+    private static float Shield(Vector2 p, Vector2 c, float s) {
+        Vector2 q = (p - c) / s;
+        float top = Box(q, new Vector2(0f, 0.3f), new Vector2(0.6f, 0.35f),
+            0.1f);
+        float bottom = Mathf.Max(
+            Mathf.Max(Circle(q, new Vector2(-0.55f, 0.3f), 1.15f),
+                Circle(q, new Vector2(0.55f, 0.3f), 1.15f)),
+            q.y - 0.4f);
+        return Mathf.Min(top, bottom) * s;
+    }
+
+    private static void DrawShield(IconCanvas canvas, Vector2 c, float s,
+        Color color, Color light) {
+        canvas.Fill(p => Shield(p, c, s), color);
+        canvas.Fill(p => Shield(p, c + new Vector2(0f, 0.04f) * s, s * 0.62f),
+            light, false);
+        canvas.Fill(p => Mathf.Min(
+            Segment(p, c + new Vector2(0f, 0.5f) * s,
+                c + new Vector2(0f, -0.45f) * s, 0.07f * s),
+            Segment(p, c + new Vector2(-0.42f, 0.22f) * s,
+                c + new Vector2(0.42f, 0.22f) * s, 0.07f * s)), color, false);
+    }
+
+    private static float Ellipse(Vector2 p, Vector2 c, float rx, float ry) {
+        Vector2 q = new Vector2((p.x - c.x) / rx, (p.y - c.y) / ry);
+        return (q.magnitude - 1f) * Mathf.Min(rx, ry);
+    }
+
+    // the monkey's round face in a gold aura: brown head & ears, a tan face,
+    // dark eyes w/ a glint, a nose & a smile
+    private static void DrawMonkey(IconCanvas canvas, Vector2 c, float s) {
+        canvas.Fill(p => Circle(p, c, 0.95f * s), GOLD_LIGHT);
+        canvas.Fill(p => Circle(p, c, 0.8f * s), GLOW, false);
+        foreach (float x in new[] { -1f, 1f }) {
+            Vector2 ear = c + new Vector2(0.56f * x, 0.12f) * s;
+            canvas.Fill(p => Circle(p, ear, 0.2f * s), FUR);
+            canvas.Fill(p => Circle(p, ear, 0.11f * s), EAR, false);
+        }
+        canvas.Fill(p => Circle(p, c + new Vector2(0f, 0.05f) * s, 0.5f * s),
+            FUR);
+        canvas.Fill(p => Mathf.Min(Mathf.Min(
+            Circle(p, c + new Vector2(-0.17f, 0.12f) * s, 0.2f * s),
+            Circle(p, c + new Vector2(0.17f, 0.12f) * s, 0.2f * s)),
+            Ellipse(p, c + new Vector2(0f, -0.14f) * s, 0.33f * s, 0.24f * s)),
+            FACE, false);
+        foreach (float x in new[] { -1f, 1f }) {
+            Vector2 eye = c + new Vector2(0.15f * x, 0.13f) * s;
+            canvas.Fill(p => Circle(p, eye, 0.065f * s), RIM_COLOR, false);
+            canvas.Fill(p => Circle(p, eye + new Vector2(0.02f, 0.02f) * s,
+                0.022f * s), Color.white, false);
+        }
+        canvas.Fill(p => Ellipse(p, c + new Vector2(0f, -0.05f) * s,
+            0.07f * s, 0.04f * s), RIM_COLOR, false);
+        canvas.Fill(p => {
+            Vector2 q = (p - c) / s;
+            return Mathf.Max(
+                Mathf.Abs((q - new Vector2(0f, -0.1f)).magnitude - 0.15f)
+                    - 0.025f,
+                q.y + 0.15f) * s;
+        }, RIM_COLOR, false);
+    }
+
+    // a straight cream arrow from a to b
+    private static void DrawArrow(IconCanvas canvas, Vector2 a, Vector2 b,
+        float width, float head) {
+        Vector2 way = (b - a).normalized;
+        Vector2 across = new Vector2(-way.y, way.x);
+        Vector2 shaftEnd = b - way * head * 1.1f;
+        Vector2 headBase = b - way * head * 1.3f;
+        canvas.Fill(p => Mathf.Min(Segment(p, a, shaftEnd, width),
+            Triangle(p, headBase + across * head, headBase - across * head,
+                b)), CREAM);
     }
 
     // a cream die showing 5

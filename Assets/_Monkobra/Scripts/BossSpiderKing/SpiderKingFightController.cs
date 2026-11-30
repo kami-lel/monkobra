@@ -131,7 +131,7 @@ public class SpiderKingFightController: MonoBehaviour {
         if (Time.time < rig.saveGraceEndTime) {
             return true;
         }
-        // the hardcore hit shield: untouchable a while after a hit
+        // the hardcore invincible boon: untouchable a while after a hit
         if (MonkeyHearts.IsInvulnerable) {
             return true;
         }
@@ -182,7 +182,7 @@ public class SpiderKingFightController: MonoBehaviour {
         if (index >= 0) {
             tips.NotifyMelonGrabbed();
             rig.melons[index].backTime = Time.time
-                + config.MelonRespawnS * HardcoreBuffs.FruitRegrowScale;
+                + HardcoreBuffs.RegrowS(config.MelonRespawnS);
         }
         StaminaBarController stamina = StaminaBarController.I;
         if (stamina != null) {
@@ -552,10 +552,8 @@ public class SpiderKingFightController: MonoBehaviour {
         rig.spiderAngle = rig.startAngle;
         rig.spiderY = rig.startY;
         // the hardcore boons for the next fight take hold b4 its Loop &
-        // health are read; the armor one swirls the gold armor on
-        if (HardcoreBuffs.BeginFight()) {
-            SpiderKingDamage.GiveArmor();
-        }
+        // health are read
+        HardcoreBuffs.BeginFight();
         rig.ResetLoop();
         rig.maxHealth = rig.BaseMaxHealth;
         rig.health = rig.maxHealth;

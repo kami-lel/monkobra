@@ -274,11 +274,17 @@ public sealed class SpiderKingEnding {
         }
         rig.body.Clear();
         rig.phase = SpiderKingPhase.Rewarding;
+        rig.hud.HideBossBar();
+        // the hardcore run gives no gloves, its boons are the reward: only
+        // the defeat line
+        if (rig.IsRush) {
+            rig.hud.ShowWinPopUp(config.BossName + " DEFEATED!", "", "");
+            return;
+        }
         // the gloves: every web from now on breaks twice as fast
         if (rig.struggle != null) {
             rig.struggle.EscapeGainScale = config.GlovesEscapeGainScale;
         }
-        rig.hud.HideBossBar();
         // the gloves are only their effect, nothing worn: straight to the
         // win popup
         rig.hud.ShowWinPopUp(config.WinTitle, config.WinLine,

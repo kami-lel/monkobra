@@ -15,7 +15,8 @@ using UnityEngine.UI;
 /// pick, Space (or Enter) takes it, a tap or click takes a card at once</item>
 /// <item>a column at the left edge: the run's hearts, then each boon owned
 /// (a count when stacked) & each waiting for the next fight (faded)</item>
-/// <item>the monkey blinks while the hit shield keeps it untouchable</item>
+/// <item>in a fight, the temporary armors left, under the column</item>
+/// <item>the monkey blinks while it is invincible after a hit</item>
 /// </list>
 /// Made on the first offer & kept for the scene.
 /// </summary>
@@ -43,6 +44,7 @@ public class HardcoreBuffPicker: MonoBehaviour {
         if (barHearts != null) {
             barHearts.SetActive(!MonkeyHearts.IsActive);
         }
+        UpdateTempArmor();
         if (!isChoosing) {
             return;
         }
@@ -77,7 +79,9 @@ public class HardcoreBuffPicker: MonoBehaviour {
     private const float ICON_SIZE = 200f;
     private const float PICKED_SCALE = 1.08f;
     private const float BAR_ICON = 56f;
-    private const float BLINK_HZ = 12f;
+    private const float BLINK_HZ = 10f;
+    // share of each blink the invincible monkey shows
+    private const float BLINK_SHOWN_SHARE = 0.5f;
 
     private static HardcoreBuffPicker instance;
 
@@ -91,6 +95,8 @@ public class HardcoreBuffPicker: MonoBehaviour {
     private RectTransform heartRow;
     private RectTransform bar;
     private GameObject barHearts;
+    private RectTransform tempArmor;
+    private TextMeshProUGUI tempArmorCount;
     private HardcoreBuff[] options;
     private bool isChoosing;
     private int picked;
@@ -301,6 +307,34 @@ public class HardcoreBuffPicker: MonoBehaviour {
         bar.pivot = new Vector2(0f, 0.5f);
         bar.anchoredPosition = new Vector2(16f, 0f);
         SyncBar();
+
+        // the temporary armors left in a fight, in the hearts' spot, which
+        // a fight hides
+        tempArmor = BossFightHudBuilder.CreateRect("TempArmor", root);
+        tempArmor.pivot = new Vector2(0f, 1f);
+        tempArmor.sizeDelta = new Vector2(BAR_ICON, BAR_ICON);
+        Image image = BossFightHudBuilder.AddImage(tempArmor, Color.white);
+        image.sprite = HardcoreBuffIcons.For(HardcoreBuff.TempArmor);
+        image.preserveAspect = true;
+        tempArmorCount = AddCount(tempArmor, "");
+        tempArmor.gameObject.SetActive(false);
+    }
+
+    private void UpdateTempArmor() {
+        if (tempArmor == null) {
+            return;
+        }
+        int left = HardcoreBuffs.TempArmorLeft;
+        bool isShown = left > 0 && MonkeyHearts.IsActive;
+        if (tempArmor.gameObject.activeSelf != isShown) {
+            tempArmor.gameObject.SetActive(isShown);
+        }
+        if (isShown) {
+            tempArmorCount.text = "x" + left;
+            if (barHearts != null) {
+                tempArmor.position = barHearts.transform.position;
+            }
+        }
     }
 
     // the left column: the run's hearts, then the boons, top down
@@ -358,7 +392,7 @@ public class HardcoreBuffPicker: MonoBehaviour {
     }
 
     // a small cream count to the right of a bar icon
-    private static void AddCount(RectTransform icon, string text) {
+    private static TextMeshProUGUI AddCount(RectTransform icon, string text) {
         TextMeshProUGUI count = BossFightHudBuilder.CreateLabel("Count", icon,
             text, 24f, UIStyle.Cream);
         count.fontStyle = FontStyles.Bold;
@@ -370,11 +404,12 @@ public class HardcoreBuffPicker: MonoBehaviour {
         rect.sizeDelta = new Vector2(80f, 30f);
         count.outlineColor = UIStyle.Brown;
         count.outlineWidth = 0.25f;
+        return count;
     }
 
     // Blink  ------------------------------------------------------------------
-    // the monkey blinks while the hit shield keeps it untouchable; only the
-    // parts shown when it began, so hidden ones stay hidden
+    // the monkey blinks while invincible after a hit; only the parts shown
+    // when it began, so hidden ones stay hidden
     private void UpdateBlink() {
         bool isShielded = MonkeyHearts.IsInvulnerable;
         if (isShielded && blinking.Count == 0) {
@@ -396,7 +431,8 @@ public class HardcoreBuffPicker: MonoBehaviour {
             blinking.Clear();
             return;
         }
-        bool isShown = Mathf.Repeat(Time.unscaledTime * BLINK_HZ, 1f) < 0.5f;
+        bool isShown = Mathf.Repeat(Time.unscaledTime * BLINK_HZ, 1f)
+            < BLINK_SHOWN_SHARE;
         SetMonkeyShown(isShown);
     }
 

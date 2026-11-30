@@ -40,12 +40,19 @@ todo add 3x fruit
 ##### Wenhai Dong
 
 - Hardcore boons: the hearts carry over from fight to fight, and after each
-  boss win the player picks 1 of 2 boons, each a drawn icon & a few words:
-  +1 max heart, armor next fight, full heal (only when low), golden fruit
-  sooner, +1 fruit damage, fruit regrows faster, next boss -25% HP, next boss
-  slower, a 2 s shield after a hit, glass cannon (+2 damage, -1 max heart,
-  only w/ 4+ hearts) & gamble (next boss a Loop harder, its score x3); the
-  run's hearts & boons show at the left edge
+  boss win the player picks 1 of 2 boons, each a drawn icon & a few words in
+  a frame that tells only how long it lasts (sky once, gold the whole run):
+  +1 max heart, 2 temporary armors next fight, refill all hearts (never at
+  full, likelier w/ 2+ lost), golden fruit sooner, +1 fruit damage (never at the first pick), fruit
+  regrows faster, next boss -25% HP, next boss slower, invincible 2 s after
+  a hit, -1 max heart for +2 damage (w/ 4+ max hearts, half or fewer left) & score x2 for the
+  run w/ the next boss a Loop harder; each whole run boon once, but +1 max
+  heart up to 3 times & +1 fruit damage up to 2; kept mild (golden waits
+  x0.7, regrow x0.75 & never under 2.5 s, the slower boss x1.2 / x0.88); the run's hearts & boons show at the
+  left edge; Hardcore wins give no armor or gloves, the popup only says the
+  boss is defeated
+- the monkey wears one crown, the armor's, only while it has the armor: the
+  Cobra King's flown crown no longer stacks a 2nd on its head
 
 ##### Houdong Pan
 

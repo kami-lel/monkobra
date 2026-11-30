@@ -23,8 +23,8 @@ public static class MonkeyHearts {
     public static bool IsActive { get; private set; }
 
     // Public Methods  #########################################################
-    /// <returns>if the monkey is untouchable after a hit for now (the
-    /// hardcore run's hit shield), so a fatal fight hit does nothing</returns>
+    /// <returns>if the monkey is invincible after a hit for now (a hardcore
+    /// boon), so a fatal fight hit does nothing</returns>
     public static bool IsInvulnerable => Time.unscaledTime < invulnerableEndTime;
 
     /// <summary>Starts a fight's hearts, full.</summary>
@@ -45,10 +45,11 @@ public static class MonkeyHearts {
         Changed?.Invoke();
     }
 
-    /// <summary>A fatal hit was taken, by a heart or the armor: the hit
-    /// shield, if owned, keeps the monkey untouchable a while.</summary>
+    /// <summary>A fatal hit was taken, by a heart or an armor: the
+    /// invincible boon, if owned, keeps the monkey untouchable a while.
+    /// </summary>
     public static void NoteHit() {
-        float shieldS = HardcoreBuffs.HitShieldS;
+        float shieldS = HardcoreBuffs.InvincibleS;
         if (shieldS > 0f) {
             invulnerableEndTime = Time.unscaledTime + shieldS;
         }
