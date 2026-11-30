@@ -37,9 +37,10 @@ todo add 3x fruit
 ##### Wenhai Dong
 
 - a one-time guide to Hardcore Mode: once the Spider King is beaten in
-  Normal Play, the next lose screen shows a card (the monkey vs a king, a few
-  words, "Try it from the Menu", Got it!); the menu's Hardcore button reads
-  NEW! till the first Hardcore run
+  Normal Play, the next lose screen first shows the results as usual, then
+  Restart or Exit brings up a short card ("NEW MODE!", the monkey vs a king,
+  "Hardcore: endless bosses") whose Continue goes to the mode menu; there the Hardcore button wears NEW! & shines, a pulsing gold
+  glow, till the first Hardcore run
 - Hardcore boons: the hearts carry over from fight to fight, and after each
   boss win the player picks 1 of 2 boons, each a drawn icon & a few words in
   a frame that tells only how long it lasts (sky once, gold the whole run):

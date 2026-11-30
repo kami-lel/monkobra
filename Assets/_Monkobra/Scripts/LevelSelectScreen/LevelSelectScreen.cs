@@ -88,6 +88,7 @@ public class LevelSelectScreen: MonoBehaviour {
             OnBackClicked();
         }
         UpdateHackKeys();
+        UpdateNewGlow();
     }
 
     private void OnDestroy() {
@@ -110,16 +111,55 @@ public class LevelSelectScreen: MonoBehaviour {
         if (hardcoreLockedHint != null) {
             hardcoreLockedHint.gameObject.SetActive(!isUnlocked);
         }
-        // a NEW tag on the button till the first Hardcore run, so a player
-        // who unlocked it notices it
+        // till the first Hardcore run the button wears a NEW tag & shines,
+        // a pulsing gold glow behind it, so it draws the eye
         bool isNew = isUnlocked && !ProgressStore.HasPlayedHardcore;
+        RectTransform button = (RectTransform)hardcoreButton.transform;
         if (isNew && newTag == null) {
-            newTag = CreateNewTag((RectTransform)hardcoreButton.transform);
+            newTag = CreateNewTag(button);
+            newGlow = CreateGlow(button);
         }
         if (newTag != null) {
             newTag.gameObject.SetActive(isNew);
+            newGlow.gameObject.SetActive(isNew);
+        }
+        if (!isNew) {
+            button.localScale = Vector3.one;
         }
     }
+
+    // a gold plate a bit bigger than the button, just behind it
+    private static Image CreateGlow(RectTransform button) {
+        RectTransform glow = BossFightHudBuilder.CreateRect("NewGlow",
+            button.parent);
+        glow.SetSiblingIndex(button.GetSiblingIndex());
+        Image image = BossFightHudBuilder.AddImage(glow, UIStyle.Gold);
+        return image;
+    }
+
+    // the glow pulses & the button breathes, in real time
+    private void UpdateNewGlow() {
+        if (newGlow == null || !newGlow.gameObject.activeSelf) {
+            return;
+        }
+        RectTransform button = (RectTransform)hardcoreButton.transform;
+        RectTransform glow = newGlow.rectTransform;
+        glow.anchorMin = button.anchorMin;
+        glow.anchorMax = button.anchorMax;
+        glow.pivot = button.pivot;
+        glow.anchoredPosition = button.anchoredPosition;
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
+        glow.sizeDelta = button.sizeDelta
+            + Vector2.one * Mathf.Lerp(GLOW_PAD * 0.5f, GLOW_PAD, pulse);
+        Color color = UIStyle.Gold;
+        color.a = Mathf.Lerp(0.25f, 0.75f, pulse);
+        newGlow.color = color;
+        button.localScale = Vector3.one * Mathf.Lerp(1f, 1.05f, pulse);
+    }
+
+    // how far the glow reaches past the button at its pulse's top; px
+    private const float GLOW_PAD = 36f;
+    private Image newGlow;
 
     // a tilted gold NEW! at the button's top right corner
     private static TMPro.TextMeshProUGUI CreateNewTag(RectTransform button) {

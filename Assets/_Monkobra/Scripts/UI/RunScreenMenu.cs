@@ -93,6 +93,10 @@ public class RunScreenMenu: MonoBehaviour {
 
         RunController game = RunController.I;
         if (game != null && game.CanRestartNow) {
+            // once, after the main line: the Hardcore card first
+            if (HardcoreGuide.TryShowInstead(transform)) {
+                return;
+            }
             game.RestartRun();
         }
     }
@@ -105,12 +109,19 @@ public class RunScreenMenu: MonoBehaviour {
     }
 
     private void OnRestartClicked() {
+        // once, after the main line: the Hardcore card first
+        if (HardcoreGuide.TryShowInstead(transform)) {
+            return;
+        }
         if (RunController.I != null) {
             RunController.I.RestartRun();
         }
     }
 
     private void OnExitClicked() {
+        if (HardcoreGuide.TryShowInstead(transform)) {
+            return;
+        }
         SceneNames.Load(SceneNames.LEVEL_SELECT);
     }
 }
