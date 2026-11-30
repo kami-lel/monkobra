@@ -347,7 +347,7 @@ The hardcore run is a boss rush (`HardcoreBossRush`): every `hardcoreBossInterva
 
 ## Monkey Hearts
 
-In a boss fight the monkey has hearts (`MonkeyHearts`, shared by both kings), `monkeyHearts` (3) at Loop 0 & 1, fewer from Loop 2 on (`hearts` in the Loop Growth sets: 3 / 2 / 2 / 1 / 1 at Loop 2 ~ 6, never under 1). They start full with each fight & again on a revive, and end with the fight; the climb shows none.
+In a boss fight the monkey has hearts (`MonkeyHearts`, shared by both kings), `monkeyHearts` (3) at Loop 0 & 1, fewer from Loop 2 on (`hearts` in the Loop Growth sets: 3 / 2 / 2 / 1 / 1 at Loop 2 ~ 6, never under 1). They start full with each fight & again on a revive, and end with the fight; the climb shows none. The hardcore run instead carries its hearts from fight to fight, w/o the Loop's fewer hearts (see Hardcore Boons).
 
 - A fatal fight hit (a bite, sweep or minion, the Spider King's bullet, slash, dash or touch, the guard cobra's catch): the gold armor takes it first, as before, else it costs 1 heart; either way the existing save runs (the knock down or `ReturnToStart`, untouchable till landed)
 - 0 hearts lose the fight, by the finisher & the revive offer as before; at Loop 1 the monkey survives 2 hits & the 3rd ends the fight, the armor adding one more save
@@ -367,6 +367,31 @@ Each repeat of a king in the hardcore run is a Loop, counted per king (`Hardcore
 - Loop 2 and up: generated per feature, `v(n) = clamp(round(v1 + step x (n - 1)), limit)` with `v1` the Loop 1 value, from `cobraKingLoopGrowth` & `spiderKingLoopGrowth` in `WorldBalanceConfig` (`LoopGrowth`: `step`, `rounding` of Floor / Ceil / None, `limit` as a cap for a rising value & a floor for a falling one); no stored rows
 - Features: Cobra King health (+2.5, ceil: 11 / 13 / 16 / 18 / 21 at Loop 2 ~ 6), wind ups, warnings & rests (x1 - 0.12 per Loop, floor 0.5), minion waves (+0.75, ceil, cap 8); Spider King health (+5, ceil: 20 / 25 / 30 ...), wind ups, gaps & rests (as the Cobra King's), shot, slash & dash speeds (+0.1, cap 1.5), slashes in a row in stage 2 (+0.5, ceil, cap 5) & stage 3 (+1, floor, cap 5), stage 1 always one
 - Lessons: the first throw & the parry lesson play in Loop 0 and 1 only, the armor words at the first Cobra King only
+
+## Hardcore Boons
+
+The hardcore run is a little roguelike (`HardcoreBuffs`, static; `HardcoreBuffPicker`, its UI; `HardcoreBuffIcons`, its icons):
+
+- Hearts carry over: the run has its own max hearts (`monkeyHearts`, 3, at the start) & hearts left; each fight begins w/ them as they are (`HardcoreBuffs.BeginHearts`, `MonkeyHearts.Begin(max, current)`), a heart lost stays lost, and the Loop's `hearts` growth no longer applies in this run; Normal Play still starts each fight full
+- After each win, once the win popup is closed (`ContinueAfterReward`, after `ArmNextRush`), time stops on 2 cards & the player picks 1 (A / D or the arrows, then Space or Enter; a tap or click takes a card); keys wait 0.5 s, so a Space mashed to close the popup never picks
+- A card is a big icon in its kind's frame color (red survive, orange attack, purple weaken the boss, dark red risk) & a few English words; the 2 cards are of 2 kinds when the pool allows; above them the run's hearts, the lost ones dark
+- The left edge then shows the run's hearts (hidden in a fight, where its own row counts them), each boon owned (a count when stacked) & each waiting for the next fight (faded)
+
+| Boon | Effect | Offered |
+| --- | --- | --- |
+| +1 Max Heart | max hearts & hearts +1 | up to 3 times |
+| Armor Next Fight | the next fight starts in the gold armor | once at a time |
+| Full Heal | hearts back to max | only when at half or fewer, then likelier (weight 3) |
+| Golden Fruit Sooner | the golden banana / melon waits x0.6 | up to 2 times |
+| +1 Fruit Damage | a thrown banana / melon hurts 1 more | once |
+| Fruit Regrows Faster | arena fruit regrows in x0.6 the time | up to 2 times |
+| Next Boss -25% HP | the next boss's health x0.75 (ceil) | once at a time |
+| Next Boss Slower | the next boss's wind ups, warnings, gaps & rests x1.25, its shots, slashes & dashes x0.85 | once at a time |
+| 2s Shield After Hit | 2 s (real) untouchable after any fatal hit a heart or the armor takes, the monkey blinking | once |
+| Glass Cannon (+2 Damage, -1 Max Heart) | thrown fruit +2 damage, max hearts -1 | only w/ 4 or more max hearts (weight 0.6) |
+| Gamble (Next Boss Harder, Score x3) | the next boss plays 1 Loop higher & all its points x3 | once at a time (weight 0.5) |
+
+The "next fight" boons wait (`pending`) & take hold when the next fight begins (`HardcoreBuffs.BeginFight`, b4 its Loop & health are read), lasting through it, its points included; the rest last the run. Each roll weighs the boons still offerable (weight 1 unless noted). All the effects read 1 / 0 outside the hardcore run. A new scene clears the run's boons & hearts.
 
 ## Known Gaps
 

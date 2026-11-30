@@ -422,6 +422,8 @@ public sealed class CobraKingEnding {
         }
         if (rig.IsRush) {
             ArmNextRush();
+            // the roguelike side: the hearts kept & a boon picked
+            HardcoreBuffs.OfferAfterWin();
         }
     }
 

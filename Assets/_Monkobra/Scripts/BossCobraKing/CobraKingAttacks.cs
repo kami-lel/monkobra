@@ -282,8 +282,13 @@ public sealed class CobraKingAttacks {
         if (rig.phase != CobraKingPhase.Fighting || rig.isReturningToStart) {
             return;
         }
+        // the hardcore hit shield: untouchable a while after a hit
+        if (MonkeyHearts.IsInvulnerable) {
+            return;
+        }
         if (rig.hasShield) {
             rig.hasShield = false;
+            MonkeyHearts.NoteHit();
             rig.hud.PopLoss(BossFightHudLoss.Armor, rig.monkey.position);
             KnockDown(rig.body.HeadCollider);
             return;

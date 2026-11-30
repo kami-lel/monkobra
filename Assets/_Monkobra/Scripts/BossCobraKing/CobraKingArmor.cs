@@ -60,7 +60,8 @@ public sealed class CobraKingArmor {
         if (golden.branch.activeSelf) {
             if (Time.time >= rig.goldenHideTime) {
                 HideGolden();
-                rig.nextGoldenTime = Time.time + config.GoldenIntervalS;
+                rig.nextGoldenTime = Time.time
+                    + config.GoldenIntervalS * HardcoreBuffs.GoldenWaitScale;
             }
             return;
         }

@@ -37,6 +37,16 @@ todo add 3x fruit
   Spider King, added as the climb goes on after the reward, every win of the
   Hardcore boss rush included
 
+##### Wenhai Dong
+
+- Hardcore boons: the hearts carry over from fight to fight, and after each
+  boss win the player picks 1 of 2 boons, each a drawn icon & a few words:
+  +1 max heart, armor next fight, full heal (only when low), golden fruit
+  sooner, +1 fruit damage, fruit regrows faster, next boss -25% HP, next boss
+  slower, a 2 s shield after a hit, glass cannon (+2 damage, -1 max heart,
+  only w/ 4+ hearts) & gamble (next boss a Loop harder, its score x3); the
+  run's hearts & boons show at the left edge
+
 ##### Houdong Pan
 
 - Spider King sound cues as each attack charges: spit for a web bullet, fang

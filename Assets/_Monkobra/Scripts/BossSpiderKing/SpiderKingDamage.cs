@@ -83,6 +83,10 @@ public sealed class SpiderKingDamage {
             || Time.time < rig.saveGraceEndTime) {
             return;
         }
+        // the hardcore hit shield: untouchable a while after a hit
+        if (MonkeyHearts.IsInvulnerable) {
+            return;
+        }
         // till the first parry is learnt nothing of the spider's hurts
         if (rig.teach == SpiderKingTeachStep.Parry) {
             return;
