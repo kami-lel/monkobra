@@ -89,6 +89,10 @@ public class SpiderKingShot {
     public Transform ball;
     public Transform wave;
     // a web shot's silk bullet
+    public Transform web;
+    // the web the bullet turns into, a harmless decor copy of the laid web
+    public Vector3 webRestScale;
+    // that web's size at rest
     public Transform[] path;
     // its danger path, from where it is to the monkey
     public Vector3 from;

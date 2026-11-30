@@ -755,6 +755,7 @@ public class CobraKingFightController: MonoBehaviour {
     // (CobraKingAttacks.UpdateFightLoop), w/o a hit
     private void OnIntroEnded() {
         intro.Playing -= kingIntro.Update;
+        rig.isIntroWaitPending = true;
         rig.hud.Show(config.BossName);
         rig.hud.SetHealth(rig.health, rig.maxHealth);
         HardcoreBuffs.BeginHearts(rig.HeartsNow);

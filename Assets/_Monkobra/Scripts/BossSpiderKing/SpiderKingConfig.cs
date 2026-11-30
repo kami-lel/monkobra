@@ -166,6 +166,10 @@ public class SpiderKingConfig: ScriptableObject {
     /// <returns>share of that rest left at no health: weaker, faster</returns>
     public float MinRestShare => minRestShare;
 
+    /// <returns>wait after the intro cut scene (and after a reset) b4
+    /// the first attack; s</returns>
+    public float IntroToFirstAttackS => introToFirstAttackS;
+
     /// <returns>the charge b4 a web wave: the spider rears up, its
     /// body swells & a white orb gathers at its head; s</returns>
     public float WebShotWindUpS => webShotWindUpS;
@@ -173,6 +177,18 @@ public class SpiderKingConfig: ScriptableObject {
     /// <returns>speed of the web wave, homing in on the monkey, so it
     /// can only be parried, never dodged; u/s</returns>
     public float WebShotSpeedU => webShotSpeedU;
+
+    /// <returns>share of a web shot's flight w/ the plain bullet, b4 it
+    /// starts to turn into the web</returns>
+    public float WebMorphStartShare => webMorphStartShare;
+
+    /// <returns>size of the web a shot has turned into at the landing, as
+    /// a share of the laid web's</returns>
+    public float WebMorphEndScale => webMorphEndScale;
+
+    /// <returns>size of the bullet at the landing, as a share of its
+    /// flight size</returns>
+    public float WebMorphBulletEndScale => webMorphBulletEndScale;
 
     /// <returns>seconds after a dash b4 the next one</returns>
     public float DashCooldownS => dashCooldownS;
@@ -655,6 +671,11 @@ public class SpiderKingConfig: ScriptableObject {
     [Range(0.1f, 1f)]
     private float minRestShare = 0.4375f;
 
+    [SerializeField]
+    [Tooltip("wait after the intro cut scene b4 the first attack; s")]
+    [Min(0f)]
+    private float introToFirstAttackS = 2f;
+
     [Header("Web Wave")]
     [SerializeField]
     [Tooltip("the charge b4 a web wave: the spider rears up, its body swells "
@@ -667,6 +688,24 @@ public class SpiderKingConfig: ScriptableObject {
         + "be parried, never dodged; u/s")]
     [Min(1f)]
     private float webShotSpeedU = 20f;
+
+    [SerializeField]
+    [Tooltip("share of a web shot's flight kept as the plain bullet, b4 it "
+        + "starts to turn into a web; 0~1")]
+    [Range(0f, 0.95f)]
+    private float webMorphStartShare = 0.15f;
+
+    [SerializeField]
+    [Tooltip("size of the web a shot has turned into at the landing, as a "
+        + "share of the laid web's; 1 hands over w/o a jump")]
+    [Min(0.1f)]
+    private float webMorphEndScale = 1f;
+
+    [SerializeField]
+    [Tooltip("size of the bullet at the landing, as a share of its flight "
+        + "size; kept above 0 so the parry cue stays in view; 0~1")]
+    [Range(0f, 1f)]
+    private float webMorphBulletEndScale = 0.35f;
 
     [Header("Dash")]
     [SerializeField]

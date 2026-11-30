@@ -22,9 +22,14 @@ public sealed class CobraKingAttacks {
         switch (rig.loop) {
             case CobraKingLoop.Intro:
                 // the intro cut scene held the fight; once it lets the loop
-                // run, or after a revive restart, the first rest starts at
-                // once, never waiting on a hit
+                // run, the first rest lasts the intro wait, never waiting on
+                // a hit; a revive restart starts its normal rest at once
                 StartRest();
+                if (rig.isIntroWaitPending) {
+                    rig.isIntroWaitPending = false;
+                    rig.loopTimeS = config.IntroToFirstAttackS
+                        * rig.LoopTimeScale;
+                }
                 break;
             case CobraKingLoop.Rest:
                 rig.loopTimeS -= Time.deltaTime;

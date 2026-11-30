@@ -22,7 +22,7 @@ public sealed class SpiderKingMovement {
         rig.modeTimeS = 0f;
         rig.attack = SpiderKingAttack.None;
         rig.attackTimeS = 0f;
-        rig.nextAttackTime = Time.time + 2f;
+        rig.nextAttackTime = Time.time + config.IntroToFirstAttackS;
         rig.stunEndTime = 0f;
         rig.saveGraceEndTime = 0f;
         rig.websBeforeSlash = 0;
