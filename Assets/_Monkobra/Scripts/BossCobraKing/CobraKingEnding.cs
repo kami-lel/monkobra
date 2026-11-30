@@ -326,7 +326,9 @@ public sealed class CobraKingEnding {
                 * Mathf.Lerp(1.4f, config.CrownScaleOnMonkey, t);
             rig.crown.rotation = Quaternion.Euler(0f, t * 720f, 0f);
             if (t >= 1f) {
-                rig.crown.SetParent(rig.monkey, true);
+                // landed: the swirling armor crown is the only one worn
+                UnityEngine.Object.Destroy(rig.crown.gameObject);
+                rig.crown = null;
             }
         }
         if (!rig.hasWon

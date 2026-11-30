@@ -1,11 +1,8 @@
 # Monkobra CHANGELOG
 
 <!--
-Fixme spider king actually shoot web
 Fixme spider king tutorial general mpv
 Fixme cobra king tutorial general mpv
-Fixme boss fight: add waiting period b/t cut scene & 1st attack
-Bug double crown after 1st boss fight
 bug make leaderboard works
 fixme mpv ramping during normal gameplay
 todo lighting improvement
@@ -244,6 +241,14 @@ todo add 3x fruit
 - first falling cobra no longer stalls the game: head template (about 0.6 s)
   builds at scene start, support scan skips duplicate vertices, error check
   runs only in `Falling Cobra Body` build
+- Spider King web shot: the silk capsule swells into the real web as it
+  flies, landing the size of the laid web; parry, hit and danger path stay;
+  new `webMorphStartShare`, `webMorphEndScale`, `webMorphBulletEndScale`
+- double crown after the Cobra King win: the freed king crown is removed as
+  it lands, only the armor crown stays on the monkey's head
+- both Kings wait after the intro cut scene before the first attack: new
+  `IntroToFirstAttackS` (2 s) in `CobraKingConfig` and `SpiderKingConfig`; the
+  Spider King's was a hard coded 2 s, the Cobra King's had no wait
 
 ##### Houdong Pan
 

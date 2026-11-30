@@ -366,6 +366,9 @@ public sealed class SpiderKingShots {
         if (shot.wave != null) {
             UnityEngine.Object.Destroy(shot.wave.gameObject);
         }
+        if (shot.web != null) {
+            UnityEngine.Object.Destroy(shot.web.gameObject);
+        }
         rig.shots.Remove(shot);
     }
 
@@ -414,6 +417,7 @@ public sealed class SpiderKingShots {
             }
             if (shot.isReflected) {
                 ClearPath(ref shot.path);
+                HideWebMorph(shot);
                 UpdateClashShot(shot);
                 continue;
             }
@@ -507,8 +511,44 @@ public sealed class SpiderKingShots {
         Color color = shot.isReflected
             ? config.GoldenColor
             : ShotTint(shot.t, isGold);
-        shot.wave.localScale = Vector3.one * (isGold ? 1.25f : 1f);
+        float morph = WebMorphShare(shot.t);
+        shot.wave.localScale = Vector3.one * (isGold ? 1.25f : 1f)
+            * Mathf.Lerp(1f, config.WebMorphBulletEndScale, morph);
         ColorWave(shot.wave, color);
+        DrawWebMorph(shot, at, morph);
+    }
+
+    // how far the bullet has turned into the web, 0 plain ~ 1 landed
+    public float WebMorphShare(float t) {
+        float start = config.WebMorphStartShare;
+        return Mathf.Clamp01((t - start) / Mathf.Max(0.01f, 1f - start));
+    }
+
+    // the web swells on the bullet & slides to the trunk spot it lands on,
+    // face outward as the laid one, so the landing only hands it over
+    public void DrawWebMorph(SpiderKingShot shot, Vector3 at, float morph) {
+        if (morph <= 0f) {
+            HideWebMorph(shot);
+            return;
+        }
+        if (shot.web == null) {
+            shot.web = rig.Arena.BuildWebDecor(out shot.webRestScale);
+        }
+        Vector3 landing = rig.monkey.position;
+        float angle = rig.AngleOf(landing);
+        Vector3 onTrunk = rig.PointOnTrunk(angle, landing.y,
+            config.TrunkRadiusU + 0.02f);
+        shot.web.gameObject.SetActive(true);
+        shot.web.SetPositionAndRotation(Vector3.Lerp(at, onTrunk, morph),
+            Quaternion.Euler(0f, -angle, 0f));
+        shot.web.localScale = shot.webRestScale
+            * (config.WebMorphEndScale * morph);
+    }
+
+    public void HideWebMorph(SpiderKingShot shot) {
+        if (shot.web != null) {
+            shot.web.gameObject.SetActive(false);
+        }
     }
 
 }

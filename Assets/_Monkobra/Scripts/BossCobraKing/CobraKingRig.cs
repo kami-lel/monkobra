@@ -137,6 +137,8 @@ public sealed class CobraKingRig {
         new Queue<CobraKingAttack>();
     public float loopTimeS;
     // rest time left
+    // if the next Intro loop is a fight's 1st, not a revive restart
+    public bool isIntroWaitPending;
     public float attackTimeS;
     // time into the running attack
     public float lockAngle;
