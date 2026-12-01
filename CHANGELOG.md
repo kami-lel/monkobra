@@ -1,10 +1,11 @@
 # Monkobra CHANGELOG
 
 <!--
+Todo add analytic reports
 Fixme sync back gdd
-Fixme spider king tutorial general mpv
-Fixme cobra king tutorial general mpv
-Fixme F3 hack key label says speed x3, the code buff is x5
+fixme spider king tutorial general mpv
+fixme cobra king tutorial general mpv
+fixme F3 hack key label says speed x3, the code buff is x5
 bug make leaderboard works
 fixme mpv ramping during normal gameplay
 todo lighting improvement
