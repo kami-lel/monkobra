@@ -1,7 +1,7 @@
 # Monkobra CHANGELOG
 
 <!--
-Bug web build: hiss clip length read before load (preloadAudioData off), WebGL halts
+Fixme sync back gdd
 Fixme spider king tutorial general mpv
 Fixme cobra king tutorial general mpv
 Fixme F3 hack key label says speed x3, the code buff is x5
