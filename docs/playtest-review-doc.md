@@ -217,36 +217,42 @@ After: each fight opens with an intro cut scene, then the boss name, the hearts,
 ![After: time stops on the first gold bullet until the player parries it](./tutorialization-doc-assets/spider-king-parry-lesson.png)
 After: time stops on the first gold bullet until the player parries it
 
-### Hypothesized Issue \#4: Stamina Pressure
+### Hypothesized Issue \#4: Goal and Progression
 
-*Stamina barely shapes the climb, because bananas are so plentiful that the bar rarely runs low.*
+*Players do not know what they are climbing toward, so the endless climb feels aimless and they stop early or lose interest midway.*
 
 #### Significance
 
-Stamina is the other half of our core twist: climbing drains it and grabbing restores it. If it never runs low, the grab becomes a bonus instead of a decision, the Risk Tied to Reward pillar loses its risk, and players have no strategic reason to choose when to collect fruit, as the professor asked in the 02026-11-03 playtest.
+A run is built for quick retries, and a retry needs a reason. Without a goal, the climb has no milestone to aim for, the middle of the tree has nothing new to look forward to, and the score alone does not pull a player into another run. The professor named this directly: the game lacked a clear sense of progression.
 
 #### Feedback/Data points
 
-* Asked how much the stamina bar shaped their decisions, Beta survey respondents averaged 2.8 out of 5; 19 of 52 (37%) answered 1 or 2, and only 1 answered 5. Running Out of Stamina was picked as a source of pressure in only 8 of 52 submissions (15.4%), against 48.1% for falling snakes.
-* On the Beta survey rainbow sheet, Stamina / Energy Role Unclear or Unimportant holds 4 submissions, the only stamina row; none asks for more stamina.
-* One respondent put it plainly: "bananas respawn so often that my stamina almost never dropped below about 60%, so I never had to think about it... Right now resting vs. grabbing doesn't matter much."
-* Metric \#6 (Stamina vs Time): in the Beta survey builds (1.0.0-beta to 1.0.0-beta.3), 83% of the 7,308 stamina samples sat at or above 60 out of 100, only 1% at or below 10, and the mean was 81. The curve is a high plateau, not the drain-and-refill sawtooth the metric expects, which by its own reading means the drain is too weak for bananas to matter. Sessions: https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0-beta, https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0-beta.2 and https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0-beta.3. Example: https://github.com/kami-lel/monkobra/blob/dev/analytics-reports/v1.0.0-beta.3/02026-11-17_11_17_52.md, where 98% of 132 samples sit at or above 60.
-* Metric \#7 (Event Counts per Run) agrees: 7.3 bananas per run in the Beta survey builds (1.0.0-beta to 1.0.0-beta.3), rising to 13.4 in 1.0.0-beta.4.
+* On the Alpha survey rainbow sheet (11 responses), the top row is "No Realize/Confused about Endless Game / Purpose of Game", and respondents described the objective as reaching the top of a tree that has no top.
+* In the 02026-10-13 playtest, players were unsure about the goal and whether the game continued indefinitely, and the professor said the game lacked a clear sense of progression; in the 02026-10-27 playtest, a player took the goal to be simply climbing and seemed bored in the middle and later stages.
+* The doubt carried into the Beta survey: the rainbow sheet holds No Sense of Progress / Goal (3) and Want Checkpoints / Save Progress (2), and one respondent wrote: "Not sure how much you have left of the tree to reach the top, I only see a score. Also, not clear if there are different levels or checkpoints where the game gets harder."
+* Metric \#4 (Run Duration vs Run): in 1.0.0-alpha the median run lasted 20.7 s, below the 30 to 90 s the metric names as the intended range, and Metric \#3 (Highest Height vs Run) put the mean peak at only 156 u. Sessions: https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0-alpha. Example: https://github.com/kami-lel/monkobra/blob/dev/analytics-reports/v1.0.0-alpha/02026-11-09_22_09_38.md, where both runs end within 11 s.
 
 #### Potential Fixes
 
-1. Grow fewer bananas, starting with the starting zone
-2. Place bananas in riskier spots, under falling snakes or beside branches
-3. Raise the stamina drain per unit climbed
+1. End the climb at a fixed summit, turning the endless tree into a finite level
+2. Give the climb boss fights as milestones and a goal, while the tree stays endless
+3. Make progress visible on the tree itself: height markers, and new hazards and fruit arriving at set heights
+4. Give the player a score to beat, such as a leaderboard on the lose screen
 
 #### Implemented Solution
 
-We cut the starting zone's banana branch chance from 0.4 to 0.12 and stopped fruit from growing below the start, so the player leaves the safe zone with stamina actually spent and meets the chase with a real need to grab. This solution was chosen because the starting zone was where bananas were most plentiful, so players learned there that stamina never runs out; changing one value there keeps the tuned hazard curves and the boss fixes untouched, which made it the lowest-risk change, while the riskier banana spots and a stronger drain stay as next steps if the curve stays flat.
+We restructured the game around goals. The Cobra King waits at 525 m and the Spider King at 1025 m, each opening with an intro cut scene and marked from below by a figure on its height marker. Every hazard and fruit first appears at its own height, so the climb has recognizable stages, and height markers every 50 m pulse the first time the monkey passes them. The game now opens on a Title screen, an intro comic and a Level Select, where a second mode stays locked until the player reaches the Spider King; that mode, Hardcore Mode, is a boss rush in rising Loops with a choice of boons after each win, and 22 achievements give goals beyond it. This solution was chosen because it keeps the endless climb at the heart of the game while giving it destinations: a fixed summit would have ended the core loop, and a leaderboard alone, which we added after the 02026-10-27 playtest, still left the professor asking for recognizable stages in the next one.
 
-We can test the efficacy of this adjustment by graphing, for each build, the share of Metric \#6 stamina samples in each band (0 to 10, 10 to 60, 60 to 100) and checking that the 60 to 100 share falls. The first reading after the change points that way: in 1.0.0-beta.6 and 1.0.0 the share at or above 60 fell from 83% to 73%, and the mean from 81 to 77. Sessions: https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0-beta.6 and https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0. Example: https://github.com/kami-lel/monkobra/blob/dev/analytics-reports/v1.0.0-beta.6/02026-11-29_12_48_59.md, where 29% of 260 samples fall below 60.
+We can test the efficacy of this adjustment by graphing, for each build, the median run duration on Metric \#4 and the mean peak on Metric \#3, and asking the survey's open objective question again. The first readings point that way: in 1.0.0-beta.4 the median run rose from 20.7 s to 86.3 s and the mean peak from 156 u to 455 u, and in the Beta survey 14 of 52 submissions named beating the boss as the objective. Sessions: https://github.com/kami-lel/monkobra/tree/dev/analytics-reports/v1.0.0-beta.4. Example: https://github.com/kami-lel/monkobra/blob/dev/analytics-reports/v1.0.0-beta.4/02026-11-18_14_43_00.md, where one run lasts 293.7 s and climbs past the Cobra King to the Spider King's fight.
 
-![Before: bananas hung on branches all round the monkey in the starting zone](../devlog-assets/wk9-starting-zone.png)
-Before: bananas hung on branches all round the monkey in the starting zone
+![Before: an endless climb with only score and height, and no summit or milestone](../devlog-assets/wk8%20Screenshot%202026-10-12%20165020.png)
+Before: an endless climb with only score and height, and no summit or milestone
 
-![After: only a few banana bunches near the start, so stamina falls before the chase begins](./game-ui-doc-assets/hud.png)
-After: only a few banana bunches near the start, so stamina falls before the chase begins
+![After: height markers on both trunk edges, and the progress bar showing the gap to the cobra in meters](../devlog-assets/wk12-height-markers.png)
+After: height markers on both trunk edges, and the progress bar showing the gap to the cobra in meters
+
+![After: Level Select, with the second mode locked until the boss is reached](../devlog-assets/wk13-level-select.png)
+After: Level Select, with the second mode locked until the boss is reached
+
+![After: the unlocked Hardcore Mode wears a NEW! tag beside the Achievements button](../devlog-assets/wk15-hardcore-mode-menu.png)
+After: the unlocked Hardcore Mode wears a NEW! tag beside the Achievements button

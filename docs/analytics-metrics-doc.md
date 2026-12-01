@@ -139,3 +139,162 @@ Across five recorded runs, average run duration was 48.8 s, and average final he
 All five runs recorded zero banana pickups and zero banana score, with all points coming from climbing height. This suggests that the intended fruit-grabbing loop was not evident in these recordings. Further testing should determine whether players need clearer grabbing instructions and confirm that successful pickups are recorded correctly.
 
 Four web encounters were recorded across three runs, while no branch hits were recorded. These results show that players encountered webs, but do not establish their effect on survival. Together, these findings identify early-run progression and event-tracking verification as priorities for Beta testing. Combined with the playtest observations and survey responses in [Playtest Review](playtest-review-doc.md), they also support further investigation of fruit-grab tutorialization.
+
+## Beta Analytics Findings
+
+The graphs below are drawn from the real session files of the Beta playtest builds, 1.0.0-beta to 1.0.0-beta.3 (02026-11-10 to 02026-11-17), the same builds the Beta survey in [Playtest Review](playtest-review-doc.md#beta-survey-findings) covered. Sessions: [1.0.0-beta](../analytics-reports/v1.0.0-beta/), [1.0.0-beta.2](../analytics-reports/v1.0.0-beta.2/), [1.0.0-beta.3](../analytics-reports/v1.0.0-beta.3/).
+
+| Build | Dates | Sessions | Runs | Lost Runs |
+| --- | --- | --- | --- | --- |
+| 1.0.0-beta | 02026-11-10 | 3 | 5 | 2 |
+| 1.0.0-beta.2 | 02026-11-10 to 11-11 | 34 | 37 | 2 |
+| 1.0.0-beta.3 | 02026-11-12 to 11-17 | 130 | 180 | 64 |
+| **Total** | | **167** | **222** | **68** |
+
+Runs shorter than 5 s (a reload or a menu exit before play) are left out. Across many sessions, the per-run bars of a single report become per-band counts, so each graph below pools all sessions while asking the same question as its report chart. Summary graphs use the 68 Lost runs, as the writer does; per-run graphs use all 222 runs.
+
+### Death Causes (Metric #1)
+
+```mermaid
+pie showData
+    title Death Causes, 68 Lost Runs
+    "Great Cobra" : 63
+    "Branch" : 3
+    "Web" : 2
+```
+
+The great cobra ended 63 of 68 losses (93%). Branches and webs are met often (1.9 and 2.3 times per run, see [Metric #7](#event-counts-per-run-metric-7)) but rarely end a run: they slow the monkey down so the cobra catches it.
+
+### Final Score (Metric #2)
+
+```mermaid
+xychart-beta
+    title "Final Score Distribution, 68 Lost Runs"
+    x-axis "Final Score" ["0-2.5k", "2.5k-5k", "5k-7.5k", "7.5k-10k", "10k-12.5k", "12.5k-15k", "15k+"]
+    y-axis "Lost Runs" 0 --> 40
+    bar [38, 2, 12, 4, 5, 6, 1]
+```
+
+```mermaid
+xychart-beta
+    title "Mean Final Score by Attempt in Session"
+    x-axis "Lost Attempt" ["1st (n=53)", "2nd (n=8)", "3rd+ (n=7)"]
+    y-axis "Mean Final Score" 0 --> 6000
+    bar [5001, 5354, 1256]
+```
+
+Median 1,946, mean 4,657. Only 8 of 53 sessions with a loss reached a second loss, so most playtesters played one full attempt; the learning curve cannot be read from this sample, and the 3rd+ bar comes from 3 sessions only.
+
+### Highest Height
+
+```mermaid
+xychart-beta
+    title "Highest Height Reached, 222 Runs"
+    x-axis "Height Band (u)" ["0-99", "100-199", "200-299", "300-399", "400-499", "500-599", "600-699", "700-799", "800-899", "900-999", "1000-1099", "1100+"]
+    y-axis "Runs" 0 --> 140
+    bar [132, 19, 4, 5, 15, 19, 2, 0, 2, 0, 23, 1]
+```
+
+19 runs peaked inside the Cobra King arena (500 to 560 u), and 24 reached the top of the tree (1000 u and above).
+
+### Death Height (Metric #3)
+
+```mermaid
+xychart-beta
+    title "Death Height, 68 Lost Runs"
+    x-axis "Height Band (u)" ["0-99", "100-199", "200-299", "300-399", "400-499", "500-599", "600-699", "700-799", "800-899", "900-999", "1000-1099"]
+    y-axis "Lost Runs" 0 --> 40
+    bar [36, 2, 1, 1, 9, 6, 0, 0, 2, 0, 10]
+```
+
+Deaths cluster in three places: below 100 u (36), just below and inside the Cobra King arena (400 to 599 u, 15), and at the top of the tree (10).
+
+### Duration (Metric #4)
+
+```mermaid
+xychart-beta
+    title "Run Duration, 68 Lost Runs"
+    x-axis "Duration (s)" ["5-29", "30-59", "60-89", "90-119", "120-179", "180-239", "240-299"]
+    y-axis "Lost Runs" 0 --> 25
+    bar [9, 20, 11, 9, 13, 3, 3]
+```
+
+Median 67 s; 62 of 68 lost runs (91%) lasted under 3 minutes, short enough to retry.
+
+### Height vs Time (Metric #5)
+
+```mermaid
+xychart-beta
+    title "Median Height of Runs Still Live"
+    x-axis "Elapsed (s)" [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260]
+    y-axis "Height (u)" 0 --> 900
+    line [0, 37, 86, 241, 338, 422, 482, 523, 523, 524, 585, 694, 771, 860]
+```
+
+Runs still live at each point: 222, 175, 127, 88, 60, 47, 36, 18, 11, 9, 8, 5, 5, 5. The flat stretch from 140 to 180 s at about 523 u is the Cobra King fight, the one plateau every surviving run shares.
+
+Single run example ([1.0.0-beta.3, session 02026-11-15 22:16:04](../analytics-reports/v1.0.0-beta.3/02026-11-15_22_16_04.md), Run 1, lost to the great cobra at 524 u after 196 s):
+
+```mermaid
+xychart-beta
+    title "Height vs Time, Example Run"
+    x-axis "Elapsed (s)" [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120, 126, 132, 138, 144, 150, 156, 162, 168, 174, 180, 186, 192, 196]
+    y-axis "Height (u)" -10 --> 550
+    line [0, -2, 22, 48, 83, 112, 136, 166, 193, 234, 246, 266, 290, 312, 339, 372, 395, 397, 419, 448, 488, 493, 510, 520, 517, 518, 522, 523, 524, 527, 524, 523, 522, 524]
+```
+
+### Stamina vs Time (Metric #6)
+
+```mermaid
+xychart-beta
+    title "Stamina Samples by Band, 7,308 Samples"
+    x-axis "Stamina Band" ["0-10", "10-60", "60-100"]
+    y-axis "Samples" 0 --> 6500
+    bar [37, 1237, 6034]
+```
+
+```mermaid
+xychart-beta
+    title "Mean Stamina of Runs Still Live"
+    x-axis "Elapsed (s)" [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260]
+    y-axis "Stamina" 0 --> 100
+    line [32, 87, 88, 89, 86, 82, 87, 87, 96, 93, 90, 80, 85, 87]
+```
+
+```mermaid
+xychart-beta
+    title "Stamina vs Time, Example Run"
+    x-axis "Elapsed (s)" [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120, 126, 132, 138, 144, 150, 156, 162, 168, 174, 180, 186, 192, 196]
+    y-axis "Stamina" 0 --> 100
+    line [31, 32, 55, 98, 80, 67, 96, 100, 99, 100, 96, 84, 91, 80, 90, 72, 55, 49, 43, 98, 99, 92, 85, 83, 98, 95, 100, 97, 100, 100, 94, 93, 100, 100]
+```
+
+83% of all samples sit at or above 60, 0.5% at or below 10, and the mean is 81. After the start value of 30, the mean curve stays near 87 for the whole run: a high plateau, not the drain and refill sawtooth the metric expects. After its first 12 s, the example run dips below 60 only once (96 to 108 s) before a banana refills it.
+
+### Score Split
+
+```mermaid
+pie showData
+    title Score Split, 222 Runs
+    "Height" : 557731
+    "Banana" : 163300
+    "Web Escape" : 27975
+    "Height Marker" : 11600
+    "Coconut" : 10600
+    "Pineapple" : 7150
+    "Cobra Freeze" : 3900
+```
+
+Climbing earned 71% of all points and bananas 21%; every other source together earned 8%. Players were rewarded for climbing first, grabbing second.
+
+### Event Counts per Run (Metric #7)
+
+```mermaid
+xychart-beta
+    title "Mean Events per Run, 222 Runs"
+    x-axis "Event" ["Banana", "Web Encounter", "Height Marker", "Branch Hit", "Web Escape", "Pineapple Leap", "Armor Save", "Coconut", "Pause", "Rough Bark", "Cobra Freeze", "Coconut Used", "Cobra Fight"]
+    y-axis "Per Run" 0 --> 8
+    bar [7.26, 2.34, 2.06, 1.88, 1.68, 1.28, 0.49, 0.24, 0.20, 0.20, 0.14, 0.12, 0.08]
+```
+
+Grabs against hits: 7.3 bananas against 4.2 hazard contacts (branch and web) per run. 18 of 222 runs (8%) ended with no banana. Coconuts were rarely collected (0.24) and used even less (0.12), so the coconut freeze barely entered play.
