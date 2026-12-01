@@ -1,12 +1,10 @@
 # Monkobra DEVLOG
 
-<!-- Todo devlog -->
+## 02026-11-30 (Week 15): Release `1.0.0`
 
-## Week 15
+The week closed with `1.0.0` on 02026-11-29, after `1.0.0-beta.5` on 02026-11-24. Two sources drove it: many live falling cobras slowed the game, & the team notes logged in the changelog after `1.0.0-beta.5`. Reading the code found 7 causes of the slowdown, CPU-bound; a benchmark built this week then measured each fix against the old commit.
 
-Many live falling cobras slowed the game, CPU-bound. Reading the code found 7 causes; a benchmark built this week then measured each fix against the old commit.
-
-Findings:
+Findings, falling cobra performance:
 
 - CPU Tube Rebuild: 1,632 body vertices rebuilt in C# every frame a cobra moved, w/ about 3,300 native `Slerp` calls (about 94% no-ops), 20 full-array neck copies & a legacy mesh upload
 - Head Scan: `FitHeadToBark` re-scanned all 41,046 head vertices on almost every call
@@ -16,7 +14,7 @@ Findings:
 - Dormant Gate: `Renderer.isVisible` counts shadow maps & the Scene view, so off screen sleeping snakes kept rebuilding
 - Trigger Tests: the monkey & the cobra were both on `Default`, so a cobra's trigger tested the trunk, branches & fruit
 
-Our fixes:
+Our fixes, falling cobra performance:
 
 - CPU Tube Rebuild → Skinned Body: the tube is baked in the Editor (`Monkobra > Build Falling Cobra Body`) into a `SkinnedMeshRenderer` w/ 1 bone per ring (96). The spine only sets bone poses & the engine skins it; the shader takes the belly paint from the trunk axis, `uv.y` & per-renderer branch values, since the per-vertex belly direction is gone. Initially 2-bone weights; changed to 1 bone per vertex at full weight, because the old tube was rigid per ring, so it matches exactly. The blend weight stays a constant at 0
 - Dormant Gate → Culling Group: 1 shared `CullingGroup` (gameplay camera, the monkey as distance reference, 1 band at the old gate) replaces `isVisible`. Shadows stay on
@@ -65,10 +63,36 @@ xychart-beta
     bar [4.22, 1.16, 0.11, 0.68, 0.58, 0.00, 0.00]
 ```
 
+The team notes logged in the changelog after `1.0.0-beta.5` (02026-11-24 to 02026-11-28) held:
+
+- Falling Monkey Animation (Bug): a knocked-down monkey needed its own animation
+- Cobra Camera (Bug): the cobra alert camera should slow down & show more of the snake
+- Outline Uniformity (Bug): outlines differed across the monkey & the food
+- Tutorial Zone Bananas (Fixme): the banana amount in the starting zone
+- Spider Encounter (Bug): the Spider King web encounter should be forced
+- Boss Points (Todo): boss fights gave no points
+- Boss Polish (Fixme): the first watermelon lesson should be popup like; the Cobra King win should be a popup, not a screen; the intro comic should skip by a long press w/ a symbol; hack keys needed regrouping, w/ 1 key to unlock Hardcore; the Golden Crown indicator should be a crown symbol after the stamina bar
+
+Our fixes:
+
+- Falling Monkey Animation → Sliding Limbs: a knocked-down monkey no longer cycles its limbs while sliding
+- Cobra Camera → Slower Cobra Start: a scripted camera journey to the cobra, which is held still while shown, then boosts into the climb; cut aways return the UI the moment they end
+- Outline Uniformity → 1 Outline Asset: 3 tiers for fruit & monkey in `FruitOutlineStyle`, w/ a see-through halo for fruit hidden behind the trunk
+- Tutorial Zone Bananas → Fewer Starting Bananas: the starting zone grows fewer, & no fruit hangs below the start
+- Spider Encounter → Spider King Web Intro: once per Normal Play run, the king drops in & traps the monkey in a web, w/ a camera shot & tutorial popups for parry, melon throw, dash & web escape
+- Boss Points → Boss Points: 1000 for the Cobra King & 2000 for the Spider King, & points for crown hits, spider hits & tail parries
+- Boss Polish → Win Popup: a held popup over the live scene replaces the reward panel; hold confirm 1 s to skip the intro comic; F4 locks or unlocks Hardcore; the gold crown mark follows the stamina bar; hack keys regrouped. Initially the first fight began w/ free armor; changed so the golden watermelon is the only source & the armor is a golden crown
+
 Also this week:
 
-- Tooling: 3 Editor menus, each also callable in batch mode: `Set Up Falling Cobra Layers`, `Build Falling Cobra Body` & `Run Falling Cobra Benchmark`
+- Hardcore Mode: Endless Mode renamed; each repeat of a king is a Loop & 1 Loop number drives boss difficulty; Loop 1 plays as that king's first Normal Play fight; 3 hearts per boss fight, armor first; no revive; score x1.5; each boss win offers a choice of 2 boons; reaching the Spider King's fight in Normal Play unlocks it, w/ a one-time "NEW MODE!" guide; 22 achievements
+- Boss Presentation: intro cut scenes, 1 attack sign per boss attack shown 3 times a session, see-through textured danger indicators, boss name & loss numbers on the HUD
+- Tutorials & Cut Scenes: `TutorialSkipManager` shows each once a session; a dev checkbox skips all in the Editor & development builds; 2 boss dev scenes replace hack keys 1 & 2
+- Trunk Scatter: branches, webs, rough bark & falling cobras placed evenly from a run seed, different every run
+- Structure: `u3d` refactor (11 scripts renamed to role suffixes), cobras, bosses & boss HUDs read Config assets, 1 `GameController` prefab per scene w/ `RunController` split off
+- Tooling: 3 Editor menus, each also callable in batch mode: `Set Up Falling Cobra Layers`, `Build Falling Cobra Body` & `Run Falling Cobra Benchmark`; `Set Up Falling Cobra Layers` is gone once its settings were saved
 - Docs: the Mobs doc gained a Performance section; the TDD, CONTEXT & AGENTS follow, w/ the rule that the layers & the body are set only through their menus
+- Credits: Wenhai Dong's fewer bananas, boons, Hardcore guide & achievements; Yuqing Lu's boss points; Houdong Pan's Spider King sound cues, cobra alert cut away & fixes; per person per week in `weekly-progress-by-person.md`
 
 Not addressed yet:
 
@@ -76,6 +100,7 @@ Not addressed yet:
 - Hack key 5's cobra never attaches to a branch, so by the code it stays hidden & never wakes; the benchmark perches cobras through the spawner instead
 - For review: the neck outline is a touch less smooth now that the per-vertex neck rounding is gone, & the belly may sink up to 0.024 u into the bark. The `RoundedNeck*` config values are unused
 - The 12 live cobras the plan aimed for: the placement rules would have to loosen
+- Still open at `1.0.0`: the leaderboard bug (quiet tier in the changelog notes), the web build hiss clip (length read before load, WebGL halts), the F3 hack key label (says speed x3, the buff is x5), tutorials for both bosses, & the ramping during normal play
 
 ![Warning snake before, head & neck close up](./devlog-assets/wk15-cobra-warning-close-before.png)
 *Before: CPU tube; hooded head, collar, belly paint & coil*
@@ -83,11 +108,57 @@ Not addressed yet:
 ![Warning snake after, head & neck close up](./devlog-assets/wk15-cobra-warning-close-after.png)
 *After: skinned body; same head, collar & paint, the neck outline a touch less smooth on its left edge*
 
+![Select Mode menu with Hardcore Mode](./devlog-assets/wk15-hardcore-mode-menu.png)
+*Select Mode: the Hardcore Mode button wears a NEW! tag, & the Achievements button, top right, carries a red dot*
+
+![Boss intro cut scene, start](./devlog-assets/wk15-boss-intro-start.png)
+*Boss intro, start: cinema bars top & bottom, the HUD hidden, the boss coiled on the trunk above the monkey*
+
+![Boss intro cut scene, end](./devlog-assets/wk15-boss-intro-end.png)
+*Boss intro, end: the boss name over the scene, the health bar & hearts back, a tutorial popup on how to throw a melon*
+
 ![Falling snake before](./devlog-assets/wk15-cobra-falling-before.png)
 *Before: a cobra 0.5 s into its fall, uncoiling off its branch, w/ the monkey below*
 
 ![Falling snake after](./devlog-assets/wk15-cobra-falling-after.png)
 *After: the same moment of the fall, shape & paint matching; the heads turn a little differently since each run shoots another instant of the head turn*
+
+## 02026-11-23 (Week 14): Beta Release `1.0.0-beta.4`
+
+No playtest or survey notes reached the record after the Week 13 beta, so this entry follows the changelogs of `1.0.0-beta.2` to `1.0.0-beta.5`, 02026-11-10 to 02026-11-23. `1.0.0-beta.5` shipped on 02026-11-24, so its items are marked.
+
+Features:
+
+- Touch Screen Play (`beta.3`): the first touch switches to touch mode & a real key press switches back; a joystick bottom left moves the monkey & the rest of the screen is the Space key; phones & tablets start in touch mode, so the first tap counts; a pause button, top right
+- Hints by Control Style (`beta.3`): animated icons replace key names, 1 per control style; hints teach the Preferred input only; E & Enter join Space on every confirm
+- Cobra Chase Feel (`beta.2`): a green vignette grows as the Great Cobra closes in, & its speed scales w/ the gap, so a far behind cobra runs faster & a close one slower
+- Spider King (`beta.4`): the second boss at 1000 u, killed by thrown melons in 3 stages, every attack telegraphed; a double tap parry turns a gold attack into slow motion; armor that a pair of golden melons restores; Silk Gloves on a win; its marker shows a spider on a red beating plate
+- 3 Stage Ramp (`beta.4`): 1 stage per boss; Endless opens at the final stage; hazard & cobra curves re-keyed to 0~3
+- Boss Rush Endless (`beta.5`): the Cobra King & the Spider King take turns every 300 u, each fight harder than the last of its king; the Spider King gets 15 health, a slower crawl & longer rests
+- UI Style (`beta.4`): Baloo 2, a palette, `MenuButton` & `IconButton` prefabs & keycap key icons from the team logo, applied to the title, level selection, HUD, pause & lose screens & the boss panels; accent fonts stay on scores & a few labels
+- Loading Page (`beta.4`): a cobra eats a row of dots on real download progress, then the title picture; a team logo screen opens the page
+- Look & Sound: the skinned Mr. Mo monkey w/ a procedural climb & arm IK, a ukulele & djembe loop (`beta.4`); cartoon snakes w/ a proximity hiss (`beta.4`); a cartoon tree, a jungle backdrop that changes w/ height & synthesized sound effects (`beta.5`)
+- Intro Comic (`beta.5`): 5 captioned motion panels between the title & level selection, shown once per launch & skippable
+- Leaderboard (`beta.5`): an optional Firebase top ten w/ per-mode personal bests, anonymous players & editable nicknames
+- Project Structure: 1 gameplay scene w/ the run mode passed on load, 1 prefab per entity, god classes split by role & scripts renamed to the `u3d` role suffixes (`beta.5`), so parallel work lands in different files
+- Analytics: the Spider King fight is recorded, & the mock session plays one
+
+Fixes:
+
+- Far Side Fruit: the guaranteed first coconut & pineapple grew on the far side of the trunk → they grow on the monkey's side
+- Tail & Hand Webs: a web caught the monkey's tail & hands → it catches only the root capsule, inside a round zone fitted to the web
+- Branchless Cobras: a falling cobra hung w/o a branch after the Cobra King fight → it switches off once its branch is gone
+
+Not addressed yet: the team notes logged after `1.0.0-beta.5`, taken up in Week 15
+
+![Spider King fight](./devlog-assets/wk14-spider-king-fight.png)
+*Spider King: a web bullet flies at the monkey along its red path, melons hang on the branches to grab & throw, the king crawls at the right edge, & the boss health & the monkey's hearts replace the stamina bar*
+
+![Touch controls](./devlog-assets/wk14-touch-controls.png)
+*Touch mode: the joystick bottom left moves the monkey, the pause button sits top right, & the rest of the screen is the Space key*
+
+![Redrawn title screen](./devlog-assets/wk14-ui-style-title.png)
+*Title: the team logo style w/ the monkey & the cobra in the name, & the cobra chasing the monkey along a branch*
 
 ## Week 13: Beta `1.0.0-beta`
 

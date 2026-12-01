@@ -79,7 +79,7 @@ Score lands at the grab (step 1), stamina one flight later. A fruit with `LeapOn
 
 ## Pineapple Leap
 
-A pineapple restores stamina like a banana but scores no fruit reward and no banana count. Its grab also skips a set height. `PineappleLeapController` on the monkey root runs these phases in physics steps, so a pause freezes them:
+A pineapple restores stamina like a banana but scores its own reward (`ScoreConfig`'s `pineapplePoints`, half a banana's) and no banana count. Its grab also skips a set height. `PineappleLeapController` on the monkey root runs these phases in physics steps, so a pause freezes them:
 
 1. Hands Up: `RunController.SetLeaping(true)` is called, which also ends the starting zone, as a leap may carry the monkey past its exit. `MonkeyController.IsHeld` stops input, drain, and slip, and any stun is cleared. Both arms go kinematic with collisions off and rise to a point above the shoulder, the leap distance plus the arm's rest length, past the joint's reach, and `StretchVisual` spans the arm to the hand
 2. Pull: `PullTo` carries the body straight up its ring, its speed re-read each step from the speed curve by the time since the pull began. A curve reaching 0 still finishes the leap at a small floor speed
@@ -97,7 +97,7 @@ For a quick test press the [hack key](monkobra-tdd.md#hack-shortcuts) that spawn
 
 A rare fruit from higher up, kept instead of eaten: it scores more than a banana, restores no stamina, and is thrown to freeze the great cobra.
 
-- Supply: a coconut hangs on a branch of the coconut kind (`Branch_Coconut`, a variant of the branch prefab), rolled by `TreeSegmentController` like the other 3 kinds from `coconutBranchProbabilityCurve` and `coconutBranchAttemptCount` (`WorldBalanceConfig`) at the segment's ramped difficulty, its zero stretch setting where coconuts begin. `BranchController.Setup` hangs the `Coconut` prefab (`fruitPrefab`) with its top pivot on the stem's lower tip; webs rolled later keep clear of it by its `FruitCollider` tag
+- Supply: a coconut hangs on a branch of the coconut kind (`Branch_Coconut`, a variant of the branch prefab), placed by `TreeSegmentController` like the other 3 kinds from the `TrunkScatter` items of its height range, spaced along the trunk by `coconutBranchDensityCurve` (`WorldBalanceConfig`) at each height's ramped difficulty, its zero stretch setting where coconuts begin. `BranchController.Setup` hangs the `Coconut` prefab (`fruitPrefab`) with its top pivot on the stem's lower tip; webs rolled later keep clear of it by its `FruitCollider` tag
 - Grab: the same reach and release as a banana, with the same outline style, in its own hue; its `ScorePickup` is of kind `Coconut`, so `ScoreManager` adds the coconut points of `ScoreConfig` and raises `CoconutCollected` instead of counting a banana
 - No Stamina: `ArmController` gives a coconut's flight no restore, so its sprite flies to the counter and only pops the icon
 - Count: `CoconutManager` (on the `RunController` prefab) adds one per `CoconutCollected`; the count lives in the scene, so a restart's reload empties it
@@ -157,7 +157,7 @@ Fruit comes from branches, not its own spawner: each branch is one of 4 kinds (e
 
 ## Tuning
 
-The reach extend speed and the aim turn speed (`reachAimSpeedDeg`, deg/s, 0 snaps) are in `Settings/Player/MonkeyArmConfig.asset`, the maximum reach is the linear limit of the `ConfigurableJoint` on the `Arm` prefab, and the stamina and points per banana are in `Settings/Player/PlayerBalanceConfig.asset`. The branch kind chance curves (`emptyBranchProbabilityCurve`, `bananaBranchProbabilityCurve`, `coconutBranchProbabilityCurve`, `pineappleBranchProbabilityCurve`) are in `Settings/Environment/WorldBalanceConfig.asset`; the leap distance and speed curve, the time the hands take to rise (`armExtendS`), and the landing grace (`landGraceS`) are in `Settings/Player/PineappleLeapConfig.asset`. The fruit flight's duration, look, and easing are in `Settings/UI/FruitFlyConfig.asset`; its duration also delays the stamina restore. The coconut's start height, chance per segment, score multiplier, freeze time, and double-tap timing are in the Coconut group of `Settings/Player/PlayerBalanceConfig.asset`.
+The reach extend speed and the aim turn speed (`reachAimSpeedDeg`, deg/s, 0 snaps) are in `Settings/Player/MonkeyArmConfig.asset`, the maximum reach is the linear limit of the `ConfigurableJoint` on the `Arm` prefab, and the stamina and points per banana are in `Settings/Player/PlayerBalanceConfig.asset`. The branch kind density curves (`emptyBranchDensityCurve`, `bananaBranchDensityCurve`, `coconutBranchDensityCurve`, `pineappleBranchDensityCurve`) are in `Settings/Environment/WorldBalanceConfig.asset`; the leap distance and speed curve, the time the hands take to rise (`armExtendS`), and the landing grace (`landGraceS`) are in `Settings/Player/PineappleLeapConfig.asset`. The fruit flight's duration, look, and easing are in `Settings/FruitFly/FruitFlyConfig.asset`; its duration also delays the stamina restore. The coconut's start height, chance per segment, score multiplier, freeze time, and double-tap timing are in the Coconut group of `Settings/Player/PlayerBalanceConfig.asset`.
 
 ## Known Gaps
 

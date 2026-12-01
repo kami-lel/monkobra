@@ -1,6 +1,6 @@
 # Monkobra Analytics
 
-How the game records playtests: one markdown report per game launch, with a record of every run. The wider system map is in the [Technical Design Document](monkobra-tdd.md#analytics), the run states it observes are in the [Gameplay Loop](gameplay-loop-doc.md), and the hazards it counts are in [Mobs](mob-doc.md).
+How the game records playtests: one markdown report per game launch, with a record of every run. The wider system map is in the [Technical Design Document](monkobra-tdd.md#analytics), the run states it observes are in the [Gameplay Loop](gameplay-loop-doc.md), and the hazards it counts are in [Mobs](mob-doc.md). Why each metric is recorded, its hypothesis, and the recorded findings are in [Analytics Metrics](analytics-metrics-doc.md).
 
 ## Overview
 

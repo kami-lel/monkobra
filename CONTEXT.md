@@ -39,7 +39,7 @@ monkobra/
 ├── CONTEXT.md         this file
 ├── CHANGELOG.md       version history, plus open triage tags in a comment
 ├── DEVLOG.md          weekly development journal, screenshots in devlog-assets/
-├── docs/              design, technical, mob, grab, balance, gameplay loop, analytics, build, UI style, and git documents
+├── docs/              design (GDD & its topic docs), technical, mob, grab, balance, gameplay loop, analytics, build, UI style, and git documents
 ├── devlog-assets/     images embedded by DEVLOG.md
 ├── builds/            local build output of all three builds, ignored by git
 ├── tools/             offline generators outside Unity: `backdrop/`, `music/`, `sfx/` (Python), `firebase/` (leaderboard rules & tests), `comic/` (the intro comic's art: traced faces & character kit, storyboard, and the final motion-comic layers in `panels/` with `panels.json` holding rects, captions & motion)
@@ -56,7 +56,6 @@ monkobra/
 │   ├── Settings/      Build Profiles/ (GithubPages, ItchIO), Unity-managed
 │   ├── TextMesh Pro/  imported TMP essentials, not authored
 │   └── Readme.asset   Unity template leftover
-├── Monkobra/          committed WebGL export served by GitHub Pages
 ├── Packages/          manifest & lock
 └── ProjectSettings/   Unity project settings
 ```
@@ -147,7 +146,7 @@ All under `Assets/_Monkobra/Scripts/`. Each row names the owner of the detail.
 | Script | Role | Detail |
 | --- | --- | --- |
 | `RunController/RunController`, `GameState` | singleton, owns the `GameState` machine: Tutorial, StartingZone, Playing, Lost, Won; `LoseGame()` takes no cause, analytics infers it | [TDD](docs/monkobra-tdd.md#run-lifecycle) |
-| `GameController/GameController` | singleton on the `GameController` prefab (`Prefabs/GameController/`), kept across scene loads, the only class that destroys a duplicate or calls `DontDestroyOnLoad` for the manager components beside it (execution order -1000, the managers' -990): holds what any scene may need
+| `GameController/GameController` | singleton on the `GameController` prefab (`Prefabs/GameController/`), kept across scene loads, the only class that destroys a duplicate or calls `DontDestroyOnLoad` for the manager components beside it (execution order -1000, the managers' -990): holds what any scene may need for the whole launch, the run `Mode` (`RunModeSelection.Selected`); the run's state machine stays on `RunController`, which only `GameplayScene` has | [TDD](docs/monkobra-tdd.md#scenes) |
 | `RunController/StartingZoneExitRelay` | on a trigger collider GO: the monkey entering calls `EndStartingZone()` | [TDD](docs/monkobra-tdd.md#run-lifecycle) |
 | `Player/PlayerBalanceConfig` | ScriptableObject (`Settings/Player/PlayerBalanceConfig.asset`): the player's run balance, ie stamina, starting zone, branch hit, coconut | [Balance Design](docs/balance-doc.md) |
 | `Scoring/ScoreConfig` | ScriptableObject (`Settings/Scoring/ScoreConfig.asset`): every score value, ie points per meter and points per reward kind; read by `ScoreManager` | [Balance Design](docs/balance-doc.md) |
@@ -221,6 +220,7 @@ All under `Assets/_Monkobra/Scripts/`. Each row names the owner of the detail.
 | `MobGreatCobra/CobraMotorGuard` | the boss arena guard: the held height and the peeking head | [Mobs](docs/mob-doc.md#cobra) |
 | `MobGreatCobra/CobraMotorHiss` | the close chase hiss and its alert cue | [Mobs](docs/mob-doc.md#cobra) |
 | `MobGreatCobra/CobraMotorCoil` | lays the body along the coil, styles it, and poses the cartoon head | [Mobs](docs/mob-doc.md#cobra) |
+| `MobGreatCobra/CartoonCobraVisual` | plain class: the cosmetic cartoon mesh & face shared by the great cobra (`CobraMotorCoil`) & the falling cobra (`FallingCobraHeadMesh`), its `Settings` held by `FallingCobraConfig`; owns no movement or hit shape | [Mobs](docs/mob-doc.md#cobra) |
 | `MobGreatCobra/CobraFreezeTintListener` | next to `CobraMotor` on the `GreatCobra` prefab: tints the body light blue while frozen, blinking near the end, eyes untouched | [Mobs](docs/mob-doc.md#coconut-freeze) |
 | `ItemCoconut/CoconutManager` | singleton on the `RunController` prefab: counts the run's coconuts, throws one on its `UseCoconut` input action (a double-tap, never in a boss fight), starts `CobraMotor.TryFreeze` when it lands, relays the cobra's freeze events, and switches the coconut HUD roots on (they start inactive) | [Grab](docs/grab-doc.md#coconut) |
 | `ItemCoconut/CoconutProjectile` | the thrown coconut (`Prefabs/ItemCoconut/CoconutProjectile`): falls straight down, ends on touching the cobra or after a fixed distance | [Grab](docs/grab-doc.md#coconut) |
@@ -286,6 +286,7 @@ All under `Assets/_Monkobra/Scripts/`. Each row names the owner of the detail.
 | `Analytics/AnalyticsManager` | singleton component of the `GameController` prefab, kept across scene loads with it: one session and file per launch, runs tagged with the scene's `RunMode`; a load closes an open run as `Interrupted`; observes the game, fills `SessionData` & the open `RunData`, saves one markdown session file to `persistentDataPath/Analytics/` on run events, a timer, and quit or pause; samples height & stamina; dev keys from `HackShortcutConfig`: restart session, mock save, download report (`DownloadReport`) | [TDD](docs/monkobra-tdd.md#analytics) |
 | `SceneFlow/SceneNames`, `SceneFlow/RunMode` | the scene name constants and `Load(name)`, the one way to load a scene (resets time scale & audio pause, raises `Loading` first); `Load(name, mode)` also sets the mode (`RunModeSelection.Selected`) the gameplay scene plays; `RunMode` is `Full` or `Hardcore` | [TDD](docs/monkobra-tdd.md#scenes) |
 | `SceneFlow/ProgressStore` | PlayerPrefs flag that unlocks Hardcore once the Cobra King is beaten or the Spider King's fight begins in Normal Play (`MarkBossBeaten` from `CobraKingFightController.Defeat` & `SpiderKingFightController`), and the reward intros seen once for good (`HasSeen`, `MarkSeen`: the Cobra King's gold armor words), the main line done (`MarkMainLineDone`, the Spider King's fight begun in Normal Play), the Hardcore guide seen & Hardcore played (`HasSeenHardcoreGuide`, `HasPlayedHardcore`), all forgotten by `ResetProgress`; the hack key `ToggleHardcoreLock` (F4, `LevelSelectScreen`) unlocks or re-locks Hardcore | [TDD](docs/monkobra-tdd.md#scenes) |
+| `Achievements/Editor/ProgressResetMenu` | Editor menus `Monkobra > Reset Progress & Achievements` (`ProgressStore.ResetProgress`) & `Reset Achievements Only`, in or out of Play mode | [TDD](docs/monkobra-tdd.md#achievements) |
 | `TitleScreen/Editor/TitleScreenLayoutBuilder` | Editor menu `Monkobra/Build/Title Screen`: builds the `TitleScreen` prefab picture (vines, logo, branch, grown cobra, monkey, and moves the start prompt to where the page writes "Loading", its words in that label's Baloo 2) from the 1280×720 table shared with the loading page's `LAYOUT`; `BuildVines` hangs the same vines on other menus | [Build](docs/build-doc.md#loading-page) |
 | `TitleScreen/TitleScreen` | Space, a click or a tap opens the intro comic the first time a launch, else the level selection (the `UI/StartPress` action), after an input delay; prompt pulses on unscaled time; after its first frame tells the WebGL loading page (`TitleScreenLoader.jslib`) to fade out, as the prefab picture is the page's last frame | [TDD](docs/monkobra-tdd.md#scenes) |
 | `LevelSelectScreen/LevelSelectScreen` | Normal Play, Hardcore Mode (greyed out until unlocked; till the first Hardcore run a NEW! tag & a pulsing gold glow, the button breathing), Back; Esc is Back |

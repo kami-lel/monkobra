@@ -28,7 +28,7 @@ Each popup is one entry of `Settings/PopUp/PopUpCatalog`; open the asset and edi
 - Position: `anchorY` (0 bottom, 1 top) and `offsetY`; the plate grows with the text
 - Timing: show time (0 stays until hidden), fade-in, fade-out, and pulse rate; `isUnscaled` runs it on real time, for a popup over a frozen game
 - Rules: priority, run-only, once-per-scene
-- Icons: a `Fruit` popup's `icon` sprite, and the `keyboardHintPrefab` and `touchHintPrefab` of the animated hint, blank for none
+- Icons: a `Fruit` popup's `icon` sprite, and the `keyboardHintController` and `touchHintController` of the animated hint, blank for none
 - Entity Parts: on `PopUp_Fruit`, the `Icon` size, the `Tail` text, and the `Line` color and width (`lineWidth` of `PopUpWorldLink`); on both entities the `HintIcon` slot
 
 ## Rules

@@ -8,9 +8,9 @@ Course project for USC CSCI-526, Fall 2026.
 
 You play a monkey racing up an endless tree. The cobra never stops climbing, and stamina drains with every meter. Dodge branches, then hold E or Space to reach for a banana and release to grab it: a clean grab is the only way to refill stamina. Every grab costs focus that would otherwise go to dodging, so each banana is a risk. Higher up, a rare coconut can be kept and spent with a quick double-tap to freeze the cobra for a while.
 
-Every 300 u a king bars the way, the Cobra King and the Spider King in turn, each fight harder than the last. Beating a boss scores points and a Golden Watermelon grants a Golden Crown, and reaching the Spider King opens Hardcore Mode: an endless boss rush where a choice of 2 boons follows every win. 22 achievements reward the feats along the way.
+A king bars the way at 525 u (the Cobra King) and again at 1025 u (the Spider King), each fight harder than the last. Beating a boss scores points and a Golden Watermelon grants a Golden Crown, and beating the Cobra King or reaching the Spider King opens Hardcore Mode: an endless boss rush, a king every 100 u, where a choice of 2 boons follows every win. 22 achievements reward the feats along the way.
 
-The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md), the hazards in [Mobs](docs/mob-doc.md), grabbing in the [Grab System](docs/grab-doc.md), the center messages in [PopUps](docs/pop-up-doc.md), difficulty in [Balance Design](docs/balance-doc.md), a full run in the [Gameplay Loop](docs/gameplay-loop-doc.md), the monkey's look and climb animation in the [Monkey Model](docs/monkey-model-doc.md), the shared look of every screen in [UI Style](docs/ui-style-doc.md), and playtest reports in [Analytics](docs/analytics-doc.md).
+The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md), the reference games behind them in [Mechanic Research](docs/mechanic-research-doc.md), how they relate and are challenged in [Design Matrices](docs/design-matrices-doc.md), how each is taught in [Tutorialization](docs/tutorialization-doc.md), the climb section by section in [Level Design](docs/level-design-doc.md), every screen in [Game UI](docs/game-ui-doc.md), the metrics and their hypotheses in [Analytics Metrics](docs/analytics-metrics-doc.md), the playtest and survey notes in [Playtest Review](docs/playtest-review-doc.md), the hazards in [Mobs](docs/mob-doc.md), grabbing in the [Grab System](docs/grab-doc.md), the center messages in [PopUps](docs/pop-up-doc.md), difficulty in [Balance Design](docs/balance-doc.md), a full run in the [Gameplay Loop](docs/gameplay-loop-doc.md), the monkey's look and climb animation in the [Monkey Model](docs/monkey-model-doc.md), the shared look of every screen in [UI Style](docs/ui-style-doc.md), and playtest reports in [Analytics](docs/analytics-doc.md).
 
 ## Controls
 
@@ -32,7 +32,9 @@ The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md
 | Esc or P (intro comic) | skip to the level selection at once |
 | W, S or Up, Down; mouse hover (menus) | move the highlight |
 | Space, E, Enter or click (menus) | confirm |
-| Esc or P (level selection) | back to the title |
+| Esc or P (level selection) | back to the title; closes the Achievements page first |
+| A, D or Left, Right, then Space, E or Enter (boon choice after a Hardcore win) | pick 1 of 2 boons; a click or tap takes a card |
+| Space, E or Enter (Hardcore guide card) | continue to the mode menu |
 | Space, E or Enter (boss revive offer, ad, win popup) | watch the ad, skip the ad, continue |
 | R (boss revive offer) | give up |
 
@@ -46,7 +48,7 @@ Dev keys (their hints and the dev-only UI show only in development builds and th
 
 ## Getting Started
 
-Open the repository folder through Unity Hub with Editor `6000.3.22f1` (Unity 6, URP), then open `TitleScene` and press Play (or open `GameplayScene` to start a run directly). Hardcore Mode unlocks after the Cobra King is beaten once, or once the Spider King's fight is reached; to start over use `Monkobra > Reset Progress & Achievements`; for testing press F4 on the level selection (in a development build or the Editor press F12 first). The game also runs in the browser from the WebGL export served by GitHub Pages; the builds are described in [Build](docs/build-doc.md).
+Open the repository folder through Unity Hub with Editor `6000.3.22f1` (Unity 6, URP), then open `TitleScene` and press Play (or open `GameplayScene` to start a run directly). Hardcore Mode unlocks after the Cobra King is beaten once, or once the Spider King's fight is reached; to start over use `Monkobra > Reset Progress & Achievements`; for testing press F4 on the level selection (in a development build or the Editor press F12 first). The game also runs in the browser from the WebGL builds for GitHub Pages and itch.io; the builds are described in [Build](docs/build-doc.md).
 
 ### Testing the Coconut
 
