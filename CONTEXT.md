@@ -39,7 +39,7 @@ monkobra/
 ├── CONTEXT.md         this file
 ├── CHANGELOG.md       version history, plus open triage tags in a comment
 ├── DEVLOG.md          weekly development journal, screenshots in devlog-assets/
-├── docs/              design, technical, mob, grab, balance, gameplay loop, analytics, build, UI style, and git documents
+├── docs/              design (GDD & its topic docs), technical, mob, grab, balance, gameplay loop, analytics, build, UI style, and git documents
 ├── devlog-assets/     images embedded by DEVLOG.md
 ├── builds/            local build output of all three builds, ignored by git
 ├── tools/             offline generators outside Unity: `backdrop/`, `music/`, `sfx/` (Python), `firebase/` (leaderboard rules & tests), `comic/` (the intro comic's art: traced faces & character kit, storyboard, and the final motion-comic layers in `panels/` with `panels.json` holding rects, captions & motion)

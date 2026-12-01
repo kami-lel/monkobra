@@ -39,7 +39,23 @@ todo add 3x fruit
 
 ### Security
 
-[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.0...dev
+[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.1...dev
+
+## 2026-12-01: Patch Release [1.0.1]
+
+### Added
+
+- design docs: mechanic research, design matrices, tutorialization, level design, game UI, analytics metrics, playtest review
+- Beta playtest findings and 4 Gold hypothesized issues in the playtest review
+- 951 analytics session reports, v0.9.0 to v1.0.0-beta.6
+
+### Changed
+
+- GDD split into topic docs, every fact synced with the code
+- docs match the code on modes, Hardcore unlock rule, builds, and renamed ids
+- Chewy font atlas shrunk
+
+[1.0.1]: https://github.com/kami-lel/monkobra/compare/v1.0.0...v1.0.1
 
 ## 2026-11-29: Release [1.0.0]
 
