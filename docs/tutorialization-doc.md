@@ -8,11 +8,11 @@ On the first launch, a short intro comic tells the story before Level Select.
 
 ![Intro comic panel: a father monkey tells of a faraway rainforest, and the young monkey says "I'll go!"](./tutorialization-doc-assets/intro-comic.png)
 
-![Level Select: Play, Hardcore Mode, Back, and the Achievements button](./tutorialization-doc-assets/level-select.png)
+![Level Select: Play, Hardcore Mode, Back, and the Achievements button](./game-ui-doc-assets/level-select.png)
 
 Before each run, the start screen introduces the basic controls: "Move" with WASD, and "Grab Fruit" with Space ("Hold to reach, release to grab"). The player presses Space to begin the run. On touch devices, the same screen shows the on-screen controls instead.
 
-![Start screen with the Move and Grab Fruit controls](./tutorialization-doc-assets/start-screen.png)
+![Start screen with the Move and Grab Fruit controls](./game-ui-doc-assets/start-screen.png)
 
 ## Movement and Basic Fruit Grabbing
 

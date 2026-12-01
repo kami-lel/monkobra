@@ -15,7 +15,7 @@ This document holds the pitch, pillars and rules. The rest of the design lives b
 | [Gameplay Loop](gameplay-loop-doc.md) | the complete run loop, from climbing and hazards to the grab and the end of a run |
 | [Game UI](game-ui-doc.md) | every screen, the HUD, the boss and Hardcore panels, achievements, and the UI flowchart |
 | [Analytics Metrics](analytics-metrics-doc.md) | the analytics methodology, the 7 metrics, their hypotheses, and the recorded findings |
-| [Playtest Review](playtest-review-doc.md) | the raw notes of every in-class playtest and the Alpha and Beta survey findings |
+| [Playtest Review](playtest-review-doc.md) | the raw notes of every in-class playtest, the Alpha and Beta survey findings, and the four Gold issues hypothesized from them |
 | [DEVLOG.md](../DEVLOG.md) | the weekly prototype descriptions: each week's findings, fixes, and screenshots |
 
 ## Concept
