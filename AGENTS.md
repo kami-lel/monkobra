@@ -15,6 +15,7 @@ Unity course project (USC CSCI-526, Fall 2026). Overview in [README.md](README.m
 Read these `docs/` files when their topic arises:
 
 - [Technical Design Document](docs/monkobra-tdd.md): how the game is built, and the script conventions to follow
+- Design docs beside the [Game Design Document](docs/monkobra-gdd.md#design-documents): [Mechanic Research](docs/mechanic-research-doc.md), [Design Matrices](docs/design-matrices-doc.md), [Tutorialization](docs/tutorialization-doc.md), [Level Design](docs/level-design-doc.md), [Game UI](docs/game-ui-doc.md), [Analytics Metrics](docs/analytics-metrics-doc.md), [Playtest Review](docs/playtest-review-doc.md); the code stays the source of truth, so a number there that disagrees with a config asset is the doc's bug
 - [Mobs](docs/mob-doc.md): the cobra, falling cobra, branches, and spider webs
 - [Grab System](docs/grab-doc.md): detection zones, arm reach, and the release check
 - [Monkey Model](docs/monkey-model-doc.md): the skinned Mr. Mo model, its procedural climb, arm IK, look back, and outline, all visual only

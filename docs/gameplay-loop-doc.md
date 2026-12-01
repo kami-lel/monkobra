@@ -4,6 +4,12 @@ The complete moment-to-moment loop of a run: climbing, hazards, the banana grab,
 
 ## Loop
 
+The whole game on one page: the menus, both modes, the climb with its hazards and fruit, the boss fights, and the lose screen.
+
+![Gameplay loop overview](./gameplay-loop-doc-assets/gameplay-loop.png)
+
+The run itself, step by step:
+
 ```mermaid
 graph TD
   Start([Run starts]) --> Climb[Climb and circle the trunk]
@@ -52,7 +58,7 @@ graph TD
 2. read the hazards ahead: branches, falling cobras, and spider webs
 3. spot a banana in a side's detection zone and decide whether the pause is worth it
 4. hold interact to reach, release when the hand overlaps the banana
-5. a hit restores stamina and scores points, a miss only costs time spent exposed; a pineapple scores no fruit points but also pulls the monkey up a set height, past every hazard on the way; a coconut, found higher up, scores double, restores no stamina, and is kept to freeze the cobra with a quick double-tap
+5. a hit restores stamina and scores points, a miss only costs time spent exposed; a pineapple scores half a banana's points and also pulls the monkey up a set height, past every hazard on the way; a coconut, found higher up, scores double, restores no stamina, and is kept to freeze the cobra with a quick double-tap
 6. at 525 u the climb meets the Cobra King and at 1025 u the Spider King: a boss fight on its own rules, see [Boss Fights](#boss-fights)
 7. repeat until the cobra touches the monkey, or a fight takes the last heart
 
@@ -72,9 +78,9 @@ graph TD
 
 ## Win and Lose
 
-- Win: none, the tree is endless
-- Lose: the cobra touches the monkey on the climb, or a boss fight takes the monkey's last heart
-- Result: the loss ends the run and shows the final height and score
+- Win: no fixed endpoint, the tree is endless; beating each king is a milestone, and the final score measures success
+- Lose: the cobra touches the monkey on the climb, or a boss fight takes the monkey's last heart and the revive is declined
+- Result: the loss ends the run and shows the final score, height, fruit counts, and the leaderboard
 
 ## Before and After a Run
 

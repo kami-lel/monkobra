@@ -79,7 +79,7 @@ Score lands at the grab (step 1), stamina one flight later. A fruit with `LeapOn
 
 ## Pineapple Leap
 
-A pineapple restores stamina like a banana but scores no fruit reward and no banana count. Its grab also skips a set height. `PineappleLeapController` on the monkey root runs these phases in physics steps, so a pause freezes them:
+A pineapple restores stamina like a banana but scores its own reward (`ScoreConfig`'s `pineapplePoints`, half a banana's) and no banana count. Its grab also skips a set height. `PineappleLeapController` on the monkey root runs these phases in physics steps, so a pause freezes them:
 
 1. Hands Up: `RunController.SetLeaping(true)` is called, which also ends the starting zone, as a leap may carry the monkey past its exit. `MonkeyController.IsHeld` stops input, drain, and slip, and any stun is cleared. Both arms go kinematic with collisions off and rise to a point above the shoulder, the leap distance plus the arm's rest length, past the joint's reach, and `StretchVisual` spans the arm to the hand
 2. Pull: `PullTo` carries the body straight up its ring, its speed re-read each step from the speed curve by the time since the pull began. A curve reaching 0 still finishes the leap at a small floor speed

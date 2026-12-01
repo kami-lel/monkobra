@@ -6,7 +6,7 @@ How Monkobra is built: the engine and packages, the run lifecycle, the systems t
 
 | Document | Owns |
 | --- | --- |
-| [Game Design Document](monkobra-gdd.md) | what the player does and why: pillars, loop, mechanics, difficulty |
+| [Game Design Document](monkobra-gdd.md) | what the player does and why: pillars, loop, mechanics, difficulty; its [Design Documents](monkobra-gdd.md#design-documents) table lists the research, matrices, tutorialization, level design, game UI, analytics metrics and playtest review |
 | This document | engine, architecture, run lifecycle, game balance, monkey, tree, stamina, score, UI, input, conventions |
 | [Mobs](mob-doc.md) | cobra, falling cobra, branches, spider webs, and what each does when the monkey touches it |
 | [Grab System](grab-doc.md) | detection zones, arm reach, release check, camera swap, outline feedback |
