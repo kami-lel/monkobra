@@ -1,5 +1,7 @@
 """Pulls anonymous play-analytics runs from Firestore for local reports."""
 
+import argparse
+import getpass
 import importlib.util
 import json
 import os
@@ -243,3 +245,74 @@ def write_reports(sessions, folder, render=render_markdown):
         else:
             results.append((stem, 'json kept, install: ' + PLAYLEDGER_INSTALL))
     return results
+
+
+DEFAULT_CONFIG = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    'firebase-config.local.json')
+USAGE = ('python tools/firebase/pull_firebase_analytics.py <folder> '
+         '[--config tools/firebase/firebase-config.local.json]')
+
+
+def build_parser():
+    """Returns the command-line parser; <folder> is required."""
+    parser = argparse.ArgumentParser(
+        usage=USAGE,
+        description='Pulls cloud play analytics into <folder>.')
+    parser.add_argument(
+        'folder', help='where the reports land; created when missing')
+    parser.add_argument(
+        '--config', default=DEFAULT_CONFIG,
+        help='Firebase config file (default: firebase-config.local.json)')
+    return parser
+
+
+def load_config(path):
+    """Returns (projectId, webApiKey) from a config file, or raises.
+
+    Errors name the file only, never its contents or the key.
+    """
+    try:
+        with open(path, encoding='utf-8') as file:
+            config = json.load(file)
+    except OSError:
+        raise PullError(f'config not found: {path}') from None
+    except ValueError:
+        raise PullError(f'config is not valid JSON: {path}') from None
+    if not isinstance(config, dict):
+        raise PullError(f'config is not an object: {path}')
+    project_id = config.get('projectId')
+    api_key = config.get('webApiKey')
+    if not all(isinstance(v, str) and v for v in (project_id, api_key)):
+        raise PullError(f'config lacks projectId or webApiKey: {path}')
+    return project_id, api_key
+
+
+def main(argv=None, read_email=input, read_password=getpass.getpass):
+    """Runs the pull from the command line; returns the exit code."""
+    args = build_parser().parse_args(argv)
+    try:
+        project_id, api_key = load_config(args.config)
+        email = read_email('Reader email: ')
+        password = read_password('Reader password: ')
+        token = sign_in(api_key, email, password)
+        documents = list(list_run_documents(project_id, token))
+        runs = [(document_id(d), parse_document(d)) for d in documents]
+        sessions, skipped = merge_sessions(runs)
+        results = write_reports(sessions, args.folder)
+    except PullError as error:
+        print(f'error: {error}', file=sys.stderr)
+        return 1
+    except OSError as error:
+        print(f'error: cannot write reports: {error}', file=sys.stderr)
+        return 1
+    for doc_id, reason in skipped:
+        print(f'skipped {doc_id}: {reason}')
+    for label, status in results:
+        print(f'{label}: {status}')
+    print(f'{len(sessions)} session(s) from {len(runs)} run document(s)')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

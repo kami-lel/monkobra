@@ -1,5 +1,7 @@
 """Offline tests for the analytics pull: sign-in, paging, and parsing."""
 
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -348,6 +350,124 @@ class WriteReportsTest(unittest.TestCase):
 
         self.assertFalse(rendered)
         self.assertEqual(os.listdir(self.folder), [])
+
+
+def analytics_document(uid='u1abcdef', run=1):
+    """Returns 1 Firestore analyticsRuns document for main() to read."""
+    playledger = {'playledger': 1, 'report': {'title': 'Game'},
+                  'session': {'title': 'T', 'runs': [{'fields': {'s': 5}}]}}
+    fields = {
+        'uid': {'stringValue': uid},
+        'sessionStart': {'stringValue': '2026-12-02_10_00_00'},
+        'run': {'integerValue': str(run)},
+        'appVersion': {'stringValue': '1.0'},
+        'source': {'stringValue': 'release'},
+        'platform': {'stringValue': 'WindowsPlayer'},
+        'json': {'stringValue': json.dumps(playledger)},
+    }
+    name = 'projects/p1/databases/(default)/documents/analyticsRuns/doc'
+    return {'name': f'{name}{run}', 'fields': fields}
+
+
+class CommandLineTest(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = self.tmp.name
+        self.config = os.path.join(self.dir, 'config.json')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_config(self, text):
+        with open(self.config, 'w', encoding='utf-8') as file:
+            file.write(text)
+
+    def test_folder_is_required_and_fails_before_sign_in(self):
+        with mock.patch.object(pull, 'sign_in') as sign_in, \
+                contextlib.redirect_stderr(io.StringIO()), \
+                self.assertRaises(SystemExit) as caught:
+            pull.main([])
+
+        self.assertEqual(caught.exception.code, 2)
+        sign_in.assert_not_called()
+
+    def test_help_prints_the_pull_command(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), \
+                self.assertRaises(SystemExit) as caught:
+            pull.main(['--help'])
+
+        self.assertEqual(caught.exception.code, 0)
+        self.assertIn(pull.USAGE, ' '.join(out.getvalue().split()))
+
+    def test_load_config_returns_project_and_key(self):
+        self.write_config('{"projectId": "p1", "webApiKey": "k1"}')
+
+        self.assertEqual(pull.load_config(self.config), ('p1', 'k1'))
+
+    def test_missing_config_names_the_file_only(self):
+        with self.assertRaises(pull.PullError) as caught:
+            pull.load_config(self.config)
+
+        self.assertIn('config not found', str(caught.exception))
+
+    def test_invalid_json_never_echoes_the_key(self):
+        self.write_config('{"webApiKey": "SECRET-KEY-123"')
+
+        with self.assertRaises(pull.PullError) as caught:
+            pull.load_config(self.config)
+
+        self.assertNotIn('SECRET-KEY-123', str(caught.exception))
+
+    def test_config_missing_a_field_is_rejected(self):
+        self.write_config('{"projectId": "p1"}')
+
+        with self.assertRaises(pull.PullError):
+            pull.load_config(self.config)
+
+    def test_main_pulls_writes_and_prints_without_secrets(self):
+        self.write_config('{"projectId": "p1", "webApiKey": "KEY-SECRET"}')
+        out = io.StringIO()
+        folder = os.path.join(self.dir, 'out')
+
+        with mock.patch.object(pull, 'sign_in',
+                               return_value='TOKEN-SECRET'), \
+                mock.patch.object(pull, 'list_run_documents',
+                                  return_value=[analytics_document()]), \
+                mock.patch('pull_firebase_analytics.importlib.util.'
+                           'find_spec', return_value=None), \
+                contextlib.redirect_stdout(out):
+            code = pull.main(['--config', self.config, folder],
+                             read_email=lambda _: 'a@b.c',
+                             read_password=lambda _: 'PW-SECRET')
+
+        self.assertEqual(code, 0)
+        text = out.getvalue()
+        self.assertIn('1 session(s) from 1 run document(s)', text)
+        for secret in ('KEY-SECRET', 'TOKEN-SECRET', 'PW-SECRET'):
+            self.assertNotIn(secret, text)
+        self.assertTrue(os.path.isfile(os.path.join(
+            folder, 'json', 'v1.0',
+            '02026-12-02_10_00_00-release-u1abcd.json')))
+
+    def test_sign_in_failure_exits_1_and_hides_the_password(self):
+        self.write_config('{"projectId": "p1", "webApiKey": "KEY-SECRET"}')
+        err = io.StringIO()
+
+        with mock.patch.object(pull, 'sign_in',
+                               side_effect=pull.PullError(
+                                   'HTTP 400: INVALID_PASSWORD')), \
+                mock.patch.object(pull, 'list_run_documents') as listing, \
+                contextlib.redirect_stderr(err):
+            code = pull.main(['--config', self.config, self.dir],
+                             read_email=lambda _: 'a@b.c',
+                             read_password=lambda _: 'PW-SECRET')
+
+        self.assertEqual(code, 1)
+        self.assertIn('INVALID_PASSWORD', err.getvalue())
+        self.assertNotIn('PW-SECRET', err.getvalue())
+        listing.assert_not_called()
 
 
 if __name__ == '__main__':
