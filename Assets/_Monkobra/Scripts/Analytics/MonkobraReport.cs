@@ -224,12 +224,7 @@ public static class MonkobraReport {
         float minHeight = 0f;
         float maxHeight = 1f;
         foreach (RunSample sample in data.Samples) {
-            // rounded as a float, a widened one can round the other way
-            double elapsedS = double.Parse(
-                sample.Elapsed.ToString("F1", CultureInfo.InvariantCulture),
-                CultureInfo.InvariantCulture
-            );
-            run.Sample(SAMPLES, elapsedS, sample.Height, sample.Stamina);
+            run.Sample(SAMPLES, sample.Elapsed, sample.Height, sample.Stamina);
             minHeight = Mathf.Min(minHeight, sample.Height);
             maxHeight = Mathf.Max(maxHeight, sample.Height);
         }
