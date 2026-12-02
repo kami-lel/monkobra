@@ -71,11 +71,11 @@ test('leaderboard REST contract, maximum scores and access rules', async () => {
   assert.deepEqual((await top.json()).filter(r => r.document)
     .map(r => r.document.fields.score.integerValue), ['900', '500']);
   const otherBoard = await request(`${api}:commit`,
-    commit(first.localId, 42, 'Climber', 'endless'), first.idToken);
+    commit(first.localId, 42, 'Climber', 'hardcore'), first.idToken);
   assert.equal(otherBoard.status, 200, await otherBoard.text());
-  const endless = await request(`${api}/leaderboards/endless:runQuery`,
+  const hardcore = await request(`${api}/leaderboards/hardcore:runQuery`,
     query(), first.idToken);
-  assert.deepEqual((await endless.json()).filter(r => r.document)
+  assert.deepEqual((await hardcore.json()).filter(r => r.document)
     .map(r => r.document.fields.score.integerValue), ['42']);
   // Rename updates the same UID's document without replacing a personal best.
   const renamed = await request(`${api}:commit`,

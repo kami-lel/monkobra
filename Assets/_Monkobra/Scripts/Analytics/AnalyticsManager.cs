@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// The data collection half of analytics: observes the game, stamps every
 /// event, samples height and stamina, and opens and closes the runs of a
-/// session. What it collects is <see cref="SessionData"/>; how it looks is
-/// <see cref="AnalyticsMarkdownWriter"/>, where it is saved is
+/// session. What it collects is <see cref="SessionData"/>; what its report
+/// shows is <see cref="MonkobraReport"/>, where it is saved is
 /// <see cref="AnalyticsSessionFile"/>.
 /// <para>
 /// A session is one game launch, and every run adds one entry. Scene restarts
@@ -94,9 +94,9 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     /// <summary>
-    /// hands the session report to the browser as a download; elsewhere it
-    /// saves the session file instead. A run still open is rendered as it
-    /// stands and keeps recording.
+    /// hands the session file to the browser as a download; elsewhere it
+    /// saves it instead. A run still open is written as it stands and keeps
+    /// recording.
     /// </summary>
     public void DownloadReport() {
         if (file.TryDownload(session)) {

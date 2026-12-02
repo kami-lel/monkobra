@@ -34,7 +34,7 @@ public static class DeathCauseResolver {
         return branch >= web ? DeathCause.Branch : DeathCause.Web;
     }
 
-    /// <returns>label shown in the session file</returns>
+    /// <returns>label shown in the report</returns>
     public static string GetDisplayName(DeathCause cause) {
         return cause == DeathCause.GreatCobra
             ? "Great Cobra"

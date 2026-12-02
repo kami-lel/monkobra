@@ -20,25 +20,60 @@ UnityWebRequest and REST, without a native Firebase SDK or Cloud Functions.
    **never** a service-account JSON file or private key.
 6. The config `Settings/Scoring/FirebaseLeaderboardConfig.asset` already exists
    and is assigned to `Prefabs/LoseScreen/Leaderboard.prefab`; no menu step is
-   needed.
-7. Enter Project Id and Web Api Key in that asset, leave Use Emulators off, and
-   enable Use Online Leaderboard. Save and play `GameplayScene`.
-8. Finish a run, then finish a lower-scoring run: the saved highest score should
-   remain. Use another browser profile/device to check shared rankings. Rebuild
-   WebGL through the existing build profile for the hosted game to use it.
+   needed, and nothing is typed into it for a build.
+7. Write the [local file](#local-file) with the 2 copied values, `apiKey` going
+   in as `webApiKey`.
+8. Make a WebGL build with either profile of [Build](build-doc.md) and host it.
+   Finish a run, then finish a lower-scoring run: the saved highest score should
+   remain. Use another browser profile/device to check shared rankings.
 
-The committed config is an empty, disabled template. Configure the project ID
-and client API key locally before enabling the online board; do not commit the
-filled settings. A disabled, absent or incomplete config retains the original
-simulated board, labelled **PRACTICE**. Never put private service credentials or
-a player's refresh token in that asset.
+## Local file
+
+`tools/firebase/firebase-config.local.json`, ignored by git:
+
+```json
+{ "projectId": "your-project-id", "webApiKey": "your-web-api-key" }
+```
+
+Every WebGL build reads it (`FirebaseBuildConfig`, an Editor script): before the
+build it sets Project Id, Web Api Key and Use Online Leaderboard on the config
+asset, and after the build it restores the prior values. A failed or cancelled
+build restores them on the next Editor tick or, if the Editor closed first, the
+next time the project loads; check `git status` before committing after one.
+
+| Local file | WebGL build |
+| --- | --- |
+| valid | online board |
+| missing | warns and goes on; the committed asset gives the **PRACTICE** board |
+| not JSON, malformed `projectId`, or blank `webApiKey` | fails |
+
+Other platforms never read the file. The committed config stays an empty,
+disabled template: a disabled, absent or incomplete config shows the simulated
+board, labelled **PRACTICE**. Editor Play reads the asset, not the local file, so
+test there with the [emulators](#local-testing-without-a-firebase-account); never
+commit a filled asset, and never put private service credentials or a player's
+refresh token in it or in the local file.
+
+## The key ships in the build
+
+The file keeps the key out of git, not away from players: every WebGL build
+contains `projectId` and the Web API key, and anyone who downloads the game can
+read them. Firebase treats both as public client identifiers, so the
+[rules](../tools/firebase/firestore.rules) are what guard the data (see
+[Cost and trust limits](#cost-and-trust-limits)).
+
+The key may also be limited by HTTP referrer (Google Cloud console > APIs &
+Services > Credentials > the key > Application restrictions > Websites). If it
+is, allow both hosts the game is served from: GitHub Pages, and itch.io, which
+runs the game in a frame from a separate file host. Take each exact host from the
+Referer of a failing request in the browser's Network tab. A host left off shows
+**OFFLINE | SAVED LOCALLY**.
 
 ## What is saved
 
 - `/leaderboards/normal/scores/{uid}` and
-  `/leaderboards/endless/scores/{uid}` hold separate rankings; the `endless`
-  board is Hardcore Mode's, its key kept from the old mode name (HACK, rename
-  with the rules later).
+  `/leaderboards/hardcore/scores/{uid}` hold separate rankings, the latter for
+  Hardcore Mode.
 - Each document contains only `displayName` and integer `score`. Before a nickname
   is saved, it uses `Climber <first six UID characters>`. The lose screen has a
   name field and SAVE button; Enter also saves while editing. Names accept 1–16
