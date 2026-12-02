@@ -13,6 +13,8 @@ graph LR
   Data -->|read by| Report[Report Declaration<br/>MonkobraReport.cs]
   Report -->|session JSON| File[Session file<br/>AnalyticsSessionFile]
   File -->|rendered by| Viz[Data Visualization<br/>playledger Python]
+  Collect -->|per run| Cloud[Firestore analyticsRuns<br/>AnalyticsUploader]
+  Cloud -->|pulled by| Viz
 ```
 
 ### Data Collection
@@ -24,7 +26,7 @@ graph LR
 - Timed Samples: height and stamina are sampled together on a fixed interval, plus once at run start and once at run end, so both curves share one time axis
 - Death Cause: the game does not report one, so `DeathCauseResolver` infers it when the run closes: a branch hit or web encounter shortly before the loss names the cause, otherwise the great cobra did it
 - Tuning: sample interval, autosave interval, and the death cause window live in `AnalyticsConfig.asset`, never in code
-- Hand-Off: everything collected is stored in `RunData` and `SessionData`, plain data with no logic. They are the only link to the visualization, so either part can change, or the mock generator can stand in for the collection, without touching the other
+- Hand-Off: everything collected is stored in `RunData` and `SessionData`, plain data with no logic. They are the only link to the visualization, so either part can change, or the cloud upload can be swapped without touching the other
 
 ### Data Visualization
 
@@ -50,7 +52,7 @@ Each Run Section answers "how did this one attempt go":
 - Event Tables (rows of time since start, and height where it matters): every banana, coconut, branch hit, web, leap, and boss event; reflect risk against reward, the grabs made against the hits taken ([Metric #7](#metric-7-event-counts-per-run)), and give the exact moment behind any shape seen in a line
 
 - Reading Order: the summary finds the pattern across attempts, then the run sections explain it, so a doubt raised by a bar is answered by the line or table of the run behind it
-- Delivery: `AnalyticsSessionFile` writes the session JSON to one file per launch in `persistentDataPath/Analytics/`, rewritten on session open, run start, every recorded event, game over, quit or pause, and on a timer during a run, so a crash or a closed browser tab loses almost nothing; a WebGL player hands it to the browser as a download instead
+- Delivery: `AnalyticsSessionFile` writes the session JSON to one file per launch in `persistentDataPath/Analytics/` on the Editor and Windows, rewritten on session open, run start, every recorded event, game over, quit or pause, and on a timer during a run; every run is also uploaded to the cloud, so a crash or a closed browser tab loses at most the last upload interval, and a WebGL player keeps no file, its cloud copy is its only record
 
 ### Showcase
 
