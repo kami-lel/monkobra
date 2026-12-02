@@ -3,8 +3,8 @@
 /// </summary>
 public enum HackAction {
     // the values are the ones the config asset stores, so they stay fixed
-    // whatever the declaration order: 3 belonged to the boss jump key,
-    // removed for the boss dev scenes, never reuse it
+    // whatever the declaration order. Retired, never reuse: 3 (the boss jump
+    // key, removed for the boss dev scenes) & 8 (the report download)
     /// <summary>toggles <see cref="RunController.CobraNoClip"/></summary>
     NoClip,
 
@@ -25,9 +25,6 @@ public enum HackAction {
     /// trigger height, the Cobra King counted as beaten (its armor worn), in
     /// the normal run; back w/ its old value</summary>
     SpiderJump = 12,
-
-    /// <summary>downloads the analytics session report in the browser</summary>
-    DownloadReport = 8,
 
     /// <summary>closes the analytics session and opens a new file</summary>
     RestartSession = 9,

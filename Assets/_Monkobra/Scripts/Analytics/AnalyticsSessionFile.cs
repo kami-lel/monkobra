@@ -4,9 +4,9 @@ using Playledger;
 using UnityEngine;
 
 /// <summary>
-/// The file half of analytics: where the session file lives and how it gets
-/// out, as a file or as a browser download. Holds no analytics data; playledger
-/// writes what <see cref="MonkobraReport"/> makes of it.
+/// The file half of analytics: where the session file lives and how it is
+/// written. Holds no analytics data; playledger writes what
+/// <see cref="MonkobraReport"/> makes of it.
 /// </summary>
 public class AnalyticsSessionFile {
     // Public Members  #########################################################
@@ -75,19 +75,6 @@ public class AnalyticsSessionFile {
 
         return PlayledgerFile.Save(
             FilePath,
-            MonkobraReport.BuildSpec(),
-            MonkobraReport.BuildSession(session, DateTime.Now)
-        );
-    }
-
-    /// <summary>
-    /// if the browser took the file of <paramref name="session"/> as a
-    /// download, ie a WebGL player; elsewhere false, so the caller saves the
-    /// file instead
-    /// </summary>
-    public bool TryDownload(SessionData session) {
-        return PlayledgerFile.Download(
-            PlayledgerFile.GetFileName(session.StartClock),
             MonkobraReport.BuildSpec(),
             MonkobraReport.BuildSession(session, DateTime.Now)
         );

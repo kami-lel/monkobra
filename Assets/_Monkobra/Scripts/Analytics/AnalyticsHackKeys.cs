@@ -10,12 +10,10 @@ public class AnalyticsHackKeys {
     public AnalyticsHackKeys(
         HackShortcutConfig shortcuts,
         Action onRestartSession,
-        Action onDownloadReport,
         Action onMockSession
     ) {
         this.shortcuts = shortcuts;
         this.onRestartSession = onRestartSession;
-        this.onDownloadReport = onDownloadReport;
         this.onMockSession = onMockSession;
     }
 
@@ -30,9 +28,6 @@ public class AnalyticsHackKeys {
         if (shortcuts.WasPressedThisFrame(HackAction.RestartSession)) {
             onRestartSession();
         }
-        if (shortcuts.WasPressedThisFrame(HackAction.DownloadReport)) {
-            onDownloadReport();
-        }
         if (shortcuts.WasPressedThisFrame(HackAction.MockSession)) {
             onMockSession();
         }
@@ -41,6 +36,5 @@ public class AnalyticsHackKeys {
     // private members  ########################################################
     private readonly HackShortcutConfig shortcuts;
     private readonly Action onRestartSession;
-    private readonly Action onDownloadReport;
     private readonly Action onMockSession;
 }

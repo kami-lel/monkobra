@@ -93,25 +93,6 @@ public class AnalyticsManager: MonoBehaviour {
         }
     }
 
-    /// <summary>
-    /// hands the session file to the browser as a download; elsewhere it
-    /// saves it instead. A run still open is written as it stands and keeps
-    /// recording.
-    /// </summary>
-    public void DownloadReport() {
-        if (file.TryDownload(session)) {
-            return;
-        }
-
-        if (SaveSession()) {
-            if (Debug.isDebugBuild) {
-                Debug.Log("Analytics:\treport saved " + SessionFilePath, this);
-            }
-        } else {
-            Debug.LogWarning("Analytics:\tfail to save report", this);
-        }
-    }
-
     // Inspector Fields  #######################################################
     [SerializeField]
     [Tooltip("shared analytics tuning")]
@@ -147,7 +128,6 @@ public class AnalyticsManager: MonoBehaviour {
         hackKeys = new AnalyticsHackKeys(
             hackShortcuts,
             OnRestartSessionKey,
-            DownloadReport,
             SaveMockSession
         );
         SceneManager.sceneLoaded += OnSceneLoaded;
