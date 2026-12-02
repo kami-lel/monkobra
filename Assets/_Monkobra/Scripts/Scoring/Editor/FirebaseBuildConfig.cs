@@ -1,0 +1,144 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+/// <summary>
+/// Fills the committed <see cref="FirebaseLeaderboardConfig"/> asset from the
+/// git-ignored <c>tools/firebase/firebase-config.local.json</c> for the length
+/// of a WebGL build, then restores the prior values, so the key ships in the
+/// build and never enters git. Without the file the build keeps the
+/// <b>PRACTICE</b> board; an invalid file fails the build.
+/// </summary>
+public class FirebaseBuildConfig:
+    IPreprocessBuildWithReport, IPostprocessBuildWithReport {
+    // Public Members  #########################################################
+    public int callbackOrder => 0;
+
+    public void OnPreprocessBuild(BuildReport report) {
+        if (report.summary.platform != BuildTarget.WebGL) {
+            return;
+        }
+        if (!File.Exists(LOCAL_FILE)) {
+            Debug.LogWarning("FirebaseBuildConfig:\tno " + LOCAL_FILE
+                + ", build goes on with the PRACTICE board");
+            return;
+        }
+
+        Values local = ReadLocalFile();
+        FirebaseLeaderboardConfig config = LoadAsset();
+        priorValues = ReadValues(config);
+        WriteValues(config, local);
+        if (Debug.isDebugBuild) {
+            Debug.Log("FirebaseBuildConfig:\tfilled " + ASSET
+                + " for project " + local.projectId);
+        }
+    }
+
+    public void OnPostprocessBuild(BuildReport report) {
+        Restore();
+    }
+
+    // private members  ########################################################
+    // the 3 asset fields a build overrides; null while nothing is filled
+    private static Values priorValues;
+
+    private static void Restore() {
+        if (priorValues == null) {
+            return;
+        }
+        WriteValues(LoadAsset(), priorValues);
+        priorValues = null;
+        if (Debug.isDebugBuild) {
+            Debug.Log("FirebaseBuildConfig:\trestored " + ASSET);
+        }
+    }
+
+    // never quotes the file in an error, so the key stays out of build logs
+    private static Values ReadLocalFile() {
+        Values local;
+        try {
+            local = JsonUtility.FromJson<Values>(File.ReadAllText(LOCAL_FILE));
+        }
+        catch (ArgumentException) {
+            throw new BuildFailedException(
+                "FirebaseBuildConfig:\tnot JSON: " + LOCAL_FILE);
+        }
+        if (local == null) {
+            throw new BuildFailedException(
+                "FirebaseBuildConfig:\tempty file: " + LOCAL_FILE);
+        }
+
+        local.useOnlineLeaderboard = true;
+        if (!IsAccepted(local)) {
+            throw new BuildFailedException("FirebaseBuildConfig:\tinvalid "
+                + "projectId or blank webApiKey in " + LOCAL_FILE);
+        }
+        return local;
+    }
+
+    // asks a throwaway config, so the asset's own rules stay the only copy
+    private static bool IsAccepted(Values values) {
+        FirebaseLeaderboardConfig probe =
+            ScriptableObject.CreateInstance<FirebaseLeaderboardConfig>();
+        try {
+            ApplyValues(new SerializedObject(probe), values);
+            return probe.IsConfigured;
+        }
+        finally {
+            UnityEngine.Object.DestroyImmediate(probe);
+        }
+    }
+
+    private static FirebaseLeaderboardConfig LoadAsset() {
+        FirebaseLeaderboardConfig config =
+            AssetDatabase.LoadAssetAtPath<FirebaseLeaderboardConfig>(ASSET);
+        if (config == null) {
+            throw new BuildFailedException(
+                "FirebaseBuildConfig:\tmissing asset: " + ASSET);
+        }
+        return config;
+    }
+
+    private static Values ReadValues(FirebaseLeaderboardConfig config) {
+        SerializedObject serialized = new SerializedObject(config);
+        return new Values {
+            useOnlineLeaderboard =
+                serialized.FindProperty("useOnlineLeaderboard").boolValue,
+            projectId = serialized.FindProperty("projectId").stringValue,
+            webApiKey = serialized.FindProperty("webApiKey").stringValue
+        };
+    }
+
+    private static void WriteValues(
+        FirebaseLeaderboardConfig config, Values values
+    ) {
+        ApplyValues(new SerializedObject(config), values);
+        EditorUtility.SetDirty(config);
+        AssetDatabase.SaveAssetIfDirty(config);
+    }
+
+    private static void ApplyValues(SerializedObject target, Values values) {
+        target.FindProperty("useOnlineLeaderboard").boolValue =
+            values.useOnlineLeaderboard;
+        target.FindProperty("projectId").stringValue = values.projectId;
+        target.FindProperty("webApiKey").stringValue = values.webApiKey;
+        target.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // field names match the local file's keys & the asset's serialized fields
+    [Serializable]
+    private class Values {
+        public bool useOnlineLeaderboard;
+        public string projectId = "";
+        public string webApiKey = "";
+    }
+
+    // constants  ##############################################################
+    private const string LOCAL_FILE =
+        "tools/firebase/firebase-config.local.json";
+    private const string ASSET =
+        "Assets/_Monkobra/Settings/Scoring/FirebaseLeaderboardConfig.asset";
+}
