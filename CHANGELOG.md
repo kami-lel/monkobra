@@ -29,7 +29,7 @@ todo add 3x fruit
 ## [Unreleased]
 
 > [!WARNING]
-> Do not land on `dev` yet: the playledger package is a local path that works only beside a `u3d-playledger-md` clone.
+> Do not push `dev` yet: the playledger package is a local path that works only beside a `u3d-playledger-md` clone holding it.
 
 ### Added
 
@@ -40,6 +40,7 @@ todo add 3x fruit
 
 - the Hardcore leaderboard board key is `hardcore`, renamed from `endless`: publish the new Firestore rules; a Hardcore best saved on a device under the old key is not read
 - analytics saves a session JSON file instead of markdown: render it with `playledger` to read the report
+- a WebGL build fails on an invalid local Firebase file; a missing one only warns and ships the practice board
 
 ### Deprecated
 

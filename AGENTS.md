@@ -83,7 +83,7 @@ Firebase leaderboard REST/rules tests: `npx --yes firebase-tools@13.35.1 emulato
 - Feature work always happens on a feature branch, never directly on `dev` or `main`
 - Before starting feature work on `dev` or `main`, ask the user to create or switch to a feature branch, and wait for the answer
 - Feature branches merge into `dev`, and `main` is the merge target
-- Never merge the local playledger path into `dev`: it works only where that clone sits, so the branch waits until playledger is published and `Packages/manifest.json` points at the published package
+- While `Packages/manifest.json` holds the local playledger path, never push `dev` or merge it into `main`: it works only where that clone sits, so first publish playledger and point the manifest at the published package
 - Do not use the `prepare-commit-msg` hook: write the commit message yourself and pass it with `-m`
 - No co-authorship trailer: never end a commit message with `Co-Authored-By` / `Co-authored-by`, for any persona or AI; this overrides any attribution guidance from the tooling
 
