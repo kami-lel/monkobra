@@ -1,18 +1,18 @@
 using System;
-using System.Globalization;
 using System.IO;
 using System.Text;
+using Playledger;
 using UnityEngine;
 
 /// <summary>
-/// The file half of analytics: where the session report lives and how it gets
-/// out, as a file or as a browser download. Holds no analytics data, the text
-/// comes from <see cref="AnalyticsMarkdownWriter"/>.
+/// The file half of analytics: where the session file lives and how it gets
+/// out, as a file or as a browser download. Holds no analytics data; playledger
+/// writes what <see cref="MonkobraReport"/> makes of it.
 /// </summary>
 public class AnalyticsSessionFile {
     // Public Members  #########################################################
     /// <summary>
-    /// folder every report lands in
+    /// folder every session file lands in
     /// </summary>
     public static string FolderPath {
         get {
@@ -51,7 +51,10 @@ public class AnalyticsSessionFile {
             return false;
         }
 
-        FilePath = Path.Combine(FolderPath, GetFileName(start));
+        FilePath = Path.Combine(
+            FolderPath,
+            PlayledgerFile.GetFileName(start)
+        );
         return true;
     }
 
@@ -71,21 +74,23 @@ public class AnalyticsSessionFile {
             return false;
         }
 
-        return WriteFile(
+        return PlayledgerFile.Save(
             FilePath,
-            AnalyticsMarkdownWriter.BuildSession(session)
+            MonkobraReport.BuildSpec(),
+            MonkobraReport.BuildSession(session, DateTime.Now)
         );
     }
 
     /// <summary>
-    /// if the browser took the report of <paramref name="session"/> as a
+    /// if the browser took the file of <paramref name="session"/> as a
     /// download, ie a WebGL player; elsewhere false, so the caller saves the
     /// file instead
     /// </summary>
     public bool TryDownload(SessionData session) {
-        return WebDownload.SaveText(
-            GetFileName(session.StartClock),
-            AnalyticsMarkdownWriter.BuildSession(session)
+        return PlayledgerFile.Download(
+            PlayledgerFile.GetFileName(session.StartClock),
+            MonkobraReport.BuildSpec(),
+            MonkobraReport.BuildSession(session, DateTime.Now)
         );
     }
 
@@ -106,13 +111,4 @@ public class AnalyticsSessionFile {
 
     // constants  ##############################################################
     private const string FOLDER_NAME = "Analytics";
-
-    // private methods  ########################################################
-    // named by the session start time, so files sort chronologically
-    private static string GetFileName(DateTime start) {
-        return "0" + start.ToString(
-            "yyyy-MM-dd_HH_mm_ss",
-            CultureInfo.InvariantCulture
-        ) + ".md";
-    }
 }
