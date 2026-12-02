@@ -2,6 +2,16 @@
 
 Unity `6000.3.22f1`. Every build uses its own Build Profile in `Assets/Settings/Build Profiles/` and goes to `builds/Monkobra v<version>+<Target>`, version from Player Settings. The profiles carry no Player Settings override, so every build reads the project's Player Settings and the version needs bumping only there; keep it that way, since a profile with its own override keeps a stale copy (WebGL-only values such as the exception support, IL2CPP code generation, and stripping level sit in the global Player Settings under their WebGL keys). No build is committed; `builds/` stays gitignored. Build only from the profile; change a setting in the profile, never per build.
 
+## Leaderboard Config
+
+Both WebGL profiles take the online leaderboard's settings from
+`tools/firebase/firebase-config.local.json`, ignored by git, so write it once on
+each machine that builds, in the shape given in
+[Leaderboard](leaderboard-doc.md#local-file). The build fills the config asset
+from it and restores the asset afterwards. Without the file the build warns and
+ships the **PRACTICE** board; an invalid file fails the build. The Windows build
+does not read it.
+
 ## GitHub Pages
 
 Profile: `GithubPages` (WebGL)
@@ -21,8 +31,9 @@ Phones: iOS browsers (all WebKit) have no Fullscreen API for a canvas and cannot
 
 Steps:
 
-1. `File > Build Profiles`, select `GithubPages`, click Build, choose the location
-2. Test, since WebGL will not run from `file://`:
+1. Put the [leaderboard's local file](#leaderboard-config) in place
+2. `File > Build Profiles`, select `GithubPages`, click Build, choose the location
+3. Test, since WebGL will not run from `file://`:
 
 ```bash
 python3 -m http.server 8000 --directory "builds/Monkobra v1.0.1+GitHub"
@@ -37,14 +48,15 @@ Profile settings: same as GitHub Pages, Development Build on included (`Disabled
 
 Steps:
 
-1. `File > Build Profiles`, select `ItchIO`, click Build, choose the location
-2. Zip the folder's contents, so `index.html` sits at the zip root
-3. Page settings: Kind of project `HTML`, tick "played in the browser"
-4. Embed options: "Embed in page" with a manual size of 1280×720; `FitWindow` fits the game into whatever frame size is set
-5. Frame options: tick only "Fullscreen button"
-6. Set visibility to Draft while testing, then Public
-7. Re-upload: upload the new zip, delete the old one
-8. Check: load in a private window, watch the devtools Network tab
+1. Put the [leaderboard's local file](#leaderboard-config) in place
+2. `File > Build Profiles`, select `ItchIO`, click Build, choose the location
+3. Zip the folder's contents, so `index.html` sits at the zip root
+4. Page settings: Kind of project `HTML`, tick "played in the browser"
+5. Embed options: "Embed in page" with a manual size of 1280×720; `FitWindow` fits the game into whatever frame size is set
+6. Frame options: tick only "Fullscreen button"
+7. Set visibility to Draft while testing, then Public
+8. Re-upload: upload the new zip, delete the old one
+9. Check: load in a private window, watch the devtools Network tab
 
 Limits: 1,000 files, 240 characters per path, 500 MB total, 200 MB per file.
 
