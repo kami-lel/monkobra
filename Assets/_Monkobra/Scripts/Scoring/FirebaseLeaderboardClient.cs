@@ -70,9 +70,7 @@ public sealed class FirebaseLeaderboardClient {
     public async Task<Result> SubmitAndLoad(
         string board, long score, int limit
     ) {
-        // Hack: "endless" is the Hardcore board's key, kept so the deployed
-        // Firebase rules still accept it; rename together w/ the rules later
-        if (board != "normal" && board != "endless") {
+        if (board != "normal" && board != "hardcore") {
             throw new ArgumentException("Unknown leaderboard.", nameof(board));
         }
         limit = Math.Max(1, Math.Min(10, limit));
