@@ -30,7 +30,11 @@ todo add 3x fruit
 
 ### Added
 
+- WebGL builds fill the Firebase leaderboard settings from the git-ignored `tools/firebase/firebase-config.local.json`, then restore the committed asset, so the key never enters git
+
 ### Changed
+
+- the Hardcore leaderboard board key is `hardcore`, renamed from `endless`: publish the new Firestore rules; a Hardcore best saved on a device under the old key is not read
 
 ### Deprecated
 
