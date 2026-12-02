@@ -56,7 +56,12 @@ service cloud.firestore {
       allow create: if ownRun() && validRun();
       allow update: if ownRun() && validRun()
         && resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/analyticsReaders/$(request.auth.uid));
       allow delete: if false;
+    }
+    match /analyticsReaders/{uid} {
+      allow read, write: if false;
     }
   }
 }
