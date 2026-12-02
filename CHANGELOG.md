@@ -28,17 +28,24 @@ todo add 3x fruit
 
 ## [Unreleased]
 
+> [!WARNING]
+> Do not land on `dev` yet: the playledger package is a local path that works only beside a `u3d-playledger-md` clone.
+
 ### Added
 
 - WebGL builds fill the Firebase leaderboard settings from the git-ignored `tools/firebase/firebase-config.local.json`, then restore the committed asset, so the key never enters git
+- the `com.kami-lel.playledger` package, which saves and downloads the analytics session; its Python tool renders the markdown report
 
 ### Changed
 
 - the Hardcore leaderboard board key is `hardcore`, renamed from `endless`: publish the new Firestore rules; a Hardcore best saved on a device under the old key is not read
+- analytics saves a session JSON file instead of markdown: render it with `playledger` to read the report
 
 ### Deprecated
 
 ### Removed
+
+- the game's own markdown writer and web download bridge, both replaced by playledger
 
 ### Fixed
 
