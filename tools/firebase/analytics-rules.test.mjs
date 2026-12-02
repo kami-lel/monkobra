@@ -136,3 +136,56 @@ test('analytics run writes: own create and update, fields, paths', async () => {
     `${api}/analyticsRuns/${id}`, undefined, owner.idToken, 'DELETE');
   assert.equal(deletion.status, 403);
 });
+
+test('analytics run reads: reader only, readers collection closed', async () => {
+  const writer = await player();
+  const reader = await player();
+  const id = runId(writer.localId, 1);
+  // The emulator's "owner" token bypasses rules: it seeds the data.
+  const seed = await request(`${api}:commit`,
+    runCommit(id, runFields(writer.localId)), 'owner');
+  assert.equal(seed.status, 200, await seed.text());
+  const readerDoc = `${api}/analyticsReaders/${reader.localId}`;
+  const grant = await request(readerDoc, { fields: {
+    enabled: { booleanValue: true } } }, 'owner', 'PATCH');
+  assert.equal(grant.status, 200, await grant.text());
+
+  const runUrl = `${api}/analyticsRuns/${id}`;
+  const runQuery = `${api}/analyticsRuns:runQuery`;
+  const listQuery = { structuredQuery: {
+    from: [{ collectionId: 'analyticsRuns' }] } };
+
+  // A reader reads a run by ID and lists runs.
+  const byId = await request(runUrl, undefined, reader.idToken, 'GET');
+  assert.equal(byId.status, 200, await byId.text());
+  const listed = await request(runQuery, listQuery, reader.idToken);
+  assert.equal(listed.status, 200, await listed.text());
+
+  // A signed-in non-reader and an anonymous client read nothing.
+  const outsider = await player();
+  for (const token of [outsider.idToken, undefined]) {
+    const denied = await request(runUrl, undefined, token, 'GET');
+    assert.equal(denied.status, 403, await denied.text());
+    const deniedList = await request(runQuery, listQuery, token);
+    assert.equal(deniedList.status, 403, await deniedList.text());
+  }
+
+  // The writer, not listed as reader, cannot read their own runs back.
+  const ownerRead = await request(runUrl, undefined, writer.idToken, 'GET');
+  assert.equal(ownerRead.status, 403);
+
+  // Clients can neither read nor write analyticsReaders.
+  const selfRead = await request(
+    `${api}/analyticsReaders/${reader.localId}`,
+    undefined, reader.idToken, 'GET');
+  assert.equal(selfRead.status, 403);
+  const selfGrant = await request(
+    `${api}/analyticsReaders/${outsider.localId}`,
+    { fields: { enabled: { booleanValue: true } } },
+    outsider.idToken, 'PATCH');
+  assert.equal(selfGrant.status, 403);
+  const anonGrant = await request(
+    `${api}/analyticsReaders/${outsider.localId}`,
+    { fields: { enabled: { booleanValue: true } } }, undefined, 'PATCH');
+  assert.equal(anonGrant.status, 403);
+});
