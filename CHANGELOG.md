@@ -1,13 +1,14 @@
 # Monkobra CHANGELOG
 
 <!--
+Bug make leaderboard works
+Todo vertical version adaptation
+
 fixme spider king tutorial general mpv
 fixme cobra king tutorial general mpv
 fixme F3 hack key label says speed x3, the code buff is x5
-bug make leaderboard works
 fixme mpv ramping during normal gameplay
 todo lighting improvement
-todo vertical version adaptation
 todo chinese version
 todo add 3x fruit
 -->
