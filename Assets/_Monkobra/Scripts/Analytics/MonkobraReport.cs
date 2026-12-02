@@ -11,6 +11,7 @@ public static class MonkobraReport {
     /// <returns>declaration saved along every session</returns>
     public static ReportSpec BuildSpec() {
         ReportSpec spec = new ReportSpec("MonKobra Analytics");
+        DeclareSummary(spec.Summary);
         DeclareRun(spec.Run);
 
         return spec;
@@ -37,6 +38,22 @@ public static class MonkobraReport {
     private const string STAMINA = "stamina";
 
     // private methods  ########################################################
+    // sums up the lost runs, split by mode as their difficulty differs
+    private static void DeclareSummary(SummarySpec summary) {
+        DeathCause[] causes = (DeathCause[])Enum.GetValues(typeof(DeathCause));
+        string[] causeOrder = Array.ConvertAll(
+            causes,
+            DeathCauseResolver.GetDisplayName
+        );
+        summary.Only(STATUS, RunStatus.Lost.ToString())
+            .SplitBy(MODE, Enum.GetNames(typeof(RunMode)))
+            .CountPie("Death Causes", DEATH_CAUSE, causeOrder)
+            .RunBars("Final Score vs Run", SCORE, "Score")
+            .RunBars("Highest Height vs Run", HIGHEST_HEIGHT, "Height (u)")
+            .RunBars("Death Height vs Run", DEATH_HEIGHT, "Height (u)")
+            .RunBars("Duration vs Run", DURATION, "Duration (s)");
+    }
+
     // blocks of every run, in report order
     private static void DeclareRun(RunSpec run) {
         string lost = RunStatus.Lost.ToString();
