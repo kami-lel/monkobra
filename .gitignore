@@ -125,5 +125,8 @@ InitTestScene*.unity*
 /firebase-debug.log
 /firestore-debug.log
 
+# Firebase leaderboard settings filled into WebGL builds, never committed
+/tools/firebase/firebase-config.local.json
+
 # Python bytecode from the tools/ generators
 __pycache__/

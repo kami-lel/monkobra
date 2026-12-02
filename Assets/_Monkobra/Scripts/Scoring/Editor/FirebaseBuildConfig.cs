@@ -10,7 +10,9 @@ using UnityEngine;
 /// git-ignored <c>tools/firebase/firebase-config.local.json</c> for the length
 /// of a WebGL build, then restores the prior values, so the key ships in the
 /// build and never enters git. Without the file the build keeps the
-/// <b>PRACTICE</b> board; an invalid file fails the build.
+/// <b>PRACTICE</b> board; an invalid file fails the build. A failed or
+/// cancelled build restores on the next Editor tick or, if the Editor closed,
+/// on the next load, from a record kept under <c>Library/</c>.
 /// </summary>
 public class FirebaseBuildConfig:
     IPreprocessBuildWithReport, IPostprocessBuildWithReport {
@@ -18,6 +20,8 @@ public class FirebaseBuildConfig:
     public int callbackOrder => 0;
 
     public void OnPreprocessBuild(BuildReport report) {
+        // a leftover fill must never pass for the prior values, nor ship
+        Restore();
         if (report.summary.platform != BuildTarget.WebGL) {
             return;
         }
@@ -29,7 +33,9 @@ public class FirebaseBuildConfig:
 
         Values local = ReadLocalFile();
         FirebaseLeaderboardConfig config = LoadAsset();
-        priorValues = ReadValues(config);
+        // record & restore are in place before the key reaches the asset
+        File.WriteAllText(RECORD, JsonUtility.ToJson(ReadValues(config)));
+        EditorApplication.delayCall += RestoreWhenIdle;
         WriteValues(config, local);
         if (Debug.isDebugBuild) {
             Debug.Log("FirebaseBuildConfig:\tfilled " + ASSET
@@ -42,15 +48,28 @@ public class FirebaseBuildConfig:
     }
 
     // private members  ########################################################
-    // the 3 asset fields a build overrides; null while nothing is filled
-    private static Values priorValues;
+    // a build that fails or is cancelled never reaches the post-build step
+    [InitializeOnLoadMethod]
+    private static void ScheduleRestore() {
+        EditorApplication.delayCall += RestoreWhenIdle;
+    }
 
-    private static void Restore() {
-        if (priorValues == null) {
+    private static void RestoreWhenIdle() {
+        if (BuildPipeline.isBuildingPlayer) {
+            EditorApplication.delayCall += RestoreWhenIdle;
             return;
         }
-        WriteValues(LoadAsset(), priorValues);
-        priorValues = null;
+        Restore();
+    }
+
+    // the record exists exactly while the asset may hold the local values
+    private static void Restore() {
+        if (!File.Exists(RECORD)) {
+            return;
+        }
+        Values prior = JsonUtility.FromJson<Values>(File.ReadAllText(RECORD));
+        WriteValues(LoadAsset(), prior);
+        File.Delete(RECORD);
         if (Debug.isDebugBuild) {
             Debug.Log("FirebaseBuildConfig:\trestored " + ASSET);
         }
@@ -139,6 +158,8 @@ public class FirebaseBuildConfig:
     // constants  ##############################################################
     private const string LOCAL_FILE =
         "tools/firebase/firebase-config.local.json";
+    // under Library/: outlives an Editor restart, never enters git
+    private const string RECORD = "Library/FirebaseBuildConfig.restore.json";
     private const string ASSET =
         "Assets/_Monkobra/Settings/Scoring/FirebaseLeaderboardConfig.asset";
 }
