@@ -1,14 +1,15 @@
 # Monkobra Analytics
 
-How the game records playtests: one markdown report per game launch, with a record of every run. The wider system map is in the [Technical Design Document](monkobra-tdd.md#analytics), the run states it observes are in the [Gameplay Loop](gameplay-loop-doc.md), and the hazards it counts are in [Mobs](mob-doc.md). Why each metric is recorded, its hypothesis, and the recorded findings are in [Analytics Metrics](analytics-metrics-doc.md).
+How the game records playtests: one session file per game launch, with a record of every run, rendered into a markdown report. The wider system map is in the [Technical Design Document](monkobra-tdd.md#analytics), the run states it observes are in the [Gameplay Loop](gameplay-loop-doc.md), and the hazards it counts are in [Mobs](mob-doc.md). Why each metric is recorded, its hypothesis, and the recorded findings are in [Analytics Metrics](analytics-metrics-doc.md).
 
 ## Overview
 
-`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game and writes the data to a markdown file, so a playtest can be read with any markdown viewer that renders Mermaid.
+`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game and writes a session JSON file through the [playledger package](#playledger-package); the playledger Python tool [renders](#rendering-a-report) that file into markdown, so a playtest can be read with any viewer that renders Mermaid.
 
 - Session: one game launch, one file; menus, scene loads and restarts keep the same session
 - Run: one attempt from the start of play to a game over; every run adds one entry to the session file
-- Report: the markdown file, rewritten whole on every save
+- Session File: the `.json` holding the data and the report declaration, rewritten whole on every save
+- Report: the markdown file rendered from a session file
 
 ```mermaid
 graph LR
@@ -19,9 +20,12 @@ graph LR
   Web[SpiderWebTrap] -->|Encountered| AM
   More[Leap, Pause, Cobra Fight, Spider Fight, ~] -->|events| AM
   AM --> Data[SessionData and RunData]
-  Data --> Writer[AnalyticsMarkdownWriter]
-  Writer --> SF[AnalyticsSessionFile]
-  SF --> File[Session markdown file]
+  Data --> Report[MonkobraReport]
+  Report --> Pkg[playledger C# package]
+  SF[AnalyticsSessionFile] -->|save, download| Pkg
+  Pkg --> File[Session JSON file]
+  File --> Tool[playledger Python]
+  Tool --> MD[Markdown report]
 ```
 
 ## Session Lifecycle
@@ -45,11 +49,26 @@ A session opens when the manager wakes, and a run follows the game state.
 
 Files land in `Application.persistentDataPath/Analytics/`.
 
-- Session File: `0<yyyy-MM-dd_HH_mm_ss>.md`, named by the session start time
-- Mock File: `0<stamp>-mock.md`, a fully faked session saved beside the real ones, the live session untouched, see [Mock Session](#mock-session)
-- Download: in a WebGL player the report is handed to the browser as a download instead (`WebDownload`); elsewhere it saves the session file
+- Session File: `u3d-playledger-md-session-<yyyy-MM-dd_HH_mm_ss>.json`, named by the session start time
+- Mock File: the same name ending `-mock.json`, a fully faked session saved beside the real ones, the live session untouched, see [Mock Session](#mock-session)
+- Download: in a WebGL player the session file is handed to the browser as a download instead; elsewhere it is saved
+- Report: the same name as its session file, ending `.md`
 
-The file opens with an h1 title and the app version, then a `Session Summary` (only once a run was lost), then one `## Run N` entry per run.
+### Rendering a Report
+
+The game writes no markdown. With the tool installed from the root of a clone of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) (`python -m pip install ./md-report-generator`), render one file or a whole folder:
+
+```bash
+playledger <file.json | folder> -o <folder>
+```
+
+Without `-o` each report lands beside its session file. Reports saved before this pipeline stay as they are.
+
+### Playledger Package
+
+`com.kami-lel.playledger` is referenced in `Packages/manifest.json` by the local path `file:../../u3d-playledger-md/u3d-recorder`, so the project resolves it only with a clone of `u3d-playledger-md` beside this repository. The session format is defined there, in `schema/session-format.md`.
+
+The report opens with an h1 title and the app version, then a `Session Summary` (only once a run was lost), then one `## Run N` entry per run.
 
 ## Metrics
 
@@ -114,7 +133,7 @@ A metric that never happened still shows its heading with a count of 0.
 
 #### Adding a Metric
 
-Every event above is one `AnalyticsMetric`, so a new one never touches the writer:
+Every event above is one `AnalyticsMetric`, so a new one never touches the report declaration:
 
 1. add an entry to the `AnalyticsMetric` enum, which fixes its place in the report
 2. add its row (heading and whether the table carries height `y`) to the table in `AnalyticsMetrics`
@@ -147,7 +166,7 @@ The keys work in every build, their hints show only in a development build or th
 | Action | Default Key | Effect |
 | --- | --- | --- |
 | `RestartSession` | F7 | closes the session and opens a new file, run numbering restarts |
-| `DownloadReport` | F6 | downloads the report in the browser, saves the file elsewhere |
+| `DownloadReport` | F6 | downloads the session file in the browser, saves it elsewhere |
 | `MockSession` | F8 | saves a mock session file |
 
 The lose screen also carries a Download Analytics button at the top right (`LoseScreenDownloadWidget`) that does what `DownloadReport` does. It is for development builds and the Editor only: outside one the button turns itself off.
@@ -168,19 +187,18 @@ The lose screen also carries a Download Analytics button at the top right (`Lose
 
 All under `Assets/_Monkobra/Scripts/Analytics/`.
 
-Collection, data, and visualization each have one file to open:
+Collection, data, and report each have one file to open:
 
 - Collection: `AnalyticsManager` observes the game, stamps events, samples, opens and closes runs, and asks for a save
 - Data: `SessionData`, `RunData` are the plain data between the two
-- Visualization: `AnalyticsMarkdownWriter` renders the data to markdown tables and Mermaid charts; it reads only the data it is given, so a chart never depends on the live scene
+- Report: `MonkobraReport` declares the headings, facts, charts and tables, and converts the data, composing the texts only the game knows; it reads only the data it is given, so a chart never depends on the live scene
 
 Around them:
 
-- `AnalyticsSessionFile`: session file path, saving, browser download
+- `AnalyticsSessionFile`: session file path, saving and browser download through the package
 - `AnalyticsHackKeys`: polls the dev keys
 - `AnalyticsMetric`, `AnalyticsMetrics`: the event kinds and their report headings
 - `LoseScreenDownloadWidget` (under `Scripts/LoseScreen/`): the dev-only download button
 - `DeathCause`, `DeathCauseResolver`: infers and names the death cause
 - `AnalyticsConfig`: tuning asset
 - `MockAnalyticsGenerator`: builds the mock session
-- `WebDownload`: browser download bridge
