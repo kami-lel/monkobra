@@ -11,8 +11,7 @@ using UnityEngine.SceneManagement;
 /// <see cref="AnalyticsSessionFile"/>.
 /// <para>
 /// A session is one game launch, and every run adds one entry. Scene restarts
-/// keep the same session, and the <see cref="HackAction.RestartSession"/> key
-/// forces a fresh file mid-launch.
+/// keep the same session.
 /// </para>
 /// <para>
 /// A component of the <see cref="GameController"/> prefab, which keeps it
@@ -45,62 +44,10 @@ public class AnalyticsManager: MonoBehaviour {
         }
     }
 
-    // Public Methods  #########################################################
-    /// <summary>
-    /// closes the current session and opens a new file, run numbering restarts
-    /// </summary>
-    public void StartNewSession() {
-        // a run still open belongs to the session being closed
-        CloseRun(RunStatus.Interrupted);
-        DateTime now = DateTime.Now;
-        session = new SessionData {
-            StartClock = now,
-            Title = now.ToString(
-                "yyyy-MM-dd HH:mm:ss",
-                CultureInfo.InvariantCulture
-            ),
-            AppVersion = Application.version
-        };
-        currentRun = null;
-
-        if (!file.Open(now)) {
-            return;
-        }
-        if (!SaveSession()) {
-            file.Close();
-            return;
-        }
-
-        if (Debug.isDebugBuild) {
-            Debug.Log("Analytics:\tsession opened " + SessionFilePath);
-        }
-    }
-
-    /// <summary>
-    /// saves a mock session file beside the real ones, the live session is
-    /// untouched
-    /// </summary>
-    public void SaveMockSession() {
-        string path = MockAnalyticsGenerator.SaveMockSession(
-            AnalyticsSessionFile.FolderPath,
-            DateTime.Now,
-            config.DeathCauseWindowS
-        );
-        if (string.IsNullOrEmpty(path)) {
-            Debug.LogWarning("Analytics:\tfail to save mock session", this);
-        } else if (Debug.isDebugBuild) {
-            Debug.Log("Analytics:\tmock session saved " + path, this);
-        }
-    }
-
     // Inspector Fields  #######################################################
     [SerializeField]
     [Tooltip("shared analytics tuning")]
     private AnalyticsConfig config;
-
-    [SerializeField]
-    [Tooltip("dev/hack keys, they only work in a development build")]
-    private HackShortcutConfig hackShortcuts;
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
@@ -115,21 +62,11 @@ public class AnalyticsManager: MonoBehaviour {
                 "Analytics:\tmust assign Inspector Field: config, "
                 + "using defaults", this);
         }
-        if (hackShortcuts == null) {
-            Debug.LogWarning(
-                "Analytics:\tmust assign Inspector Field: hackShortcuts",
-                this);
-        }
 
         I = this;
         if (config == null) {
             config = ScriptableObject.CreateInstance<AnalyticsConfig>();
         }
-        hackKeys = new AnalyticsHackKeys(
-            hackShortcuts,
-            OnRestartSessionKey,
-            SaveMockSession
-        );
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneNames.Loading += OnSceneLoading;
         // static event, webs spawn at runtime so none can be looked up here
@@ -169,11 +106,6 @@ public class AnalyticsManager: MonoBehaviour {
                 SaveSession();
             }
         }
-
-        // a duplicate instance destroys itself in Awake and has no keys
-        if (hackKeys != null) {
-            hackKeys.Poll();
-        }
     }
 
     // covers Play mode stop in the Editor
@@ -200,15 +132,6 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     // Event Handlers  #########################################################
-    private void OnRestartSessionKey() {
-        Debug.LogWarning(
-            "Analytics:\trestart session key pressed, closing session "
-                + SessionFilePath,
-            this
-        );
-        StartNewSession();
-    }
-
     // a run cut by a load ends here, while its scene still holds the score
     private void OnSceneLoading() {
         CloseRun(RunStatus.Interrupted);
@@ -322,7 +245,6 @@ public class AnalyticsManager: MonoBehaviour {
 
     // private members  ########################################################
     private readonly AnalyticsSessionFile file = new AnalyticsSessionFile();
-    private AnalyticsHackKeys hackKeys;
     private SessionData session = new SessionData();
     // run being played, null b/t a game over and the next start
     private RunData currentRun;
@@ -339,6 +261,31 @@ public class AnalyticsManager: MonoBehaviour {
     private SpiderKingFightController observedSpider;
 
     // private methods  ########################################################
+    // opens the session of this launch & its file
+    private void StartNewSession() {
+        DateTime now = DateTime.Now;
+        session = new SessionData {
+            StartClock = now,
+            Title = now.ToString(
+                "yyyy-MM-dd HH:mm:ss",
+                CultureInfo.InvariantCulture
+            ),
+            AppVersion = Application.version
+        };
+
+        if (!file.Open(now)) {
+            return;
+        }
+        if (!SaveSession()) {
+            file.Close();
+            return;
+        }
+
+        if (Debug.isDebugBuild) {
+            Debug.Log("Analytics:\tsession opened " + SessionFilePath);
+        }
+    }
+
     // observes the subjects of <scene> only: right after a load the old
     // scene's objects still exist
     private void ObserveScene(Scene scene) {

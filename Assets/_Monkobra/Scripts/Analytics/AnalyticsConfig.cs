@@ -3,8 +3,7 @@ using UnityEngine.Serialization;
 
 /// <summary>
 /// Shared tuning for <see cref="AnalyticsManager"/>: sampling, saving, and
-/// how a death cause is inferred. Hack keys live in
-/// <see cref="HackShortcutConfig"/>.
+/// how a death cause is inferred.
 /// </summary>
 [CreateAssetMenu(
     fileName = "AnalyticsConfig",
