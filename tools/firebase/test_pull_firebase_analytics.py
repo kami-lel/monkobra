@@ -1,7 +1,10 @@
 """Offline tests for the analytics pull: sign-in, paging, and parsing."""
 
 import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 import pull_firebase_analytics as pull
 
@@ -243,6 +246,108 @@ class MergeSessionsTest(unittest.TestCase):
 
         self.assertEqual(sessions, [])
         self.assertEqual(skipped, [('bad', 'json is not an object')])
+
+
+class FakeRender:
+    """Records each render call and answers with a fixed result."""
+
+    def __init__(self, answer=True):
+        self.answer = answer
+        self.calls = []
+
+    def __call__(self, json_path, md_dir):
+        self.calls.append((json_path, md_dir))
+        return self.answer
+
+
+def session_for(**overrides):
+    """Returns 1 merged session as merge_sessions builds it."""
+    session = {
+        'uid': 'abcdef123456XYZ',
+        'sessionStart': '2026-12-02_10_00_00',
+        'appVersion': '1.2.0',
+        'source': 'release',
+        'platform': 'WindowsPlayer',
+        'playledger': {'playledger': 1, 'report': {}, 'session': {}},
+    }
+    session.update(overrides)
+    return session
+
+
+class WriteReportsTest(unittest.TestCase):
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.folder = self.tmp.name
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_names_json_and_md_with_the_shared_stem(self):
+        render = FakeRender()
+
+        results = pull.write_reports([session_for()], self.folder, render)
+
+        stem = '02026-12-02_10_00_00-release-abcdef'
+        self.assertEqual(results, [(stem, 'rendered')])
+        json_path = os.path.join(self.folder, 'json', 'v1.2.0',
+                                 stem + '.json')
+        self.assertTrue(os.path.isfile(json_path))
+        self.assertEqual(render.calls[0][0], json_path)
+
+    def test_writes_json_and_hands_md_folder_to_render(self):
+        render = FakeRender()
+
+        pull.write_reports([session_for()], self.folder, render)
+
+        with open(render.calls[0][0], encoding='utf-8') as file:
+            written = json.load(file)
+        self.assertEqual(written, {'playledger': 1, 'report': {},
+                                   'session': {}})
+        self.assertEqual(render.calls[0][1],
+                         os.path.join(self.folder, 'md', 'v1.2.0'))
+
+    def test_missing_playledger_keeps_json_and_prints_install(self):
+        results = pull.write_reports(
+            [session_for()], self.folder, FakeRender(answer=False))
+
+        stem, status = results[0]
+        self.assertIn('json kept', status)
+        self.assertIn(pull.PLAYLEDGER_INSTALL, status)
+        self.assertTrue(os.path.isfile(os.path.join(
+            self.folder, 'json', 'v1.2.0', stem + '.json')))
+
+    def test_unsafe_app_version_writes_nothing(self):
+        for version in ('../evil', 'a/b', '..', ''):
+            render = FakeRender()
+
+            results = pull.write_reports(
+                [session_for(appVersion=version)], self.folder, render)
+
+            self.assertEqual(results[0][1], 'name text not written')
+            self.assertEqual(render.calls, [])
+        self.assertEqual(os.listdir(self.folder), [])
+
+    def test_rerun_overwrites_the_same_files(self):
+        first = session_for()
+        second = session_for(playledger={'playledger': 1, 'report': {'t': 2},
+                                         'session': {}})
+
+        pull.write_reports([first], self.folder, FakeRender())
+        pull.write_reports([second], self.folder, FakeRender())
+
+        json_path = os.path.join(self.folder, 'json', 'v1.2.0',
+                                 '02026-12-02_10_00_00-release-abcdef.json')
+        with open(json_path, encoding='utf-8') as file:
+            self.assertEqual(json.load(file)['report'], {'t': 2})
+
+    def test_render_markdown_reports_missing_playledger(self):
+        with mock.patch('pull_firebase_analytics.importlib.util.find_spec',
+                        return_value=None):
+            rendered = pull.render_markdown('x.json', self.folder)
+
+        self.assertFalse(rendered)
+        self.assertEqual(os.listdir(self.folder), [])
 
 
 if __name__ == '__main__':

@@ -1,6 +1,11 @@
 """Pulls anonymous play-analytics runs from Firestore for local reports."""
 
+import importlib.util
 import json
+import os
+import re
+import subprocess
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,6 +15,10 @@ AUTH_URL = 'https://identitytoolkit.googleapis.com/v1'
 RUNS_COLLECTION = 'analyticsRuns'
 PAGE_SIZE = 300
 SUPPORTED_FORMAT = 1
+# letters, digits, dot, underscore, plus, dash; never a path separator
+SAFE_NAME = re.compile(r'[0-9A-Za-z][0-9A-Za-z._+-]*\Z')
+PLAYLEDGER_INSTALL = ('python -m pip install '
+                      '../u3d-playledger-md/md-report-generator')
 
 
 class PullError(Exception):
@@ -179,3 +188,58 @@ def _build_session(key, entries):
         'platform': first['meta'].get('platform'),
         'playledger': dict(first['document'], session=session),
     }
+
+
+def session_stem(session):
+    """Returns the shared file stem of a session's .json and .md."""
+    return (f'0{session["sessionStart"]}-{session["source"]}-'
+            f'{session["uid"][:6]}')
+
+
+def is_safe_name(text):
+    """Returns if text is safe as a file or folder name part."""
+    return isinstance(text, str) and SAFE_NAME.match(text) is not None
+
+
+def render_markdown(json_path, md_dir):
+    """Renders json_path into md_dir with playledger.
+
+    Returns if the .md was rendered, False when playledger is missing.
+    """
+    if importlib.util.find_spec('playledger') is None:
+        return False
+    os.makedirs(md_dir, exist_ok=True)
+    command = [sys.executable, '-m', 'playledger', json_path, '-o', md_dir]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise PullError('playledger failed: ' + result.stderr.strip()[:200])
+    return True
+
+
+def write_reports(sessions, folder, render=render_markdown):
+    """Writes each session's .json and .md under folder; returns results.
+
+    Each result is (label, status): the stem, and 'rendered', the install
+    hint when playledger is missing, or the reason the session was skipped.
+    """
+    results = []
+    for session in sessions:
+        parts = ('uid', 'sessionStart', 'source', 'appVersion')
+        if not all(is_safe_name(session.get(name)) for name in parts):
+            results.append(('unsafe session', 'name text not written'))
+            continue
+        stem = session_stem(session)
+        version = f'v{session["appVersion"]}'
+        json_dir = os.path.join(folder, 'json', version)
+        os.makedirs(json_dir, exist_ok=True)
+        json_path = os.path.join(json_dir, stem + '.json')
+        with open(json_path, 'w', encoding='utf-8', newline='\n') as file:
+            json.dump(session['playledger'], file, ensure_ascii=False,
+                      indent=2)
+            file.write('\n')
+        md_dir = os.path.join(folder, 'md', version)
+        if render(json_path, md_dir):
+            results.append((stem, 'rendered'))
+        else:
+            results.append((stem, 'json kept, install: ' + PLAYLEDGER_INSTALL))
+    return results
