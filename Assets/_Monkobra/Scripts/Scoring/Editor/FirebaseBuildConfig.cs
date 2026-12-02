@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -34,7 +35,10 @@ public class FirebaseBuildConfig:
         Values local = ReadLocalFile();
         FirebaseLeaderboardConfig config = LoadAsset();
         // record & restore are in place before the key reaches the asset
-        File.WriteAllText(RECORD, JsonUtility.ToJson(ReadValues(config)));
+        AssetDatabase.SaveAssetIfDirty(config);
+        Values prior = ReadValues(config);
+        prior.assetText = File.ReadAllText(ASSET);
+        File.WriteAllText(RECORD, JsonUtility.ToJson(prior));
         EditorApplication.delayCall += RestoreWhenIdle;
         WriteValues(config, local);
         if (Debug.isDebugBuild) {
@@ -69,10 +73,26 @@ public class FirebaseBuildConfig:
         }
         Values prior = JsonUtility.FromJson<Values>(File.ReadAllText(RECORD));
         WriteValues(LoadAsset(), prior);
+        RestoreText(prior.assetText);
         File.Delete(RECORD);
         if (Debug.isDebugBuild) {
             Debug.Log("FirebaseBuildConfig:\trestored " + ASSET);
         }
+    }
+
+    // Unity re-saves an empty string w/ a trailing space, which git reports.
+    // Put the old text back only if nothing but whitespace differs
+    private static void RestoreText(string prior) {
+        if (Trim(File.ReadAllText(ASSET)) != Trim(prior)) {
+            return;
+        }
+        File.WriteAllText(ASSET, prior);
+        AssetDatabase.ImportAsset(ASSET);
+    }
+
+    // w/o the whitespace ending each line
+    private static string Trim(string text) {
+        return Regex.Replace(text, @"[ \t\r]+(?=\n)", "");
     }
 
     // never quotes the file in an error, so the key stays out of build logs
@@ -153,6 +173,8 @@ public class FirebaseBuildConfig:
         public bool useOnlineLeaderboard;
         public string projectId = "";
         public string webApiKey = "";
+        // asset file b4 the fill, only the restore record holds it
+        public string assetText = "";
     }
 
     // constants  ##############################################################
