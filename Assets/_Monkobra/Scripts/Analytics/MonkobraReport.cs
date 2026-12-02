@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using Playledger;
+using UnityEngine;
 
 /// <summary>
 /// What the analytics report of this game shows, declared through the
@@ -15,6 +17,23 @@ public static class MonkobraReport {
         DeclareRun(spec.Run);
 
         return spec;
+    }
+
+    /// <returns>the recorded session as playledger saves it, w/ the numbers
+    /// and texts only this game can compose</returns>
+    /// <param name="data">what <see cref="AnalyticsManager"/> collected</param>
+    /// <param name="now">moment a run still open ends at</param>
+    public static Session BuildSession(SessionData data, DateTime now) {
+        Session session = new Session(
+            data.Title,
+            "MonKobra v" + data.AppVersion
+        );
+        session.DefineSeries(SAMPLES, HEIGHT, STAMINA);
+        foreach (RunData run in data.Runs) {
+            FillRun(session.AddRun(), run, now);
+        }
+
+        return session;
     }
 
     // constants  ##############################################################
@@ -125,6 +144,134 @@ public static class MonkobraReport {
             slices[i + 1] = (label, GetScoreField(kinds[i]));
         }
         run.PieOfFields("Score Split", slices);
+    }
+
+    // every value the declared blocks read
+    private static void FillRun(Run run, RunData data, DateTime now) {
+        // a run still open ends at this very moment
+        bool isOpen = data.Status == RunStatus.InProgress;
+        EventStamp end = isOpen
+            ? new EventStamp(now, data.End.Height)
+            : data.End;
+        float duration = isOpen
+            ? (float)(end.Clock - data.StartClock).TotalSeconds
+            : data.DurationS;
+
+        run.Set(MODE, data.Mode.ToString());
+        run.Set(STATUS, data.Status.ToString());
+        run.Set(HIGHEST_HEIGHT, data.HighestHeight);
+        run.Set(DEATH_HEIGHT, end.Height);
+        if (data.Status == RunStatus.Lost) {
+            run.Set(
+                DEATH_CAUSE,
+                DeathCauseResolver.GetDisplayName(data.Cause)
+            );
+        }
+        run.Set(DURATION, duration);
+        run.Set(TIME_START, FormatClock(data.StartClock));
+        run.Set(TIME_STOP, FormatClock(end.Clock));
+        if (data.HasZoneExit) {
+            run.Set(
+                ZONE_EXIT,
+                "+" + (data.ZoneExit.Clock - data.StartClock).ToString(
+                    @"hh\:mm\:ss",
+                    CultureInfo.InvariantCulture
+                ) + ", y " + data.ZoneExit.Height.ToString(
+                    "+0.0;-0.0;+0.0",
+                    CultureInfo.InvariantCulture
+                )
+            );
+        }
+
+        FillScore(run, data);
+        FillSamples(run, data);
+        foreach (AnalyticsMetric metric in AnalyticsMetrics.All) {
+            foreach (EventStamp stamp in data.GetEvents(metric)) {
+                run.Event(
+                    metric.ToString(),
+                    (stamp.Clock - data.StartClock).TotalSeconds,
+                    stamp.Height
+                );
+            }
+        }
+    }
+
+    private static void FillScore(Run run, RunData data) {
+        run.Set(SCORE, data.TotalScore);
+        run.Set(HEIGHT_SCORE, data.HeightScore);
+        // banana and coconut always show, the other kinds only once scored
+        foreach (RewardKind kind in Enum.GetValues(typeof(RewardKind))) {
+            long score = data.RewardScoreByKind[(int)kind];
+            run.Set(GetScoreField(kind), score);
+            bool isFruit = kind == RewardKind.Banana
+                || kind == RewardKind.Coconut;
+            if (score <= 0 && !isFruit) {
+                continue;
+            }
+            AnalyticsMetric? counter = GetCountMetric(kind);
+            run.Set(
+                GetScoreTextField(kind),
+                FormatPickupScore(
+                    score,
+                    counter.HasValue ? data.CountOf(counter.Value) : 0
+                )
+            );
+        }
+    }
+
+    // the samples, and the ranges of the 2 charts drawn from them
+    private static void FillSamples(Run run, RunData data) {
+        float minHeight = 0f;
+        float maxHeight = 1f;
+        foreach (RunSample sample in data.Samples) {
+            // rounded as a float, a widened one can round the other way
+            double elapsedS = double.Parse(
+                sample.Elapsed.ToString("F1", CultureInfo.InvariantCulture),
+                CultureInfo.InvariantCulture
+            );
+            run.Sample(SAMPLES, elapsedS, sample.Height, sample.Stamina);
+            minHeight = Mathf.Min(minHeight, sample.Height);
+            maxHeight = Mathf.Max(maxHeight, sample.Height);
+        }
+
+        run.Set(HEIGHT_MIN, Mathf.FloorToInt(minHeight));
+        run.Set(HEIGHT_MAX, Mathf.CeilToInt(maxHeight));
+        run.Set(STAMINA_MAX, Mathf.Max(1, Mathf.CeilToInt(data.MaxStamina)));
+    }
+
+    private static string FormatClock(DateTime clock) {
+        return clock.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+    }
+
+    // "unit * count = total" when every pickup of the kind paid the same, else
+    // total only
+    private static string FormatPickupScore(long total, int count) {
+        if (count > 0 && total % count == 0) {
+            return (total / count) + " * " + count + " = " + total;
+        }
+
+        return total.ToString(CultureInfo.InvariantCulture);
+    }
+
+    // the metric whose count equals how often a kind scored, none when no
+    // metric matches (a cobra freeze also counts the boss armor's freezes)
+    private static AnalyticsMetric? GetCountMetric(RewardKind kind) {
+        switch (kind) {
+            case RewardKind.Banana:
+                return AnalyticsMetric.Banana;
+            case RewardKind.Coconut:
+                return AnalyticsMetric.Coconut;
+            case RewardKind.Pineapple:
+                return AnalyticsMetric.PineappleLeap;
+            case RewardKind.HeightMarker:
+                return AnalyticsMetric.HeightMarker;
+            case RewardKind.WebEscape:
+                return AnalyticsMetric.WebEscape;
+            case RewardKind.SpiderKingDefeat:
+                return AnalyticsMetric.SpiderWin;
+            default:
+                return null;
+        }
     }
 
     // field holding the points of a kind, for the pie
