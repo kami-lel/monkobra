@@ -1,7 +1,6 @@
 # Monkobra CHANGELOG
 
 <!--
-Bug make leaderboard works
 Todo vertical version adaptation
 
 fixme spider king tutorial general mpv
