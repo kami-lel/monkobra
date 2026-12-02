@@ -18,7 +18,7 @@ UnityWebRequest and REST, without a native Firebase SDK or Cloud Functions.
 5. Under Project settings > General, register a Web app if needed to see its
    configuration. Copy `projectId` and `apiKey`. These are public client settings,
    **never** a service-account JSON file or private key.
-6. The config `Settings/Scoring/FirebaseLeaderboardConfig.asset` already exists
+6. The config `Settings/Firebase/FirebaseConfig.asset` already exists
    and is assigned to `Prefabs/LoseScreen/Leaderboard.prefab`; no menu step is
    needed, and nothing is typed into it for a build.
 7. Write the [local file](#local-file) with the 2 copied values, `apiKey` going
@@ -35,24 +35,25 @@ UnityWebRequest and REST, without a native Firebase SDK or Cloud Functions.
 { "projectId": "your-project-id", "webApiKey": "your-web-api-key" }
 ```
 
-Every WebGL build reads it (`FirebaseBuildConfig`, an Editor script): before the
-build it sets Project Id, Web Api Key and Use Online Leaderboard on the config
-asset, and after the build it restores the prior values. A failed or cancelled
-build restores them on the next Editor tick or, if the Editor closed first, the
-next time the project loads; check `git status` before committing after one.
+Every build reads it (`FirebaseBuildConfig`, an Editor script in
+`Firebase/Editor/`): before the build it sets Project Id and Web Api Key on the
+config asset, turns Use Online Leaderboard on only for WebGL, and after the build
+it restores the prior values. A failed or cancelled build restores them on the
+next Editor tick or, if the Editor closed first, the next time the project
+loads; check `git status` before committing after one.
 
-| Local file | WebGL build |
-| --- | --- |
-| valid | online board |
-| missing | warns and goes on; the committed asset gives the **PRACTICE** board |
-| not JSON, malformed `projectId`, or blank `webApiKey` | fails |
+| Local file | WebGL build | Windows build |
+| --- | --- | --- |
+| valid | online board, analytics upload | key set, **PRACTICE** board, analytics upload |
+| missing | warns and goes on; **PRACTICE** board, no analytics upload | warns and goes on; no analytics upload |
+| not JSON, malformed `projectId`, or blank `webApiKey` | fails | fails |
 
-Other platforms never read the file. The committed config stays an empty,
-disabled template: a disabled, absent or incomplete config shows the simulated
-board, labelled **PRACTICE**. Editor Play reads the asset, not the local file, so
-test there with the [emulators](#local-testing-without-a-firebase-account); never
-commit a filled asset, and never put private service credentials or a player's
-refresh token in it or in the local file.
+The committed config stays an empty, disabled template. The Editor fills a
+blank asset's keys from the local file for Play, but only WebGL turns the online
+board on; test the board with the
+[emulators](#local-testing-without-a-firebase-account). Never commit a filled
+asset, and never put private service credentials or a player's refresh token in
+it or in the local file.
 
 ## The key ships in the build
 
@@ -163,7 +164,7 @@ Editor and lose a run. The demo project and loopback endpoints are selected
 automatically. **Use Emulators exists only in the Editor**; an exported build
 needs real public Firebase settings. Emulator data is temporary by default.
 After restarting empty emulators, run
-`Monkobra > Reset Leaderboard Emulator Identity` before playing again.
+`Monkobra > Firebase > Reset Emulator Identity` before playing again.
 This clears only the demo refresh token and keeps pending scores.
 Unity may ask to allow local HTTP requests for this Editor-only test; if so set
 Player > Other Settings > Allow downloads over HTTP to Development Only locally.
