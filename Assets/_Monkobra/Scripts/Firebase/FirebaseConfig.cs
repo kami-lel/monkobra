@@ -9,9 +9,13 @@ using UnityEngine;
 )]
 public class FirebaseConfig: ScriptableObject {
     // Public Members  #########################################################
-    public bool IsConfigured => useOnlineLeaderboard && (UseEmulators
+    /// <returns>if the leaderboard may go online</returns>
+    public bool IsConfigured => useOnlineLeaderboard && HasProject;
+    /// <returns>if a usable project is named, whatever the leaderboard's
+    /// switch says</returns>
+    public bool HasProject => UseEmulators
         || (Regex.IsMatch(projectId ?? "", "^[a-z][a-z0-9-]{4,28}[a-z0-9]$")
-            && !string.IsNullOrWhiteSpace(webApiKey)));
+            && !string.IsNullOrWhiteSpace(webApiKey));
     public string ProjectId => UseEmulators ? "demo-monkobra" : projectId;
     public string WebApiKey => UseEmulators ? "demo-api-key" : webApiKey.Trim();
     public int RequestTimeoutS => requestTimeoutS;
