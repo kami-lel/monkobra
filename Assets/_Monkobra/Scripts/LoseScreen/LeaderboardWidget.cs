@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class LeaderboardWidget: MonoBehaviour {
     // Public Members  #########################################################
-    public FirebaseLeaderboardConfig FirebaseConfig => firebaseConfig;
+    public FirebaseConfig FirebaseConfig => firebaseConfig;
 
     // Public Methods  #########################################################
     public bool SavePlayerName(string name) {
@@ -67,7 +67,7 @@ public class LeaderboardWidget: MonoBehaviour {
     [Header("Online Leaderboard (Optional)")]
     [SerializeField]
     [Tooltip("Blank or disabled keeps the original simulated practice board.")]
-    private FirebaseLeaderboardConfig firebaseConfig;
+    private FirebaseConfig firebaseConfig;
 
     [Header("Simulated Rivals")]
     [SerializeField, Min(0)]

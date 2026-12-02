@@ -37,7 +37,7 @@ public class LeaderboardNameEditor: MonoBehaviour {
         if (!enabled) {
             return;
         }
-        FirebaseLeaderboardConfig config = leaderboard.FirebaseConfig;
+        FirebaseConfig config = leaderboard.FirebaseConfig;
         bool online = config != null && config.IsConfigured;
         nameInput.interactable = online;
         nameInput.SetTextWithoutNotify(online

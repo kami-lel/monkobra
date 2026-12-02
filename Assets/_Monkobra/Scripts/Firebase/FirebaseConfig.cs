@@ -4,10 +4,10 @@ using UnityEngine;
 /// <summary>Public Firebase client settings; never a service account
 /// key.</summary>
 [CreateAssetMenu(
-    fileName = "FirebaseLeaderboardConfig",
-    menuName = "Scriptable Objects/FirebaseLeaderboardConfig"
+    fileName = "FirebaseConfig",
+    menuName = "Scriptable Objects/FirebaseConfig"
 )]
-public class FirebaseLeaderboardConfig: ScriptableObject {
+public class FirebaseConfig: ScriptableObject {
     // Public Members  #########################################################
     public bool IsConfigured => useOnlineLeaderboard && (UseEmulators
         || (Regex.IsMatch(projectId ?? "", "^[a-z][a-z0-9-]{4,28}[a-z0-9]$")

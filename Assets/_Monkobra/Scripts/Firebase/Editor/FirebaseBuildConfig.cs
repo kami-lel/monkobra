@@ -7,7 +7,7 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Fills the committed <see cref="FirebaseLeaderboardConfig"/> asset from the
+/// Fills the committed <see cref="FirebaseConfig"/> asset from the
 /// git-ignored <c>tools/firebase/firebase-config.local.json</c> for the length
 /// of a WebGL build, then restores the prior values, so the key ships in the
 /// build and never enters git. Without the file the build keeps the
@@ -33,7 +33,7 @@ public class FirebaseBuildConfig:
         }
 
         Values local = ReadLocalFile();
-        FirebaseLeaderboardConfig config = LoadAsset();
+        FirebaseConfig config = LoadAsset();
         // record & restore are in place before the key reaches the asset
         AssetDatabase.SaveAssetIfDirty(config);
         Values prior = ReadValues(config);
@@ -120,8 +120,8 @@ public class FirebaseBuildConfig:
 
     // asks a throwaway config, so the asset's own rules stay the only copy
     private static bool IsAccepted(Values values) {
-        FirebaseLeaderboardConfig probe =
-            ScriptableObject.CreateInstance<FirebaseLeaderboardConfig>();
+        FirebaseConfig probe =
+            ScriptableObject.CreateInstance<FirebaseConfig>();
         try {
             ApplyValues(new SerializedObject(probe), values);
             return probe.IsConfigured;
@@ -131,9 +131,9 @@ public class FirebaseBuildConfig:
         }
     }
 
-    private static FirebaseLeaderboardConfig LoadAsset() {
-        FirebaseLeaderboardConfig config =
-            AssetDatabase.LoadAssetAtPath<FirebaseLeaderboardConfig>(ASSET);
+    private static FirebaseConfig LoadAsset() {
+        FirebaseConfig config =
+            AssetDatabase.LoadAssetAtPath<FirebaseConfig>(ASSET);
         if (config == null) {
             throw new BuildFailedException(
                 "FirebaseBuildConfig:\tmissing asset: " + ASSET);
@@ -141,7 +141,7 @@ public class FirebaseBuildConfig:
         return config;
     }
 
-    private static Values ReadValues(FirebaseLeaderboardConfig config) {
+    private static Values ReadValues(FirebaseConfig config) {
         SerializedObject serialized = new SerializedObject(config);
         return new Values {
             useOnlineLeaderboard =
@@ -152,7 +152,7 @@ public class FirebaseBuildConfig:
     }
 
     private static void WriteValues(
-        FirebaseLeaderboardConfig config, Values values
+        FirebaseConfig config, Values values
     ) {
         ApplyValues(new SerializedObject(config), values);
         EditorUtility.SetDirty(config);
@@ -183,5 +183,5 @@ public class FirebaseBuildConfig:
     // under Library/: outlives an Editor restart, never enters git
     private const string RECORD = "Library/FirebaseBuildConfig.restore.json";
     private const string ASSET =
-        "Assets/_Monkobra/Settings/Scoring/FirebaseLeaderboardConfig.asset";
+        "Assets/_Monkobra/Settings/Firebase/FirebaseConfig.asset";
 }

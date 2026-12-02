@@ -20,7 +20,7 @@ public sealed class FirebaseLeaderboardClient {
     }
 
     // Public Methods  #########################################################
-    public FirebaseLeaderboardClient(FirebaseLeaderboardConfig config) {
+    public FirebaseLeaderboardClient(FirebaseConfig config) {
         string projectId = config.ProjectId;
         apiKey = config.WebApiKey;
         timeoutS = config.RequestTimeoutS;

@@ -8,8 +8,8 @@ public static class FirebaseLeaderboardSetup {
     /// <summary>Batch-mode integration check against the demo
     /// emulators.</summary>
     public static async void VerifyEmulator() {
-        FirebaseLeaderboardConfig config =
-            ScriptableObject.CreateInstance<FirebaseLeaderboardConfig>();
+        FirebaseConfig config =
+            ScriptableObject.CreateInstance<FirebaseConfig>();
         try {
             ResetEmulatorIdentity();
             SerializedObject serialized = new SerializedObject(config);
