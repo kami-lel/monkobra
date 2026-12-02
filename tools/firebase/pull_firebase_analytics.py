@@ -9,6 +9,7 @@ FIRESTORE_URL = 'https://firestore.googleapis.com/v1'
 AUTH_URL = 'https://identitytoolkit.googleapis.com/v1'
 RUNS_COLLECTION = 'analyticsRuns'
 PAGE_SIZE = 300
+SUPPORTED_FORMAT = 1
 
 
 class PullError(Exception):
@@ -106,3 +107,75 @@ def parse_value(value):
         items = value['arrayValue'].get('values', [])
         return [parse_value(item) for item in items]
     raise PullError('unsupported Firestore value type')
+
+
+def merge_sessions(documents):
+    """Returns (sessions, skipped) from (doc_id, fields) pairs of runs.
+
+    Each session joins the runs of one uid & sessionStart, in run order.
+    """
+    groups = {}
+    skipped = []
+    for doc_id, fields in documents:
+        try:
+            entry = _read_run(doc_id, fields)
+        except PullError as error:
+            skipped.append((doc_id, str(error)))
+            continue
+        groups.setdefault(entry['key'], []).append(entry)
+    sessions = []
+    for key in sorted(groups):
+        kept = []
+        for entry in sorted(groups[key], key=lambda e: e['run']):
+            if kept and kept[-1]['run'] == entry['run']:
+                skipped.append((entry['doc_id'], 'duplicate run number'))
+                continue
+            kept.append(entry)
+        if kept:
+            sessions.append(_build_session(key, kept))
+    return sessions, skipped
+
+
+def _read_run(doc_id, fields):
+    """Returns 1 run entry, or raises PullError naming why it is unusable."""
+    uid = fields.get('uid')
+    started = fields.get('sessionStart')
+    run = fields.get('run')
+    if not isinstance(uid, str) or not isinstance(started, str):
+        raise PullError('missing uid or sessionStart')
+    if not isinstance(run, int) or isinstance(run, bool):
+        raise PullError('run is not an integer')
+    try:
+        document = json.loads(fields.get('json', ''))
+    except (TypeError, ValueError):
+        raise PullError('json is not readable') from None
+    if not isinstance(document, dict):
+        raise PullError('json is not an object')
+    if document.get('playledger') != SUPPORTED_FORMAT:
+        raise PullError('json is not playledger format 1')
+    session = document.get('session')
+    runs = session.get('runs') if isinstance(session, dict) else None
+    if not isinstance(runs, list) or len(runs) != 1:
+        raise PullError('json does not hold exactly 1 run')
+    return {
+        'doc_id': doc_id,
+        'key': (uid, started),
+        'run': run,
+        'meta': fields,
+        'document': document,
+    }
+
+
+def _build_session(key, entries):
+    """Joins sorted run entries into 1 session with its metadata."""
+    first = entries[0]
+    session = dict(first['document']['session'])
+    session['runs'] = [e['document']['session']['runs'][0] for e in entries]
+    return {
+        'uid': key[0],
+        'sessionStart': key[1],
+        'appVersion': first['meta'].get('appVersion'),
+        'source': first['meta'].get('source'),
+        'platform': first['meta'].get('platform'),
+        'playledger': dict(first['document'], session=session),
+    }

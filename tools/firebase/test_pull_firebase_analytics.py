@@ -1,5 +1,6 @@
 """Offline tests for the analytics pull: sign-in, paging, and parsing."""
 
+import json
 import unittest
 
 import pull_firebase_analytics as pull
@@ -128,6 +129,120 @@ class ParseTest(unittest.TestCase):
     def test_document_id_is_last_path_segment(self):
         self.assertEqual(pull.document_id(run_document('uid_s_1', 1)),
                          'uid_s_1')
+
+
+def run_fields(uid, started, run, height=1.0, **overrides):
+    """Returns the fields of 1 analyticsRuns document, json included."""
+    document = {
+        'playledger': 1,
+        'report': {'title': 'Game', 'run': []},
+        'session': {
+            'title': started,
+            'subtitle': 'Game v1.0',
+            'runs': [{'fields': {'height': height, 'run': run}}],
+        },
+    }
+    fields = {
+        'uid': uid,
+        'sessionStart': started,
+        'run': run,
+        'appVersion': '1.0',
+        'source': 'release',
+        'platform': 'WindowsPlayer',
+        'json': json.dumps(document),
+    }
+    fields.update(overrides)
+    return fields
+
+
+class MergeSessionsTest(unittest.TestCase):
+
+    def test_groups_runs_by_uid_and_session_start(self):
+        docs = [
+            ('d1', run_fields('u1', 's1', 1)),
+            ('d2', run_fields('u1', 's2', 1)),
+            ('d3', run_fields('u2', 's1', 1)),
+            ('d4', run_fields('u1', 's1', 2)),
+        ]
+
+        sessions, skipped = pull.merge_sessions(docs)
+
+        self.assertEqual(skipped, [])
+        self.assertEqual([(s['uid'], s['sessionStart']) for s in sessions],
+                         [('u1', 's1'), ('u1', 's2'), ('u2', 's1')])
+        self.assertEqual(len(sessions[0]['playledger']['session']['runs']),
+                         2)
+
+    def test_orders_runs_by_run_number_not_arrival(self):
+        docs = [
+            ('d3', run_fields('u1', 's1', 3, height=3.0)),
+            ('d1', run_fields('u1', 's1', 1, height=1.0)),
+            ('d2', run_fields('u1', 's1', 2, height=2.0)),
+        ]
+
+        sessions, _ = pull.merge_sessions(docs)
+
+        runs = sessions[0]['playledger']['session']['runs']
+        self.assertEqual([r['fields']['height'] for r in runs],
+                         [1.0, 2.0, 3.0])
+
+    def test_session_keeps_title_subtitle_and_report(self):
+        sessions, _ = pull.merge_sessions(
+            [('d1', run_fields('u1', 's1', 1))])
+
+        playledger = sessions[0]['playledger']
+        self.assertEqual(playledger['playledger'], 1)
+        self.assertEqual(playledger['report'], {'title': 'Game', 'run': []})
+        self.assertEqual(playledger['session']['title'], 's1')
+        self.assertEqual(playledger['session']['subtitle'], 'Game v1.0')
+        self.assertEqual(sessions[0]['appVersion'], '1.0')
+        self.assertEqual(sessions[0]['source'], 'release')
+
+    def test_skips_bad_documents_and_keeps_the_good_runs(self):
+        docs = [
+            ('good1', run_fields('u1', 's1', 1)),
+            ('bad-json', run_fields('u1', 's1', 2, json='{not json')),
+            ('bad-version', run_fields('u1', 's1', 3,
+                                        json='{"playledger": 2}')),
+            ('two-runs', run_fields('u1', 's1', 4)),
+            ('no-uid', dict(run_fields('u1', 's1', 5), uid=None)),
+            ('bad-run', dict(run_fields('u1', 's1', 6), run='six')),
+            ('good2', run_fields('u1', 's1', 7)),
+        ]
+        docs[3][1]['json'] = json.dumps({
+            'playledger': 1,
+            'report': {'title': 'Game', 'run': []},
+            'session': {'title': 's1', 'runs': [{}, {}]},
+        })
+
+        sessions, skipped = pull.merge_sessions(docs)
+
+        self.assertEqual(len(sessions), 1)
+        runs = sessions[0]['playledger']['session']['runs']
+        self.assertEqual(len(runs), 2)
+        self.assertEqual(sorted(doc for doc, _ in skipped),
+                         ['bad-json', 'bad-run', 'bad-version', 'no-uid',
+                          'two-runs'])
+
+    def test_duplicate_run_number_is_skipped(self):
+        docs = [
+            ('first', run_fields('u1', 's1', 1, height=1.0)),
+            ('again', run_fields('u1', 's1', 1, height=9.0)),
+        ]
+
+        sessions, skipped = pull.merge_sessions(docs)
+
+        runs = sessions[0]['playledger']['session']['runs']
+        self.assertEqual(runs[0]['fields']['height'], 1.0)
+        self.assertEqual(skipped, [('again', 'duplicate run number')])
+
+    def test_session_with_only_bad_documents_is_omitted(self):
+        docs = [('bad', run_fields('u1', 's1', 1, json='[]'))]
+
+        sessions, skipped = pull.merge_sessions(docs)
+
+        self.assertEqual(sessions, [])
+        self.assertEqual(skipped, [('bad', 'json is not an object')])
 
 
 if __name__ == '__main__':
