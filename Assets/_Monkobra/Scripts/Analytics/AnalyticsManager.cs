@@ -8,7 +8,9 @@ using UnityEngine.SceneManagement;
 /// event, samples height and stamina, and opens and closes the runs of a
 /// session. What it collects is <see cref="SessionData"/>; what its report
 /// shows is <see cref="MonkobraReport"/>, where it is saved is
-/// <see cref="AnalyticsSessionFile"/>.
+/// <see cref="AnalyticsSessionFile"/>, and how it reaches the cloud is
+/// <see cref="AnalyticsUploader"/>: always in a player build, in the Editor
+/// only w/ its box ticked.
 /// <para>
 /// A session is one game launch, and every run adds one entry. Scene restarts
 /// keep the same session.
@@ -49,6 +51,15 @@ public class AnalyticsManager: MonoBehaviour {
     [Tooltip("shared analytics tuning")]
     private AnalyticsConfig config;
 
+    [SerializeField]
+    [Tooltip("Firebase project the runs are uploaded to")]
+    private FirebaseConfig firebaseConfig;
+
+    [SerializeField]
+    [Tooltip("whether runs played in the Editor are uploaded too, a player "
+        + "build always uploads")]
+    private bool uploadAnalyticsInEditor;
+
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
         // GameController destroys a duplicate before this runs; kept as a guard
@@ -62,10 +73,23 @@ public class AnalyticsManager: MonoBehaviour {
                 "Analytics:\tmust assign Inspector Field: config, "
                 + "using defaults", this);
         }
+        if (firebaseConfig == null) {
+            Debug.LogWarning(
+                "Analytics:\tmust assign Inspector Field: firebaseConfig, "
+                + "nothing uploads", this);
+        }
 
         I = this;
         if (config == null) {
             config = ScriptableObject.CreateInstance<AnalyticsConfig>();
+        }
+        // w/o an uploader nothing leaves the machine
+        if (
+            firebaseConfig != null
+            && firebaseConfig.HasProject
+            && (!Application.isEditor || uploadAnalyticsInEditor)
+        ) {
+            uploader = new AnalyticsUploader(firebaseConfig);
         }
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneNames.Loading += OnSceneLoading;
@@ -104,6 +128,9 @@ public class AnalyticsManager: MonoBehaviour {
                 && Time.time >= nextAutosaveTime
             ) {
                 SaveSession();
+            }
+            if (Time.time >= nextUploadTime) {
+                UploadRun(currentRun);
             }
         }
     }
@@ -250,6 +277,9 @@ public class AnalyticsManager: MonoBehaviour {
     private RunData currentRun;
     private float nextSampleTime;
     private float nextAutosaveTime;
+    private float nextUploadTime;
+    // null while this launch uploads nothing
+    private AnalyticsUploader uploader;
 
     // cached references  ------------------------------------------------------
     private RunController observedGame;
@@ -415,6 +445,7 @@ public class AnalyticsManager: MonoBehaviour {
         nextSampleTime = Time.time + config.SampleIntervalS;
         session.Runs.Add(currentRun);
         SaveSession();
+        UploadRun(currentRun);
     }
 
     // snapshot of the moment and the height climbed above the run start
@@ -446,6 +477,13 @@ public class AnalyticsManager: MonoBehaviour {
     private bool SaveSession() {
         nextAutosaveTime = Time.time + config.AutosaveIntervalS;
         return file.Save(session);
+    }
+
+    // queues the run for the cloud as it stands, & restarts the timed upload
+    // countdown
+    private void UploadRun(RunData run) {
+        nextUploadTime = Time.time + config.UploadIntervalS;
+        uploader?.Upload(session, run, DateTime.Now);
     }
 
     // closes the open run w/ status & saves, the run joined the session at its
@@ -493,5 +531,6 @@ public class AnalyticsManager: MonoBehaviour {
         if (SaveSession() && Debug.isDebugBuild) {
             Debug.Log("Analytics:\trun " + RunCount + " " + status);
         }
+        UploadRun(run);
     }
 }
