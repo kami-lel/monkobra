@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using Playledger;
 using UnityEngine;
 
 /// <summary>
-/// Builds a fully mocked session and saves it as its own markdown file, so
-/// the file layout can be checked w/o playing. The live session is untouched.
+/// Builds a fully mocked session and saves it as its own session file, so
+/// the report layout can be checked w/o playing. The live session is
+/// untouched.
 /// <para>
 /// Every run is a small simulation of the real game: the monkey climbs on the
 /// real speed curve, hazards and fruit are rolled per height from the real
@@ -24,8 +26,7 @@ using UnityEngine;
 public static class MockAnalyticsGenerator {
     // Public Methods  #########################################################
     /// <param name="folder">analytics folder to save into</param>
-    /// <param name="now">moment the session is stamped w/ and the last run
-    /// ends at</param>
+    /// <param name="now">moment the last run ends at</param>
     /// <param name="windowS">death cause window, as in
     /// <see cref="AnalyticsConfig.DeathCauseWindowS"/></param>
     /// <returns>path of the file written, empty if the write failed</returns>
@@ -34,26 +35,19 @@ public static class MockAnalyticsGenerator {
         DateTime now,
         float windowS
     ) {
-        string stamp = now.ToString(
-            "yyyy-MM-dd_HH_mm_ss",
-            CultureInfo.InvariantCulture
-        );
-        string path = Path.Combine(folder, "0" + stamp + "-mock.md");
-        try {
-            Directory.CreateDirectory(folder);
-        } catch (Exception e) {
-            Debug.LogWarning("Analytics:\tfail to open mock folder: " + e);
-            return string.Empty;
-        }
-
         SessionData session = BuildMockSession(
             now,
             new System.Random(),
             windowS
         );
-        bool isWritten = AnalyticsSessionFile.WriteFile(
+        string path = Path.Combine(
+            folder,
+            PlayledgerFile.GetFileName(session.StartClock, isMock: true)
+        );
+        bool isWritten = PlayledgerFile.Save(
             path,
-            AnalyticsMarkdownWriter.BuildSession(session)
+            MonkobraReport.BuildSpec(),
+            MonkobraReport.BuildSession(session, now)
         );
 
         return isWritten ? path : string.Empty;

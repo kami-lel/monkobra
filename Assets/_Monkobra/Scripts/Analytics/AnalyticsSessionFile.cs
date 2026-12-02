@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text;
 using Playledger;
 using UnityEngine;
 
@@ -92,21 +91,6 @@ public class AnalyticsSessionFile {
             MonkobraReport.BuildSpec(),
             MonkobraReport.BuildSession(session, DateTime.Now)
         );
-    }
-
-    /// <summary>
-    /// whether <paramref name="text"/> was written to
-    /// <paramref name="path"/>, a failure logs a warning
-    /// </summary>
-    public static bool WriteFile(string path, string text) {
-        try {
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-        } catch (Exception e) {
-            Debug.LogWarning("Analytics:\tfail to write session: " + e);
-            return false;
-        }
-
-        return true;
     }
 
     // constants  ##############################################################
