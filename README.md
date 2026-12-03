@@ -64,10 +64,10 @@ The Unity Editor and development builds stay offline unless forced. Details are 
 Made by **Peel Five** as a course project for USC CSCI-526, Fall 2026.
 
 - [Yuqing Lu](https://www.linkedin.com/in/yuqing-brittany/)
-- [Yangyi Lu (Erik)](https://www.linkedin.com/in/erik-lu-37b67227a/)
+- [Erik Lu](https://www.linkedin.com/in/erik-lu-37b67227a/)
 - [Houdong Pan](https://www.linkedin.com/in/houdong-pan-465b32402/)
-- Wenhai Dong
-- Belle Dai
+- [Wenhai Dong](https://github.com/WenhaiDong6)
+- [Belle Dai](https://github.com/beelleed)
 
 ## Reporting Bugs
 
