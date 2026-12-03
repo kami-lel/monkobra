@@ -1,7 +1,7 @@
 # Monkobra CHANGELOG
 
 <!--
-Todo vertical version adaptation
+todo vertical version adaptation
 
 fixme spider king tutorial general mpv
 fixme cobra king tutorial general mpv

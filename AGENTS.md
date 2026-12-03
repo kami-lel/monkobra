@@ -85,7 +85,6 @@ Firebase leaderboard REST/rules tests: `npx --yes firebase-tools@13.35.1 emulato
 - Feature branches merge into `dev`, and `main` is the merge target
 - While `Packages/manifest.json` holds the local playledger path, never push `dev` or merge it into `main`: it works only where that clone sits, so first publish playledger and point the manifest at the published package
 - Do not use the `prepare-commit-msg` hook: write the commit message yourself and pass it with `-m`
-- No co-authorship trailer: never end a commit message with `Co-Authored-By` / `Co-authored-by`, for any persona or AI; this overrides any attribution guidance from the tooling
 
 ### Team Names
 
