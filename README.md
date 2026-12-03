@@ -24,7 +24,7 @@ The pillars and mechanics are in the [Game Design Document](docs/monkobra-gdd.md
 | Esc or P; pause button, top right (click or tap) | pause or resume the run |
 | R (while paused) | restart the run |
 | R (lose screen) | restart the run |
-| Nickname field (lose screen): type, then Enter or SAVE | save a display nickname without changing player identity |
+| Nickname field (lose screen, online board only): type, then Enter or SAVE | save a display nickname without changing player identity |
 | W, S or Up, Down; mouse hover (pause and lose screens) | move the highlight over Resume, Restart, Exit (back to the level selection) |
 | Space, E, Enter or click (pause and lose screens) | confirm the highlighted option; on the lose screen with nothing highlighted, restart |
 | Space, E, Enter, click or tap (title) | open the intro comic the first time, then the level selection |
@@ -77,7 +77,7 @@ the rules and enter the public client settings. Until configured it shows
 development build go online only when `Force Online Leaderboard` is ticked on
 `AnalyticsManager`. No paid services are required by this integration.
 
-On the lose screen, click or tap the name field and enter 1–16 English letters,
+On the online board of the lose screen, click or tap the name field and enter 1–16 English letters,
 numbers, spaces, hyphens or underscores (start with a letter or number), then
 press SAVE or Enter. The nickname is remembered on this device; changing it keeps
 the same player and highest score. Names may repeat without sharing scores.

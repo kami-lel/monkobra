@@ -80,7 +80,7 @@ Referer of a failing request in the browser's Network tab. A host left off shows
 - Each document contains only `displayName` and integer `score`. Before a nickname
   is saved, a new player gets a random themed name in `AbcDef` form, eg
   `BananaSwinger`, picked once and saved on the device; it is editable, and a
-  saved name is never replaced. The lose screen has a name field and SAVE
+  saved name is never replaced. The online board has a name field and SAVE
   button; Enter also saves while editing. Names accept 1–16
   ASCII letters, digits, spaces, hyphens or underscores, starting with a letter
   or digit, to match the shipped font. Leading/trailing spaces are trimmed;
@@ -107,9 +107,9 @@ Referer of a failing request in the browser's Network tab. A host left off shows
   Failure shows **OFFLINE | SAVED LOCALLY** and leaves gameplay usable.
   The client does not continuously poll or install background timers.
 - Without the online board (no project key, or not a release build and not
-  forced), the lose screen shows no rows, the footer **LEADERBOARD
-  UNAVAILABLE**, and a disabled name field. Nothing is submitted, and no
-  standings are simulated.
+  forced), the lose screen's leaderboard panel shows only **LEADERBOARD
+  UNAVAILABLE**: no title, table, name field, or SAVE button. Nothing is
+  submitted, and no standings are simulated.
 - Name input is not auto-focused, so the existing restart controls still work.
   Click/tap the field to type; SAVE/Enter persists locally then resubmits the best.
   Offline renames remain pending until another submission. `TextInputFocus`

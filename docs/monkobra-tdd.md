@@ -352,8 +352,8 @@ One asset, `Inputs/InputSystem_Actions`, holds all bindings, referenced through 
 The lose-screen leaderboard uses Firebase Anonymous Auth and Firestore REST.
 `LeaderboardWidget.IsOnline` decides whether it is live: a configured project,
 and a release build or a ticked `Force Online Leaderboard` box. When it is not,
-the screen shows **LEADERBOARD UNAVAILABLE** with no rows and a disabled name
-field. `FirebaseConfig` holds the project and enables it without a native SDK.
+the panel shows only **LEADERBOARD UNAVAILABLE**: `LeaderboardWidget` hides
+every part of the board but its frame. `FirebaseConfig` holds the project and enables it without a native SDK.
 `FirebaseRestClient` holds the sign-in, token refresh, and requests that
 analytics share. `FirebaseLeaderboardClient` persists a pending best before
 uploading, uses an atomic maximum to preserve high scores, and loads the top ten
