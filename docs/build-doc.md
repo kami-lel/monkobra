@@ -4,13 +4,15 @@ Unity `6000.3.22f1`. Every build uses its own Build Profile in `Assets/Settings/
 
 ## Leaderboard Config
 
-Both WebGL profiles take the online leaderboard's settings from
+Every build takes the Firebase project key from
 `tools/firebase/firebase-config.local.json`, ignored by git, so write it once on
 each machine that builds, in the shape given in
 [Leaderboard](leaderboard-doc.md#local-file). The build fills the config asset
-from it and restores the asset afterwards. Without the file the build warns and
-ships the **PRACTICE** board; an invalid file fails the build. The Windows build
-does not read it.
+from it and restores the asset afterwards. Only the WebGL profiles turn the
+online leaderboard on. Without the file the build warns: the WebGL build ships
+the **PRACTICE** board, and no build uploads analytics; an invalid file fails
+the build. The Windows build reads the key too, so its analytics upload, but its
+leaderboard stays on **PRACTICE**.
 
 ## GitHub Pages
 
@@ -76,7 +78,7 @@ The Windows build has no page: it opens on the title and shows no team logos.
 
 ## Dev Keys
 
-The hack keys (F1~F3 cheats, F4 Hardcore lock, F9 Spider King jump, F6~F8 analytics, 1~4 spawns, F12 turns them and their list on or off, see [Hack Shortcuts](monkobra-tdd.md#hack-shortcuts)) and their hints show only when `Debug.isDebugBuild` is true, so the WebGL profiles (`GithubPages`, `ItchIO`) keep Development Build on and a player can press them after F12. A build with it off, e.g. Windows by default, shows no hints and keeps the keys live, F12 dead. The browser needs focus on the game canvas when F6 is pressed; F12 may also be taken by the browser (dev tools).
+The hack keys (F1~F3 cheats, F4 Hardcore lock, F9 Spider King jump, 1~4 spawns, F12 turns them and their list on or off, see [Hack Shortcuts](monkobra-tdd.md#hack-shortcuts)) and their hints show only when `Debug.isDebugBuild` is true, so the WebGL profiles (`GithubPages`, `ItchIO`) keep Development Build on and a player can press them after F12. A build with it off, e.g. Windows by default, shows no hints and keeps the keys live, F12 dead. F12 may also be taken by the browser (dev tools).
 
 ## Windows
 
