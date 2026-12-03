@@ -37,11 +37,11 @@ public class LeaderboardNameEditor: MonoBehaviour {
         if (!enabled) {
             return;
         }
-        FirebaseConfig config = leaderboard.FirebaseConfig;
-        bool online = config != null && config.IsConfigured;
+        bool online = leaderboard.IsOnline;
         nameInput.interactable = online;
-        nameInput.SetTextWithoutNotify(online
-            ? new FirebaseLeaderboardClient(config).PlayerName : "");
+        nameInput.SetTextWithoutNotify(
+            online ? leaderboard.EnsureName() : ""
+        );
         nameInput.onValueChanged.AddListener(OnNameChanged);
         nameInput.onSubmit.AddListener(OnSubmitted);
         nameInput.onSelect.AddListener(OnTextSelected);
@@ -49,7 +49,7 @@ public class LeaderboardNameEditor: MonoBehaviour {
         saveButton.onClick.AddListener(SaveName);
         OnNameChanged(nameInput.text);
         if (!online) {
-            hintLabel.text = "Practice board: online names unavailable.";
+            hintLabel.text = "Online names unavailable.";
         }
     }
 

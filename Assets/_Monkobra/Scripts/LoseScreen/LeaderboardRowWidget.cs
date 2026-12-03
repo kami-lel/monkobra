@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>One editable row of the session leaderboard prefab.</summary>
 public class LeaderboardRowWidget: MonoBehaviour {
     // Public Methods  #########################################################
-    public void ShowEntry(SessionLeaderboard.Entry entry, int rank) {
+    public void ShowEntry(LeaderboardEntry entry, int rank) {
         if (rankLabel == null || nameLabel == null || scoreLabel == null
             || background == null) {
             return;

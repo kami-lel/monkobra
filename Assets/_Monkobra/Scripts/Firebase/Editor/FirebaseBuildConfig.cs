@@ -10,9 +10,8 @@ using UnityEngine;
 /// Fills the committed <see cref="FirebaseConfig"/> asset from the
 /// git-ignored <c>tools/firebase/firebase-config.local.json</c> for the length
 /// of any build, then restores the prior values, so the key ships in the
-/// build and never enters git. Only a WebGL build turns the online
-/// leaderboard on, others keep the <b>PRACTICE</b> board. Without the file
-/// the build goes on, uploading nothing; an invalid file fails the build. A
+/// build and never enters git. Without the file the build goes on,
+/// uploading nothing; an invalid file fails the build. A
 /// failed or cancelled build restores on the next Editor tick or, if the
 /// Editor closed, on the next load, from a record kept under
 /// <c>Library/</c>.
@@ -25,12 +24,11 @@ public class FirebaseBuildConfig:
     public void OnPreprocessBuild(BuildReport report) {
         // a leftover fill must never pass for the prior values, nor ship
         Restore();
-        bool isWebGL = report.summary.platform == BuildTarget.WebGL;
+        WarnForcedBoxes();
         if (!File.Exists(FirebaseConfig.LOCAL_FILE)) {
             Debug.LogWarning("FirebaseBuildConfig:\tno "
                 + FirebaseConfig.LOCAL_FILE + ", build goes on but will "
-                + "upload nothing" + (isWebGL
-                    ? " and keeps the PRACTICE board" : ""));
+                + "upload nothing");
             return;
         }
 
@@ -42,7 +40,6 @@ public class FirebaseBuildConfig:
         prior.assetText = File.ReadAllText(ASSET);
         File.WriteAllText(RECORD, JsonUtility.ToJson(prior));
         EditorApplication.delayCall += RestoreWhenIdle;
-        local.useOnlineLeaderboard = isWebGL;
         WriteValues(config, local);
         if (Debug.isDebugBuild) {
             Debug.Log("FirebaseBuildConfig:\tfilled " + ASSET
@@ -67,6 +64,30 @@ public class FirebaseBuildConfig:
             return;
         }
         Restore();
+    }
+
+    // a ticked box forces its feature on for players, so warn before a build
+    private static void WarnForcedBoxes() {
+        GameObject prefab =
+            AssetDatabase.LoadAssetAtPath<GameObject>(GAME_CONTROLLER);
+        AnalyticsManager analytics = prefab == null
+            ? null
+            : prefab.GetComponentInChildren<AnalyticsManager>(true);
+        if (analytics == null) {
+            Debug.LogWarning("FirebaseBuildConfig:\tno AnalyticsManager in "
+                + GAME_CONTROLLER);
+            return;
+        }
+        SerializedObject serialized = new SerializedObject(analytics);
+        foreach (string box in new[] {
+            "forceCloudUpload", "forceOnlineLeaderboard"
+        }) {
+            if (serialized.FindProperty(box).boolValue) {
+                Debug.LogWarning("FirebaseBuildConfig:\t" + box
+                    + " is ticked on " + GAME_CONTROLLER
+                    + "; untick before shipping");
+            }
+        }
     }
 
     // the record exists exactly while the asset may hold the local values
@@ -116,7 +137,6 @@ public class FirebaseBuildConfig:
                     + FirebaseConfig.LOCAL_FILE);
         }
 
-        local.useOnlineLeaderboard = true;
         if (!IsAccepted(local)) {
             throw new BuildFailedException("FirebaseBuildConfig:\tinvalid "
                 + "projectId or blank webApiKey in "
@@ -131,7 +151,7 @@ public class FirebaseBuildConfig:
             ScriptableObject.CreateInstance<FirebaseConfig>();
         try {
             ApplyValues(new SerializedObject(probe), values);
-            return probe.IsConfigured;
+            return probe.HasProject;
         }
         finally {
             UnityEngine.Object.DestroyImmediate(probe);
@@ -151,8 +171,6 @@ public class FirebaseBuildConfig:
     private static Values ReadValues(FirebaseConfig config) {
         SerializedObject serialized = new SerializedObject(config);
         return new Values {
-            useOnlineLeaderboard =
-                serialized.FindProperty("useOnlineLeaderboard").boolValue,
             projectId = serialized.FindProperty("projectId").stringValue,
             webApiKey = serialized.FindProperty("webApiKey").stringValue
         };
@@ -167,8 +185,6 @@ public class FirebaseBuildConfig:
     }
 
     private static void ApplyValues(SerializedObject target, Values values) {
-        target.FindProperty("useOnlineLeaderboard").boolValue =
-            values.useOnlineLeaderboard;
         target.FindProperty("projectId").stringValue = values.projectId;
         target.FindProperty("webApiKey").stringValue = values.webApiKey;
         target.ApplyModifiedPropertiesWithoutUndo();
@@ -177,7 +193,6 @@ public class FirebaseBuildConfig:
     // field names match the local file's keys & the asset's serialized fields
     [Serializable]
     private class Values {
-        public bool useOnlineLeaderboard;
         public string projectId = "";
         public string webApiKey = "";
         // asset file b4 the fill, only the restore record holds it
@@ -187,6 +202,8 @@ public class FirebaseBuildConfig:
     // constants  ##############################################################
     // under Library/: outlives an Editor restart, never enters git
     private const string RECORD = "Library/FirebaseBuildConfig.restore.json";
+    private const string GAME_CONTROLLER =
+        "Assets/_Monkobra/Prefabs/GameController/GameController.prefab";
     private const string ASSET =
         "Assets/_Monkobra/Settings/Firebase/FirebaseConfig.asset";
 }
