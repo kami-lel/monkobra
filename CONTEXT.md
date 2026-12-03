@@ -351,7 +351,7 @@ All under `Assets/_Monkobra/Scripts/`. Each row names the owner of the detail.
 | `Firebase/FirebaseConfig` | ScriptableObject (`Settings/Firebase/FirebaseConfig.asset`): optional public Firebase project settings; the Editor reads the git-ignored `tools/firebase/firebase-config.local.json` while the asset is blank | [Leaderboard](docs/leaderboard-doc.md) |
 | `Firebase/FirebaseRestClient` | plain class: the anonymous Auth identity, sign-in lock & HTTP requests every Firebase feature shares | [Leaderboard](docs/leaderboard-doc.md) |
 | `Scoring/FirebaseLeaderboardClient`, `Scoring/Editor/FirebaseLeaderboardSetup` | leaderboard Firestore requests, separate normal/Hardcore bests, Editor preview | [Leaderboard](docs/leaderboard-doc.md) |
-| `Firebase/Editor/FirebaseBuildConfig` | for every build, fills the config asset from the git-ignored `tools/firebase/firebase-config.local.json`, then restores it, also after a cancelled build; only WebGL turns the online leaderboard on | [Leaderboard](docs/leaderboard-doc.md) |
+| `Firebase/Editor/FirebaseBuildConfig` | for every build, fills the config asset from the git-ignored `tools/firebase/firebase-config.local.json`, then restores it, also after a cancelled build; fills only the key, for every build target; warns when a force box on the `GameController` prefab is ticked | [Leaderboard](docs/leaderboard-doc.md) |
 | `LoseScreen/LeaderboardNameEditor`, `UI/TextInputFocus` | saved display nickname for an anonymous UID, text-entry shortcut guard, and the input/Save controls kept in `Leaderboard.prefab` | [Leaderboard](docs/leaderboard-doc.md) |
 | `Stamina/LowStaminaWidget` | asks `PopUpManager` for the low-stamina hint on the first event behind the bar shake and cool-down | [TDD](docs/monkobra-tdd.md#ui) |
 
