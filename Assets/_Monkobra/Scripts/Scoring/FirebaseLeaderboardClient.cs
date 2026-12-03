@@ -13,7 +13,7 @@ using UnityEngine;
 public sealed class FirebaseLeaderboardClient {
     // Public Members  #########################################################
     public sealed class Result {
-        public SessionLeaderboard.Entry[] Entries;
+        public LeaderboardEntry[] Entries;
         public long PersonalBest;
     }
 
@@ -101,8 +101,8 @@ public sealed class FirebaseLeaderboardClient {
             QueryResults parsed = JsonUtility.FromJson<QueryResults>(
                 "{\"items\":" + response + "}"
             );
-            List<SessionLeaderboard.Entry> entries =
-                new List<SessionLeaderboard.Entry>();
+            List<LeaderboardEntry> entries =
+                new List<LeaderboardEntry>();
             bool foundPlayer = false;
             foreach (QueryResult row in parsed.items) {
                 Document item = row.document;
@@ -115,7 +115,7 @@ public sealed class FirebaseLeaderboardClient {
                     best = Math.Max(best, value);
                     foundPlayer = true;
                 }
-                entries.Add(new SessionLeaderboard.Entry(
+                entries.Add(new LeaderboardEntry(
                     item.fields.displayName.stringValue, value, isPlayer,
                     entries.Count
                 ));

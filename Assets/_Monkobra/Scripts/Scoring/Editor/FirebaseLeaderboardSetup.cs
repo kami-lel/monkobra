@@ -46,7 +46,7 @@ public static class FirebaseLeaderboardSetup {
                 throw new Exception("Lower score overwrote personal best.");
             }
             bool found = false;
-            foreach (SessionLeaderboard.Entry entry in result.Entries) {
+            foreach (LeaderboardEntry entry in result.Entries) {
                 if (entry.IsPlayer && entry.Score == target
                     && entry.Name == "Renamed Monkey") {
                     found = true;
@@ -106,10 +106,7 @@ public static class FirebaseLeaderboardSetup {
                 Vector2.zero;
             LeaderboardRowWidget[] rows = boardObject
                 .GetComponentsInChildren<LeaderboardRowWidget>(true);
-            SessionLeaderboard.Entry[] sample = new SessionLeaderboard(
-                rows.Length - 1, 1000, 20000,
-                new[] { "MonkeyOne", "BananaKing", "TreeRunner" }, 7
-            ).GetStandings(15455);
+            LeaderboardEntry[] sample = SampleStandings();
             int playerRank = 0;
             for (int i = 0; i < rows.Length; i++) {
                 rows[i].gameObject.SetActive(true);
@@ -174,6 +171,22 @@ public static class FirebaseLeaderboardSetup {
     // private members  ########################################################
     private const string PREFAB = "Assets/_Monkobra/Prefabs/LoseScreen/"
         + "Leaderboard.prefab";
+
+    // Fixed rows for the preview; the player sits at rank 4 with 15,455.
+    private static LeaderboardEntry[] SampleStandings() {
+        return new[] {
+            new LeaderboardEntry("MonkeyOne", 19820, false, 0),
+            new LeaderboardEntry("BananaKing", 17960, false, 1),
+            new LeaderboardEntry("TreeRunner", 16730, false, 2),
+            new LeaderboardEntry("YOU", 15455, true, 3),
+            new LeaderboardEntry("SwingKing", 14210, false, 4),
+            new LeaderboardEntry("BranchBuddy", 12480, false, 5),
+            new LeaderboardEntry("PeelMeDaddy", 10390, false, 6),
+            new LeaderboardEntry("Minion", 8120, false, 7),
+            new LeaderboardEntry("StupidApe", 6045, false, 8),
+            new LeaderboardEntry("Ceasar", 4310, false, 9),
+        };
+    }
 
     private static void VerifyStatusLayout() {
         GameObject root = PrefabUtility.LoadPrefabContents(PREFAB);

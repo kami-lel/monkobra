@@ -165,7 +165,7 @@ public class LeaderboardWidget: MonoBehaviour {
         for (int i = 0; i < rows.Length; i++) {
             rows[i].gameObject.SetActive(i == 0);
         }
-        rows[0].ShowEntry(new SessionLeaderboard.Entry(
+        rows[0].ShowEntry(new LeaderboardEntry(
             "YOU", score, true, 0
         ), 0);
     }
