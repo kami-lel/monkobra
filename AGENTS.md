@@ -26,7 +26,7 @@ Read these `docs/` files when their topic arises:
 - [Analytics](docs/analytics-doc.md): session reports, cloud upload, every recorded metric, and the tuning asset; [Cloud Setup](docs/analytics-cloud-setup-doc.md) for the console and reader account, [Pull Script](docs/analytics-pull-doc.md) for reading cloud runs back
 - [UI Style](docs/ui-style-doc.md): the logo-style palette, the Baloo 2 type scale, buttons, key icons, and the menus that apply them
 - [Build](docs/build-doc.md): the WebGL export, the three builds (WebGL for GitHub Pages, WebGL for itch.io, Windows) and their settings
-- [Leaderboard](docs/leaderboard-doc.md): the Firebase online leaderboard, its setup, rules, and local testing
+- [Leaderboard](docs/leaderboard-doc.md): the Firebase online leaderboard, its setup and rules
 - [Work with Git](docs/work-with-git.md): the teammate git flow via GitHub Desktop (Chinese), the human twin of the Git Workflow below
 
 ## Layout & Naming
@@ -45,7 +45,7 @@ Read these `docs/` files when their topic arises:
 
 ## Setup Commands
 
-Editor version is Unity `6000.3.22f1` (Unity 6, URP). Open the repository folder through Unity Hub. Builds (WebGL for GitHub Pages, WebGL for itch.io, Windows) are made from the Editor with the Build Profiles in [Build](docs/build-doc.md); scoped leaderboard checks are listed under Testing Instructions.
+Editor version is Unity `6000.3.22f1` (Unity 6, URP). Open the repository folder through Unity Hub. Builds (WebGL for GitHub Pages, WebGL for itch.io, Windows) are made from the Editor with the Build Profiles in [Build](docs/build-doc.md).
 
 The project compiles only with a clone of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) beside this repository: `Packages/manifest.json` reads the `com.kami-lel.playledger` package from `file:../../u3d-playledger-md/u3d-recorder`.
 
@@ -53,9 +53,9 @@ The project compiles only with a clone of [u3d-playledger-md](https://github.com
 
 Steps, folder rules, and required Player Settings are in [Build](docs/build-doc.md). Rules that always hold:
 
-- an export goes to `builds/Monkobra v<version>+<Target>`, which is gitignored: never commit a build, and never hand-edit a file inside one; re-export from Unity instead
+- an export goes to `builds/Monkobra v<version>+<Target>` (the itch.io export is `builds/Monkobra_v<version>_Itch`), which is gitignored: never commit a build, and never hand-edit a file inside one; re-export from Unity instead
 - Compression Format stays `Disabled`: GitHub Pages cannot set the `Content-Encoding` header a compressed export needs
-- Development Build is on for the WebGL profiles (`GithubPages`, `ItchIO`): the hack hints and dev-only UI show only in a development build, while the hack keys run in every release build, and in a development build once F12 turns the hack layer on
+- Development Build is off for both WebGL profiles (`GithubPages`, `ItchIO`), so each is a release build: the hack hints and dev-only UI show only in a development build, while the hack keys run in every release build, and in a development build once F12 turns the hack layer on
 - the loading page in `FitWindow/index.html` ends on the `TitleScreen` picture: its `LAYOUT` block and the table in `TitleScreenLayoutBuilder` are one 1280×720 layout over the `Sprites/TitleScreen/` art; change both together, then rebuild the prefab with `Monkobra > Build > Title Screen`, never by hand, see [Build](docs/build-doc.md#loading-page)
 
 ## Code Style
@@ -76,7 +76,7 @@ Steps, folder rules, and required Player Settings are in [Build](docs/build-doc.
 
 ## Testing Instructions
 
-Firebase leaderboard REST/rules tests: `npx --yes firebase-tools@13.35.1 emulators:exec --config tools/firebase/firebase.json --project demo-monkobra --only auth,firestore "node --test tools/firebase/leaderboard.test.mjs"` (Node.js 20, Java 17). Analytics rules tests, same emulator command with `node --test tools/firebase/analytics-rules.test.mjs` (unrun until Node.js and Java are installed). Pull script tests, standard library only and no network: `python -m unittest discover -s tools/firebase`. The C# client batch check and local setup are in [Leaderboard](docs/leaderboard-doc.md#local-testing-without-a-firebase-account). Keep tests in sync with changed code; no general gameplay suite exists yet.
+Pull script tests, standard library only and no network: `python -m unittest discover -s tools/firebase`. Keep tests in sync with changed code; no general gameplay suite exists yet.
 
 ## PR & Commit Instructions
 

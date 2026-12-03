@@ -23,7 +23,8 @@ UnityWebRequest and REST, without a native Firebase SDK or Cloud Functions.
    needed, and nothing is typed into it for a build.
 7. Write the [local file](#local-file) with the 2 copied values, `apiKey` going
    in as `webApiKey`.
-8. Make a WebGL build with either profile of [Build](build-doc.md) and host it.
+8. Make a release build of [Build](build-doc.md) and host it; the Windows
+   release build also goes online.
    Finish a run, then finish a lower-scoring run: the saved highest score should
    remain. Use another browser profile/device to check shared rankings.
 
@@ -37,27 +38,28 @@ UnityWebRequest and REST, without a native Firebase SDK or Cloud Functions.
 
 Every build reads it (`FirebaseBuildConfig`, an Editor script in
 `Firebase/Editor/`): before the build it sets Project Id and Web Api Key on the
-config asset, turns Use Online Leaderboard on only for WebGL, and after the build
-it restores the prior values. A failed or cancelled build restores them on the
+config asset, for every target, and after the build it restores the prior
+values. A failed or cancelled build restores them on the
 next Editor tick or, if the Editor closed first, the next time the project
 loads; check `git status` before committing after one.
 
-| Local file | WebGL build | Windows build |
+| Local file | WebGL release build | Windows release build |
 | --- | --- | --- |
-| valid | online board, analytics upload | key set, **PRACTICE** board, analytics upload |
-| missing | warns and goes on; **PRACTICE** board, no analytics upload | warns and goes on; no analytics upload |
+| valid | key set, online board, analytics upload | key set, online board, analytics upload |
+| missing | warns and goes on; **LEADERBOARD UNAVAILABLE**, no analytics upload | warns and goes on; **LEADERBOARD UNAVAILABLE**, no analytics upload |
 | not JSON, malformed `projectId`, or blank `webApiKey` | fails | fails |
 
+A development build or the Editor goes online only with `Force Online
+Leaderboard` ticked on `AnalyticsManager`; see the [gate](analytics-doc.md#gate).
+
 The committed config stays an empty, disabled template. The Editor fills a
-blank asset's keys from the local file for Play, but only WebGL turns the online
-board on; test the board with the
-[emulators](#local-testing-without-a-firebase-account). Never commit a filled
-asset, and never put private service credentials or a player's refresh token in
-it or in the local file.
+blank asset's keys from the local file for Play. Never commit a filled asset,
+and never put private service credentials or a player's refresh token in it or
+in the local file.
 
 ## The key ships in the build
 
-The file keeps the key out of git, not away from players: every WebGL build
+The file keeps the key out of git, not away from players: every build
 contains `projectId` and the Web API key, and anyone who downloads the game can
 read them. Firebase treats both as public client identifiers, so the
 [rules](../tools/firebase/firestore.rules) are what guard the data (see
@@ -76,8 +78,10 @@ Referer of a failing request in the browser's Network tab. A host left off shows
   `/leaderboards/hardcore/scores/{uid}` hold separate rankings, the latter for
   Hardcore Mode.
 - Each document contains only `displayName` and integer `score`. Before a nickname
-  is saved, it uses `Climber <first six UID characters>`. The lose screen has a
-  name field and SAVE button; Enter also saves while editing. Names accept 1–16
+  is saved, a new player gets a random themed name in `AbcDef` form, eg
+  `BananaSwinger`, picked once and saved on the device; it is editable, and a
+  saved name is never replaced. The lose screen has a name field and SAVE
+  button; Enter also saves while editing. Names accept 1–16
   ASCII letters, digits, spaces, hyphens or underscores, starting with a letter
   or digit, to match the shipped font. Leading/trailing spaces are trimmed;
   markup, line breaks and empty names are rejected. Rendered names disable TMP
@@ -92,8 +96,7 @@ Referer of a failing request in the browser's Network tab. A host left off shows
   results gets a rank. Outside the top ten, the footer shows the player's best
   and **OUTSIDE TOP 10**, not a fabricated global rank.
 - Auth refresh tokens, the chosen nickname and pending per-mode bests use PlayerPrefs,
-  scoped to the Firebase project. Emulators use a separate preference scope.
-  Clearing browser data, changing browser origins or using another device creates
+  scoped to the Firebase project. Clearing browser data, changing browser origins or using another device creates
   another anonymous identity; existing cloud scores remain. There is no
   cross-device account recovery in this prototype.
 - Submission starts when the lose screen opens, after the final score settles.
@@ -103,6 +106,10 @@ Referer of a failing request in the browser's Network tab. A host left off shows
 - While connecting, only the local personal best is shown, with `--` as rank.
   Failure shows **OFFLINE | SAVED LOCALLY** and leaves gameplay usable.
   The client does not continuously poll or install background timers.
+- Without the online board (no project key, or not a release build and not
+  forced), the lose screen shows no rows, the footer **LEADERBOARD
+  UNAVAILABLE**, and a disabled name field. Nothing is submitted, and no
+  standings are simulated.
 - Name input is not auto-focused, so the existing restart controls still work.
   Click/tap the field to type; SAVE/Enter persists locally then resubmits the best.
   Offline renames remain pending until another submission. `TextInputFocus`
@@ -136,47 +143,3 @@ Sources: [Spark plan](https://firebase.google.com/docs/projects/billing/firebase
 [Auth REST](https://firebase.google.com/docs/reference/rest/auth),
 [Firestore REST authentication](https://firebase.google.com/docs/firestore/use-rest-api),
 [maximum transform](https://firebase.google.com/docs/firestore/reference/rest/v1/Write).
-
-## Local testing without a Firebase account
-
-Prerequisites: Node.js 20 and Java 17. Firebase CLI 13.35.1 is pinned for this
-local toolchain; it is a development tool, not a shipped game dependency.
-From the repository root:
-
-```powershell
-npx --yes firebase-tools@13.35.1 emulators:exec --config tools/firebase/firebase.json --project demo-monkobra --only auth,firestore "node --test tools/firebase/leaderboard.test.mjs"
-```
-
-The test refuses to run without emulator environment variables. It exercises
-anonymous Auth, REST commit/query, maximum-score preservation, separate modes,
-renaming without a new UID or lost best, and rejection of unauthorized writes,
-extra fields, invalid scores/names,
-unbounded queries and deletion. It clears **only the local demo database**.
-
-For an interactive Unity trial, keep the emulators running:
-
-```powershell
-npx --yes firebase-tools@13.35.1 emulators:start --config tools/firebase/firebase.json --project demo-monkobra --only auth,firestore
-```
-
-Enable Use Online Leaderboard and Use Emulators in the config, then Play in the
-Editor and lose a run. The demo project and loopback endpoints are selected
-automatically. **Use Emulators exists only in the Editor**; an exported build
-needs real public Firebase settings. Emulator data is temporary by default.
-After restarting empty emulators, run
-`Monkobra > Firebase > Reset Emulator Identity` before playing again.
-This clears only the demo refresh token and keeps pending scores.
-Unity may ask to allow local HTTP requests for this Editor-only test; if so set
-Player > Other Settings > Allow downloads over HTTP to Development Only locally.
-
-For a batch check of the actual C# client, with those emulators running and no
-other Unity instance using this project:
-
-```powershell
-& 'C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor\Unity.exe' -batchmode -nographics -projectPath . -executeMethod FirebaseLeaderboardSetup.VerifyEmulator -logFile Temp/firebase-integration.log
-```
-
-Do not pass `-quit`: the async check exits Unity after completion. Success logs
-`FIREBASE_INTEGRATION_PASS`; failure exits nonzero. This uses the demo preference
-scope, resets its demo identity and increments its test personal best; production
-preferences are untouched. It also checks that status messages fit the prefab.

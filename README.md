@@ -63,7 +63,8 @@ The real values live in the Coconut group of `Settings/Player/PlayerBalanceConfi
 The game uploads anonymous play data: each run's stats (score, height, hazards
 hit, and how it ended) go to the developer's Firebase project under the same
 anonymous player ID the leaderboard uses. No name, email, or account is sent.
-Play in the Unity Editor uploads only when the upload box is ticked. Details are in
+A release build uploads; the Unity Editor and a development build upload only
+when `Force Cloud Upload` is ticked on `AnalyticsManager`. Details are in
 [Analytics](docs/analytics-doc.md#cloud-upload).
 
 ### Optional Online Leaderboard
@@ -71,9 +72,10 @@ Play in the Unity Editor uploads only when the upload box is ticked. Details are
 The lose screen supports Firebase's Spark free plan for persistent top scores.
 The config asset and its prefab wiring already exist; follow
 [Firebase Leaderboard](docs/leaderboard-doc.md) to enable Anonymous Auth, publish
-the rules and enter the public client settings. Until configured it shows the
-original simulated **PRACTICE** board. Local emulators allow testing without a
-Firebase account; no paid services are required by this integration.
+the rules and enter the public client settings. Until configured it shows
+**LEADERBOARD UNAVAILABLE**. A release build goes online; the Unity Editor and a
+development build go online only when `Force Online Leaderboard` is ticked on
+`AnalyticsManager`. No paid services are required by this integration.
 
 On the lose screen, click or tap the name field and enter 1–16 English letters,
 numbers, spaces, hyphens or underscores (start with a letter or number), then

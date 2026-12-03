@@ -72,15 +72,3 @@ for the email and password at each run and never stores them.
 - Closing the tab or game mid-run can lose the last 30 seconds in the cloud.
   Desktop keeps the local `.json`; web does not.
 - Keep the project on Spark with no billing account, as the leaderboard does.
-
-## Rules tests
-
-The emulator tests for these rules run with the leaderboard tests' toolchain
-(Node.js 20 and Java 17). From the repository root:
-
-```powershell
-npx --yes firebase-tools@13.35.1 emulators:exec --config tools/firebase/firebase.json --project demo-monkobra --only auth,firestore "node --test tools/firebase/analytics-rules.test.mjs"
-```
-
-The tests refuse to run without emulator environment variables and clear only
-the local demo database.

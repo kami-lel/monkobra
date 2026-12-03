@@ -4,7 +4,7 @@ How the game records playtests: one session file per game launch where a local f
 
 ## Overview
 
-`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game, writes a session JSON file through the [playledger package](#playledger-package) wherever a local file is kept (see [Output Files](#output-files)), and uploads each run to Firebase. The playledger Python tool [renders](#rendering-a-report) the session file into markdown, so a playtest can be read with any viewer that renders Mermaid.
+`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game, writes a session JSON file through the [playledger package](#playledger-package) wherever a local file is kept (see [Output Files](#output-files)), and uploads each run to Firebase where the [cloud gate](#gate) allows it. The playledger Python tool [renders](#rendering-a-report) the session file into markdown, so a playtest can be read with any viewer that renders Mermaid.
 
 - Session: one game launch, one file; menus, scene loads and runs keep the same session
 - Run: one attempt from the start of play to a game over; every run adds one entry to the session file and one cloud document
@@ -26,7 +26,7 @@ graph LR
   Pkg --> File[Session JSON file]
   File --> Tool[playledger Python]
   Tool --> MD[Markdown report]
-  AM -->|player build, or Editor box ticked| Up[AnalyticsUploader]
+  AM -->|release build, or force box ticked| Up[AnalyticsUploader]
   Up --> Rest[FirebaseRestClient]
   Rest --> DB[(Firestore analyticsRuns)]
   DB --> Pull[pull_firebase_analytics.py]
@@ -58,9 +58,11 @@ A local session file is kept where the table says; the cloud copy is the record 
 
 | Platform | Local `.json` | Cloud Upload |
 | --- | --- | --- |
-| Editor | yes | only when `Upload Analytics In Editor` is ticked |
-| Windows, development and release | yes | always |
-| WebGL, development and release | **no** | always |
+| Editor | yes | only when `Force Cloud Upload` is ticked |
+| Windows, development | yes | only when `Force Cloud Upload` is ticked |
+| Windows, release | yes | always |
+| WebGL, development | **no** | only when `Force Cloud Upload` is ticked |
+| WebGL, release | **no** | always |
 
 Local files land in `Application.persistentDataPath/Analytics/`.
 
@@ -85,12 +87,20 @@ The report opens with an h1 title and the app version, then a `Session Summary` 
 
 ## Cloud Upload
 
+### Gate
+
+Cloud upload and the [online leaderboard](leaderboard-doc.md) share 1 rule: a release build gets both, a development build and the Editor only when forced. A release build is any build that is not the Editor and not a Development Build.
+
+- `Force Cloud Upload` box on `AnalyticsManager`: lets the Editor and a development build upload runs
+- `Force Online Leaderboard` box on the same component: lets them use the online board
+- both boxes are unticked in the committed prefab; a build with a box ticked warns before it builds
+
 Each run is uploaded as one document of the `analyticsRuns` collection, at path `analyticsRuns/{uid}_{sessionStart}_{run}`, holding the whole playledger JSON of that run. One document per run keeps each well under Firestore's 1 MiB limit.
 
 - Fields: `uid`, `sessionStart`, `run`, `appVersion`, `source` (`editor`, `development`, or `release`), `platform`, `json`, and `updatedAt` (server time); the full list is in [Cloud Setup](analytics-cloud-setup-doc.md#data-written)
 - Identity: the anonymous Firebase Auth UID the leaderboard uses, so a run matches that player's leaderboard nickname
 - Project key: `FirebaseConfig` holds the project; the committed asset is blank, and the Editor and every build fill it from the local `tools/firebase/firebase-config.local.json`; a build without that file still succeeds, warning that it uploads nothing
-- Windows builds get the key, but their leaderboard stays on `PRACTICE`, as today
+- Every build gets the key; a Windows release build also shows the online leaderboard, see [Gate](#gate)
 - When: run start, run end, application pause, and every `uploadIntervalS` while a run is live; never on each event, to save quota
 - Quota: the free tier allows 20,000 writes a day, shared with the leaderboard
 - Failure: the run stays queued in memory, newest copy only, and is retried at the next upload; gameplay never waits
@@ -208,6 +218,6 @@ Around them:
 - `AnalyticsMetric`, `AnalyticsMetrics`: the event kinds and their report headings
 - `DeathCause`, `DeathCauseResolver`: infers and names the death cause
 - `AnalyticsConfig`: tuning asset
-- `Editor/AnalyticsMenu` (under `Scripts/Analytics/Editor/`): `Monkobra > Analytics > Open Session Folder`, and the Editor's `Upload Analytics In Editor` checkbox sits on `AnalyticsManager`
+- `Editor/AnalyticsMenu` (under `Scripts/Analytics/Editor/`): `Monkobra > Analytics > Open Session Folder`, and the `Force Cloud Upload` and `Force Online Leaderboard` boxes sit on `AnalyticsManager`
 
 The Firebase classes live under `Assets/_Monkobra/Scripts/Firebase/`: `FirebaseConfig` holds the project, and `FirebaseRestClient` the sign-in and HTTP that the leaderboard and the uploader share.
