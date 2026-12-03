@@ -8,11 +8,22 @@ Every build takes the Firebase project key from
 `tools/firebase/firebase-config.local.json`, ignored by git, so write it once on
 each machine that builds, in the shape given in
 [Leaderboard](leaderboard-doc.md#local-file). The build fills the config asset
-from it and restores the asset afterwards. Only the WebGL profiles turn the
-online leaderboard on. Without the file the build warns: the WebGL build ships
-the **PRACTICE** board, and no build uploads analytics; an invalid file fails
-the build. The Windows build reads the key too, so its analytics upload, but its
-leaderboard stays on **PRACTICE**.
+from it and restores the asset afterwards. Every build is a release build
+(Development Build off), so each one uploads analytics and shows the online
+leaderboard; a development build or the Editor does so only when its
+`AnalyticsManager` box is ticked. Without the file the build warns and goes on
+with no key: the lose screen shows **LEADERBOARD UNAVAILABLE** and nothing
+uploads; an invalid file fails the build.
+
+## Deploy Steps
+
+Steps for publishing all 3 builds:
+
+1. Cut all 3 builds from 1 commit, with 1 version in Player Settings, the same for each
+2. Build `GithubPages`, `ItchIO`, and Windows, each with Development Build off
+3. Publish the itch page per [itch.io](#itchio), its zip from `builds/Monkobra_v<version>_Itch`
+4. Copy the GitHub export into `Team4-Lu_Lu` as a new folder `Monkobra_v<version>`, dots dropped (eg `Monkobra_v100alpha` for 1.0.0-alpha), then commit and push; older folders stay
+5. Check the differences in [Known Differences](#known-differences) before announcing
 
 ## GitHub Pages
 
@@ -25,7 +36,7 @@ Profile settings (Pages cannot set response headers):
 - Decompression Fallback: off; tick it only if size forces compression back on
 - WebGL Template: `FitWindow` (`Assets/WebGLTemplates/FitWindow/`): keeps the game at 16:9 and scales it to the largest box the browser window allows, black bars filling the rest, rendering at the screen's real pixel density; a Fullscreen button sits at the bottom right once the game is up. For touch play it sets `touch-action: none`, switches off text selection and the tap highlight, and blocks the long-press context menu, so no drag scrolls or zooms the page and a held finger (the grab) stays with the game. It reaches a build only on the next export; never edit `Monkobra/` by hand. Set `MAX_RENDER_HEIGHT` in its `index.html` to cap the render resolution if frame rate drops. It also draws the [Loading Page](#loading-page)
 - Splash Screen: "Show Splash Screen" off (Player Settings > Splash Image), so the loading page hands straight over to the title
-- Development Build: on, since the hack hints and dev-only UI need it ([Dev Keys](#dev-keys)); the cost is a larger, slower export
+- Development Build: off, a release build, so the export is smaller and faster; the hack keys stay live with no hints ([Dev Keys](#dev-keys))
 - Default Canvas: 1280×720 (720p), only the starting size, since `FitWindow` resizes the canvas to the window; the `GameplayScene` Canvas Scaler uses the same 1280×720 reference, so the UI lays out the same at any size
 - Scenes: the global list, in order `TitleScene` (the startup scene), `IntroComicScene`, `LevelSelectScene`, `GameplayScene`; `Monkobra > Build > Intro Comic` puts the comic scene after the title
 
@@ -44,23 +55,31 @@ python3 -m http.server 8000 --directory "builds/Monkobra v1.0.1+GitHub"
 ## itch.io
 
 Profile: `ItchIO` (WebGL)
-Location: `builds/Monkobra v1.0.1+Itch`
+Location: `builds/Monkobra_v<version>_Itch`
 
-Profile settings: same as GitHub Pages, Development Build on included (`Disabled` works; gzip is the fallback, avoid Brotli).
+Profile settings: same as GitHub Pages, Development Build off (a release build; `Disabled` works; gzip is the fallback, avoid Brotli).
 
 Steps:
 
 1. Put the [leaderboard's local file](#leaderboard-config) in place
 2. `File > Build Profiles`, select `ItchIO`, click Build, choose the location
 3. Zip the folder's contents, so `index.html` sits at the zip root
-4. Page settings: Kind of project `HTML`, tick "played in the browser"
+4. Page settings: Kind of project `HTML`, tick "played in the browser"; Mobile friendly on, orientation landscape
 5. Embed options: "Embed in page" with a manual size of 1280×720; `FitWindow` fits the game into whatever frame size is set
-6. Frame options: tick only "Fullscreen button"
+6. Frame options: leave "Fullscreen button" unticked; the game's own Fullscreen button does the job
 7. Set visibility to Draft while testing, then Public
 8. Re-upload: upload the new zip, delete the old one
 9. Check: load in a private window, watch the devtools Network tab
 
 Limits: 1,000 files, 240 characters per path, 500 MB total, 200 MB per file.
+
+## Known Differences
+
+- itch: keys reach the game only after 1 click inside the frame
+- saves (Hardcore unlock, achievements, nickname, leaderboard identity) are tied to the host: itch, GitHub, and Windows keep separate ones; the online board is shared
+- iPhone: the itch frame, the own tab, and the home screen icon are expected to keep separate saves
+- an itch re-upload is expected to change the game's own address, so a home screen icon must then be added again
+- an itch re-upload is expected to reset saves, unverified on Unity 6
 
 ## Loading Page
 
@@ -78,11 +97,13 @@ The Windows build has no page: it opens on the title and shows no team logos.
 
 ## Dev Keys
 
-The hack keys (F1~F3 cheats, F4 Hardcore lock, F9 Spider King jump, 1~4 spawns, F12 turns them and their list on or off, see [Hack Shortcuts](monkobra-tdd.md#hack-shortcuts)) and their hints show only when `Debug.isDebugBuild` is true, so the WebGL profiles (`GithubPages`, `ItchIO`) keep Development Build on and a player can press them after F12. A build with it off, e.g. Windows by default, shows no hints and keeps the keys live, F12 dead. F12 may also be taken by the browser (dev tools).
+The hack keys (F1~F3 cheats, F4 Hardcore lock, F9 Spider King jump, 1~4 spawns, see [Hack Shortcuts](monkobra-tdd.md#hack-shortcuts)) and their hints show only when `Debug.isDebugBuild` is true. Every shipped build (`GithubPages`, `ItchIO`, Windows) has Development Build off, so the keys stay live with no hints, F12 is dead, and a player who knows the keys can use them, including posting an inflated score to the online board. This is known and not fixed.
 
 ## Windows
 
 Location: `builds/Monkobra v1.0.1+Win`
+
+Profile settings: Development Build off, a release build. The box is a per-machine setting, so check it on each machine before building.
 
 1. `File > Build Profiles`, select Windows, click Build, choose the location
 2. Run the `.exe`
