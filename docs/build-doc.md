@@ -15,6 +15,16 @@ leaderboard; a development build or the Editor does so only when its
 with no key: the lose screen shows **LEADERBOARD UNAVAILABLE** and nothing
 uploads; an invalid file fails the build.
 
+## Deploy Steps
+
+Publishes all 3 builds from the same place:
+
+1. Cut all 3 builds from 1 commit, with 1 version in Player Settings, the same for each
+2. Build `GithubPages`, `ItchIO`, and Windows, each with Development Build off
+3. Publish the itch page per [itch.io](#itchio), its zip from `builds/Monkobra_v<version>_Itch`
+4. Copy the GitHub export into `Team4-Lu_Lu` as a new folder `Monkobra_v<version>`, dots dropped (eg `Monkobra_v100alpha` for 1.0.0-alpha), then commit and push; older folders stay
+5. Check the differences in [Known Differences](#known-differences) before announcing
+
 ## GitHub Pages
 
 Profile: `GithubPages` (WebGL)
@@ -45,7 +55,7 @@ python3 -m http.server 8000 --directory "builds/Monkobra v1.0.1+GitHub"
 ## itch.io
 
 Profile: `ItchIO` (WebGL)
-Location: `builds/Monkobra v1.0.1+Itch`
+Location: `builds/Monkobra_v<version>_Itch`
 
 Profile settings: same as GitHub Pages, Development Build off (a release build; `Disabled` works; gzip is the fallback, avoid Brotli).
 
@@ -54,14 +64,22 @@ Steps:
 1. Put the [leaderboard's local file](#leaderboard-config) in place
 2. `File > Build Profiles`, select `ItchIO`, click Build, choose the location
 3. Zip the folder's contents, so `index.html` sits at the zip root
-4. Page settings: Kind of project `HTML`, tick "played in the browser"
+4. Page settings: Kind of project `HTML`, tick "played in the browser"; Mobile friendly on, orientation landscape
 5. Embed options: "Embed in page" with a manual size of 1280×720; `FitWindow` fits the game into whatever frame size is set
-6. Frame options: tick only "Fullscreen button"
+6. Frame options: leave "Fullscreen button" unticked; the game's own Fullscreen button does the job
 7. Set visibility to Draft while testing, then Public
 8. Re-upload: upload the new zip, delete the old one
 9. Check: load in a private window, watch the devtools Network tab
 
 Limits: 1,000 files, 240 characters per path, 500 MB total, 200 MB per file.
+
+## Known Differences
+
+- itch: keys reach the game only after 1 click inside the frame
+- saves (Hardcore unlock, achievements, nickname, leaderboard identity) are tied to the host: itch, GitHub, and Windows keep separate ones; the online board is shared
+- iPhone: the itch frame, the own tab, and the home screen icon keep separate saves
+- an itch re-upload changes the game's own address, so a home screen icon must be added again
+- an itch re-upload resets saves; unverified on Unity 6, to be checked on the next re-upload
 
 ## Loading Page
 
