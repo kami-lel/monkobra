@@ -26,6 +26,8 @@ Monkobra is a Unity course project (USC CSCI-526, Fall 2026). Where each kind of
 | Online leaderboard setup, rules, local testing | [Leaderboard](docs/leaderboard-doc.md) |
 | Git flow for teammates (Chinese) | [Work with Git](docs/work-with-git.md) |
 | The three builds (WebGL for GitHub Pages, WebGL for itch.io, Windows), Player Settings, deploys | [Build](docs/build-doc.md) |
+| Description of the itch.io page | [itch-description.html](docs/itch-description.html) |
+| Bug tracking, the central place | [GitHub Issues](https://github.com/kami-lel/monkobra/issues) |
 | Agent rules | [AGENTS.md](AGENTS.md) |
 
 This file is the script index and the map of how the pieces connect. Behavior and numbers live in the documents above, never here.

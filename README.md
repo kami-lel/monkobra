@@ -85,6 +85,10 @@ While typing, run/menu shortcuts and hack keys are suppressed. Different browser
 devices or cleared site data can create a new anonymous player; account login is
 not part of the web playtest yet.
 
+## Reporting Bugs
+
+[GitHub Issues](https://github.com/kami-lel/monkobra/issues) is the central place for tracking bugs, from players and the team alike. Say what happened, what you expected, the steps to reproduce it, the game version, and your device and browser.
+
 ## Contributing
 
 Agent rules are in [AGENTS.md](AGENTS.md), the system map in [CONTEXT.md](CONTEXT.md), the control scheme in [Input](docs/input-doc.md), how the game is built in the [Technical Design Document](docs/monkobra-tdd.md), the teammate git flow in [Work with Git](docs/work-with-git.md), and version history in [CHANGELOG.md](CHANGELOG.md).

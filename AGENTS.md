@@ -79,6 +79,10 @@ Steps, folder rules, and required Player Settings are in [Build](docs/build-doc.
 
 Pull script tests, standard library only and no network: `python -m unittest discover -s tools/firebase`. Keep tests in sync with changed code; no general gameplay suite exists yet.
 
+## Bug Tracking
+
+[GitHub Issues](https://github.com/kami-lel/monkobra/issues) is the central place for tracking bugs: file a new one there, never in a new list in the repository; a triage tag may mark the spot in code or docs.
+
 ## PR & Commit Instructions
 
 - Feature work always happens on a feature branch, never directly on `dev` or `main`

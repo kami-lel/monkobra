@@ -64,7 +64,7 @@ Steps:
 1. Put the [leaderboard's local file](#leaderboard-config) in place
 2. `File > Build Profiles`, select `ItchIO`, click Build, choose the location
 3. Zip the folder's contents, so `index.html` sits at the zip root
-4. Page settings: Kind of project `HTML`, tick "played in the browser"; Mobile friendly on, orientation landscape
+4. Page settings: Kind of project `HTML`, tick "played in the browser"; Mobile friendly on, orientation landscape; description from [itch-description.html](itch-description.html): open it in a browser, copy all, paste into the editor's normal view
 5. Embed options: "Embed in page" with a manual size of 1280×720; `FitWindow` fits the game into whatever frame size is set
 6. Frame options: leave "Fullscreen button" unticked; the game's own Fullscreen button does the job
 7. Set visibility to Draft while testing, then Public
