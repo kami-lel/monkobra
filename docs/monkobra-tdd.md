@@ -126,7 +126,7 @@ Gameplay that must stop outside a run checks both `Time.timeScale <= 0` and the 
 
 `AnalyticsManager` is a singleton component of the `GameController` prefab, one per scene, and the first one is kept across every scene load: one session per launch, menus included, with a local session file where one is kept. A scene load closes an open run as `Interrupted`, and each run is tagged with the scene's run mode. It observes the run (`RunController.StateChanged`, `ScoreManager.BananaCollected`, `HitBranchSensor.BranchHit`, `SpiderWebTrap.Encountered`, ~), opening a run when the starting zone begins so the zone's fruit, webs, and height count, and fills a `SessionData` of `RunData` entries. Every event is an `AnalyticsMetric` stamped through one `RecordEvent` path, so a new metric is an enum entry, a title row, and one subscription, see [Analytics](analytics-doc.md#adding-a-metric). `MonkobraReport` declares what the report shows, every metric from one loop, and converts the data; the `com.kami-lel.playledger` package saves both as one session JSON per launch under `persistentDataPath/Analytics/`, rewritten on every save, in the Editor and on Windows. The playledger Python tool renders that file into markdown ([Analytics](analytics-doc.md#rendering-a-report)): each run entry carries Mermaid graphs, and the report opens with a summary of lost runs. A run cut short by stopping Play mode or a scene reload is marked `Interrupted` and left out of the summary. Sample and autosave intervals, the death cause window, and the upload interval are in `Settings/Analytics/AnalyticsConfig.asset`.
 
-`AnalyticsUploader` writes each run as one document of the Firestore `analyticsRuns` collection through `FirebaseRestClient`, the sign-in and HTTP the leaderboard shares: on every player build, and in the Editor only when `Upload Analytics In Editor` is ticked on `AnalyticsManager`. The payload, moments, and failure rules are in [Cloud Upload](analytics-doc.md#cloud-upload).
+`AnalyticsUploader` writes each run as one document of the Firestore `analyticsRuns` collection through `FirebaseRestClient`, the sign-in and HTTP the leaderboard shares: on every release build; the Editor and a development build only when `Force Cloud Upload` is ticked on `AnalyticsManager`, see [Gate](analytics-doc.md#gate). The payload, moments, and failure rules are in [Cloud Upload](analytics-doc.md#cloud-upload).
 
 A WebGL player cannot reach `persistentDataPath` (it is a virtual IndexedDB filesystem), so it keeps no session file: its runs go only to the cloud. A run still open is uploaded as it stands and keeps recording.
 
@@ -349,14 +349,16 @@ One asset, `Inputs/InputSystem_Actions`, holds all bindings, referenced through 
 
 ## UI
 
-The lose-screen leaderboard optionally uses Firebase Anonymous Auth and Firestore
-REST. `FirebaseConfig` holds the project and enables it without a native SDK; the
-existing practice board remains when unconfigured. `FirebaseRestClient` holds the
-sign-in, token refresh, and requests that analytics share. `FirebaseLeaderboardClient` persists a
-pending best before uploading, uses an atomic maximum to preserve high scores,
-and loads the top ten separately for normal and hardcore modes. Setup, failure
-behaviour, identity limits and emulator verification are in
-[Firebase Leaderboard](leaderboard-doc.md).
+The lose-screen leaderboard uses Firebase Anonymous Auth and Firestore REST.
+`LeaderboardWidget.IsOnline` decides whether it is live: a configured project,
+and a release build or a ticked `Force Online Leaderboard` box. When it is not,
+the screen shows **LEADERBOARD UNAVAILABLE** with no rows and a disabled name
+field. `FirebaseConfig` holds the project and enables it without a native SDK.
+`FirebaseRestClient` holds the sign-in, token refresh, and requests that
+analytics share. `FirebaseLeaderboardClient` persists a pending best before
+uploading, uses an atomic maximum to preserve high scores, and loads the top ten
+separately for normal and hardcore modes. Setup, failure behaviour, and identity
+limits are in [Firebase Leaderboard](leaderboard-doc.md).
 
 `LeaderboardNameEditor` saves a display nickname in project-scoped PlayerPrefs
 and requests a resubmission through `LeaderboardWidget`. Identity remains the
