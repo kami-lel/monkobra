@@ -17,7 +17,7 @@ uploads; an invalid file fails the build.
 
 ## Deploy Steps
 
-Publishes all 3 builds from the same place:
+Steps for publishing all 3 builds:
 
 1. Cut all 3 builds from 1 commit, with 1 version in Player Settings, the same for each
 2. Build `GithubPages`, `ItchIO`, and Windows, each with Development Build off
@@ -77,9 +77,9 @@ Limits: 1,000 files, 240 characters per path, 500 MB total, 200 MB per file.
 
 - itch: keys reach the game only after 1 click inside the frame
 - saves (Hardcore unlock, achievements, nickname, leaderboard identity) are tied to the host: itch, GitHub, and Windows keep separate ones; the online board is shared
-- iPhone: the itch frame, the own tab, and the home screen icon keep separate saves
-- an itch re-upload changes the game's own address, so a home screen icon must be added again
-- an itch re-upload resets saves; unverified on Unity 6, to be checked on the next re-upload
+- iPhone: the itch frame, the own tab, and the home screen icon are expected to keep separate saves
+- an itch re-upload is expected to change the game's own address, so a home screen icon must then be added again
+- an itch re-upload is expected to reset saves, unverified on Unity 6
 
 ## Loading Page
 
