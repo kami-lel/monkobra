@@ -489,7 +489,8 @@ public class AnalyticsManager: MonoBehaviour {
     // closes the open run w/ status & saves, the run joined the session at its
     // start; death cause is inferred only for a lost run
     private void CloseRun(RunStatus status) {
-        if (!file.IsOpen || currentRun == null) {
+        // no file check: a web run has none, yet still ends & uploads
+        if (currentRun == null) {
             return;
         }
 
@@ -528,7 +529,8 @@ public class AnalyticsManager: MonoBehaviour {
         AddSample();
         currentRun = null;
 
-        if (SaveSession() && Debug.isDebugBuild) {
+        SaveSession();
+        if (Debug.isDebugBuild) {
             Debug.Log("Analytics:\trun " + RunCount + " " + status);
         }
         UploadRun(run);

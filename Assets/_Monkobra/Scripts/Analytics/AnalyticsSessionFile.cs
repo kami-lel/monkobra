@@ -6,7 +6,8 @@ using UnityEngine;
 /// <summary>
 /// The file half of analytics: where the session file lives and how it is
 /// written. Holds no analytics data; playledger writes what
-/// <see cref="MonkobraReport"/> makes of it.
+/// <see cref="MonkobraReport"/> makes of it. A web player keeps no file, so
+/// nothing is ever opened or written there.
 /// </summary>
 public class AnalyticsSessionFile {
     // Public Members  #########################################################
@@ -39,9 +40,14 @@ public class AnalyticsSessionFile {
     /// <summary>
     /// whether the folder exists and <see cref="FilePath"/> now names the file
     /// of the session that started at <paramref name="start"/>; nothing is
-    /// written yet
+    /// written yet. Never in a web player
     /// </summary>
     public bool Open(DateTime start) {
+        // never open, so Save writes nothing either
+        if (Application.platform == RuntimePlatform.WebGLPlayer) {
+            return false;
+        }
+
         try {
             Directory.CreateDirectory(FolderPath);
         } catch (Exception e) {
