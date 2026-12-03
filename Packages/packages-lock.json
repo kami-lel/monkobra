@@ -1,10 +1,11 @@
 {
   "dependencies": {
     "com.kami-lel.playledger": {
-      "version": "file:../../u3d-playledger-md/u3d-recorder",
+      "version": "https://github.com/kami-lel/u3d-playledger-md.git?path=/u3d-recorder#v1.0.0",
       "depth": 0,
-      "source": "local",
-      "dependencies": {}
+      "source": "git",
+      "dependencies": {},
+      "hash": "9d06b2c7f28de097dbc93789670e2517956219b3"
     },
     "com.unity.2d.sprite": {
       "version": "1.0.0",

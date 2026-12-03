@@ -71,7 +71,7 @@ Local files land in `Application.persistentDataPath/Analytics/`.
 
 ### Rendering a Report
 
-The game writes no markdown. With the tool installed from the root of a clone of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) (`python -m pip install ./md-report-generator`), render one file or a whole folder:
+The game writes no markdown. With the tool of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) installed (`python -m pip install "git+https://github.com/kami-lel/u3d-playledger-md.git@v1.0.0#subdirectory=md-report-generator"`), render one file or a whole folder:
 
 ```bash
 playledger <file.json | folder> -o <folder>
@@ -81,7 +81,7 @@ Without `-o` each report lands beside its session file. Reports saved before thi
 
 ### Playledger Package
 
-`com.kami-lel.playledger` is referenced in `Packages/manifest.json` by the local path `file:../../u3d-playledger-md/u3d-recorder`, so the project resolves it only with a clone of `u3d-playledger-md` beside this repository. The session format is defined there, in `schema/session-format.md`.
+`com.kami-lel.playledger` is referenced in `Packages/manifest.json` by the Git URL of the `v1.0.0` release of `u3d-playledger-md`, so Unity needs Git to resolve it. The session format is defined there, in `schema/session-format.md`.
 
 The report opens with an h1 title and the app version, then a `Session Summary` (only once a run was lost), then one `## Run N` entry per run.
 

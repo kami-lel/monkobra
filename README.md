@@ -47,7 +47,7 @@ E and Enter work wherever Space does. Menu and boss screen controls are listed i
 
 ## Play From Source
 
-1. Clone [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) into the same parent folder as this repository: the game does not compile without it
+1. Install [Git](https://git-scm.com): Unity fetches the [playledger](https://github.com/kami-lel/u3d-playledger-md) package with it
 2. Open this folder through Unity Hub with Editor `6000.3.22f1` (Unity 6, URP)
 3. Open `TitleScene` and press Play (or `GameplayScene` to start a run directly)
 

@@ -47,7 +47,7 @@ Read these `docs/` files when their topic arises:
 
 Editor version is Unity `6000.3.22f1` (Unity 6, URP). Open the repository folder through Unity Hub. Builds (WebGL for GitHub Pages, WebGL for itch.io, Windows) are made from the Editor with the Build Profiles in [Build](docs/build-doc.md).
 
-The project compiles only with a clone of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) beside this repository: `Packages/manifest.json` reads the `com.kami-lel.playledger` package from `file:../../u3d-playledger-md/u3d-recorder`.
+`Packages/manifest.json` reads the `com.kami-lel.playledger` package from a release tag of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md), so Git must be installed for Unity to resolve it. Never commit a local `file:` path for it.
 
 ## WebGL Builds
 
@@ -88,7 +88,6 @@ Pull script tests, standard library only and no network: `python -m unittest dis
 - Feature work always happens on a feature branch, never directly on `dev` or `main`
 - Before starting feature work on `dev` or `main`, ask the user to create or switch to a feature branch, and wait for the answer
 - Feature branches merge into `dev`, and `main` is the merge target
-- While `Packages/manifest.json` holds the local playledger path, never push `dev` or merge it into `main`: it works only where that clone sits, so first publish playledger and point the manifest at the published package
 - Do not use the `prepare-commit-msg` hook: write the commit message yourself and pass it with `-m`
 
 ### Team Names

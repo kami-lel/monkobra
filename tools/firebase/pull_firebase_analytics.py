@@ -19,8 +19,9 @@ PAGE_SIZE = 300
 SUPPORTED_FORMAT = 1
 # letters, digits, dot, underscore, plus, dash; never a path separator
 SAFE_NAME = re.compile(r'[0-9A-Za-z][0-9A-Za-z._+-]*\Z')
-PLAYLEDGER_INSTALL = ('python -m pip install '
-                      '../u3d-playledger-md/md-report-generator')
+PLAYLEDGER_INSTALL = ('python -m pip install "git+https://github.com/'
+                      'kami-lel/u3d-playledger-md.git@v1.0.0'
+                      '#subdirectory=md-report-generator"')
 
 
 class PullError(Exception):

@@ -23,7 +23,7 @@ Monkobra is a Unity course project (USC CSCI-526, Fall 2026). Where each kind of
 | Why difficulty follows height, the roll model, the single balance asset | [Balance Design](docs/balance-doc.md) |
 | The run from start to loss, as one diagram | [Gameplay Loop](docs/gameplay-loop-doc.md) |
 | Controls, setup | [README](README.md) |
-| Online leaderboard setup, rules, local testing | [Leaderboard](docs/leaderboard-doc.md) |
+| Online leaderboard setup and rules | [Leaderboard](docs/leaderboard-doc.md) |
 | Git flow for teammates (Chinese) | [Work with Git](docs/work-with-git.md) |
 | The three builds (WebGL for GitHub Pages, WebGL for itch.io, Windows), Player Settings, deploys | [Build](docs/build-doc.md) |
 | Description of the itch.io page | [itch-description.html](docs/itch-description.html) |
@@ -58,7 +58,7 @@ monkobra/
 │   ├── Settings/      Build Profiles/ (GithubPages, ItchIO), Unity-managed
 │   ├── TextMesh Pro/  imported TMP essentials, not authored
 │   └── Readme.asset   Unity template leftover
-├── Packages/          manifest & lock; `com.kami-lel.playledger` is a local path to the `u3d-playledger-md` clone beside the repository
+├── Packages/          manifest & lock; `com.kami-lel.playledger` comes from a release tag of `u3d-playledger-md` by Git URL
 └── ProjectSettings/   Unity project settings
 ```
 
@@ -361,7 +361,6 @@ All under `Assets/_Monkobra/Scripts/`. Each row names the owner of the detail.
 
 Gaps that belong to one subsystem are listed in [Mobs](docs/mob-doc.md#known-gaps) and the [Grab System](docs/grab-doc.md#known-gaps). Project-wide ones:
 
-- No gameplay tests exist: verification means opening `TitleScene` (or a gameplay scene) in the Editor; only the Firebase leaderboard, analytics rules, and pull script have tests, see [AGENTS.md](AGENTS.md#testing-instructions)
+- No gameplay tests exist: verification means opening `TitleScene` (or a gameplay scene) in the Editor; only the pull script has tests, see [AGENTS.md](AGENTS.md#testing-instructions)
 - `DynamicTreeSegmentPool` deactivates its mock tree, `Envs/Tree`, at runtime, so a component that must run cannot sit under it
-- The playledger package is referenced by a local path, so a machine without the `u3d-playledger-md` clone cannot compile the project
 - Broader difficulty scaling is not yet designed, see the [Game Design Document](docs/monkobra-gdd.md#difficulty)

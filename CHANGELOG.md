@@ -27,48 +27,57 @@ todo add 3x fruit
 
 ## [Unreleased]
 
-> [!WARNING]
-> Do not push `dev` yet: the playledger package is a local path that works only beside a `u3d-playledger-md` clone holding it.
-
 ### Added
 
-- WebGL builds fill the Firebase leaderboard settings from the git-ignored `tools/firebase/firebase-config.local.json`, then restore the committed asset, so the key never enters git
-- play analytics upload to Firebase, 1 document per run: always from a release build, from the Editor and a development build only when `Force Cloud Upload` is ticked
-- `tools/firebase/pull_firebase_analytics.py` reads the uploaded runs back into `.json` and `.md` reports
-- analytics access rules and a reader account: publish the new Firestore rules
-- Editor menu `Monkobra > Analytics > Open Session Folder`
-- the `com.kami-lel.playledger` package, which saves the analytics session; its Python tool renders the markdown report
-- `Force Online Leaderboard` box: the online board in the Editor and a development build
-- a new player gets a random name, 2 different words from a 100-word board
-- on an iPhone inside the itch.io frame, a link opens the game in its own tab for Add to Home Screen
-- a build warns when a force box is ticked
-
 ### Changed
-
-- the Hardcore leaderboard board key is `hardcore`, renamed from `endless`: publish the new Firestore rules; a Hardcore best saved on a device under the old key is not read
-- analytics saves a session JSON file instead of markdown: render it with `playledger` to read the report
-- every release build, Windows included, uses the online leaderboard, its Firebase key taken from the local file
-- a build fails on an invalid local Firebase file; a missing one only warns, uploading no analytics and showing **LEADERBOARD UNAVAILABLE**
-- the `ItchIO` profile makes a release build, not a development build
-- a WebGL player keeps no local session file: its runs go only to the cloud
-- the Firebase config is now `Settings/Firebase/FirebaseConfig.asset`
 
 ### Deprecated
 
 ### Removed
 
-- the game's own markdown writer and web download bridge
-- the analytics download: the F6 key and the Download Analytic button
-- the F7 new session and F8 mock session keys, with the mock data generator
-- the simulated practice leaderboard: without the online one, the panel shows only **LEADERBOARD UNAVAILABLE**
-- the Firebase emulator, its menus and its rules tests
-- the line under the name field saying names may repeat
-
 ### Fixed
 
 ### Security
 
-[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.1...dev
+[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.2...dev
+
+## 2026-12-03: Patch Release [1.0.2]
+
+> [!WARNING]
+> Publish the new Firestore rules before upgrading. Compiling now needs Git, for Unity to fetch `playledger`.
+
+### Added
+
+- play analytics upload to Firebase, 1 document per run: from release builds, elsewhere only when forced
+- pull script reading uploaded runs back into `.json` and `.md` reports, with a reader account
+- `com.kami-lel.playledger` 1.0.0 package for session files and reports
+- `Force Online Leaderboard` box for the Editor and development builds
+- random 2-word name for a new player
+- Add to Home Screen link on an iPhone inside the itch.io frame
+- build warnings for ticked force boxes
+- Editor menu `Monkobra > Analytics > Open Session Folder`
+- itch.io page description
+
+### Changed
+
+- every release build, Windows included, uses the online leaderboard, its key taken from a local file
+- Hardcore leaderboard key `endless` renamed `hardcore`: a best saved under the old key is not read
+- analytics saves JSON instead of markdown; WebGL players keep no local file
+- invalid local Firebase file fails a build; a missing one warns and shows **LEADERBOARD UNAVAILABLE**
+- `ItchIO` profile makes a release build
+- Firebase config moved to `Settings/Firebase/FirebaseConfig.asset`
+- README rewritten as a player-first game page
+- bugs tracked in GitHub Issues
+
+### Removed
+
+- analytics download button, F6, F7 and F8 keys, and the mock data generator
+- the game's own markdown writer and web download bridge
+- simulated practice leaderboard
+- Firebase emulator, its menus and rules tests
+- name-may-repeat line under the name field
+
+[1.0.2]: https://github.com/kami-lel/monkobra/compare/v1.0.1...v1.0.2
 
 ## 2026-12-01: Patch Release [1.0.1]
 

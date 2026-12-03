@@ -11,11 +11,11 @@ is there too.
 
 ## Install
 
-Python 3.14 runs the script. Install the playledger tool from the clone that
-sits beside this repository:
+Python 3.14 runs the script. Install the playledger tool from its release
+tag (needs Git):
 
 ```text
-python -m pip install ../u3d-playledger-md/md-report-generator
+python -m pip install "git+https://github.com/kami-lel/u3d-playledger-md.git@v1.0.0#subdirectory=md-report-generator"
 ```
 
 Without the tool the script still writes every `.json`, then prints this
