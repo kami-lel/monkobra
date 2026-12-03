@@ -9,11 +9,13 @@ using UnityEngine;
 /// <summary>
 /// Fills the committed <see cref="FirebaseConfig"/> asset from the
 /// git-ignored <c>tools/firebase/firebase-config.local.json</c> for the length
-/// of a WebGL build, then restores the prior values, so the key ships in the
-/// build and never enters git. Without the file the build keeps the
-/// <b>PRACTICE</b> board; an invalid file fails the build. A failed or
-/// cancelled build restores on the next Editor tick or, if the Editor closed,
-/// on the next load, from a record kept under <c>Library/</c>.
+/// of any build, then restores the prior values, so the key ships in the
+/// build and never enters git. Only a WebGL build turns the online
+/// leaderboard on, others keep the <b>PRACTICE</b> board. Without the file
+/// the build goes on, uploading nothing; an invalid file fails the build. A
+/// failed or cancelled build restores on the next Editor tick or, if the
+/// Editor closed, on the next load, from a record kept under
+/// <c>Library/</c>.
 /// </summary>
 public class FirebaseBuildConfig:
     IPreprocessBuildWithReport, IPostprocessBuildWithReport {
@@ -23,12 +25,12 @@ public class FirebaseBuildConfig:
     public void OnPreprocessBuild(BuildReport report) {
         // a leftover fill must never pass for the prior values, nor ship
         Restore();
-        if (report.summary.platform != BuildTarget.WebGL) {
-            return;
-        }
-        if (!File.Exists(LOCAL_FILE)) {
-            Debug.LogWarning("FirebaseBuildConfig:\tno " + LOCAL_FILE
-                + ", build goes on with the PRACTICE board");
+        bool isWebGL = report.summary.platform == BuildTarget.WebGL;
+        if (!File.Exists(FirebaseConfig.LOCAL_FILE)) {
+            Debug.LogWarning("FirebaseBuildConfig:\tno "
+                + FirebaseConfig.LOCAL_FILE + ", build goes on but will "
+                + "upload nothing" + (isWebGL
+                    ? " and keeps the PRACTICE board" : ""));
             return;
         }
 
@@ -40,6 +42,7 @@ public class FirebaseBuildConfig:
         prior.assetText = File.ReadAllText(ASSET);
         File.WriteAllText(RECORD, JsonUtility.ToJson(prior));
         EditorApplication.delayCall += RestoreWhenIdle;
+        local.useOnlineLeaderboard = isWebGL;
         WriteValues(config, local);
         if (Debug.isDebugBuild) {
             Debug.Log("FirebaseBuildConfig:\tfilled " + ASSET
@@ -99,21 +102,25 @@ public class FirebaseBuildConfig:
     private static Values ReadLocalFile() {
         Values local;
         try {
-            local = JsonUtility.FromJson<Values>(File.ReadAllText(LOCAL_FILE));
+            local = JsonUtility.FromJson<Values>(
+                File.ReadAllText(FirebaseConfig.LOCAL_FILE));
         }
         catch (ArgumentException) {
             throw new BuildFailedException(
-                "FirebaseBuildConfig:\tnot JSON: " + LOCAL_FILE);
+                "FirebaseBuildConfig:\tnot JSON: "
+                    + FirebaseConfig.LOCAL_FILE);
         }
         if (local == null) {
             throw new BuildFailedException(
-                "FirebaseBuildConfig:\tempty file: " + LOCAL_FILE);
+                "FirebaseBuildConfig:\tempty file: "
+                    + FirebaseConfig.LOCAL_FILE);
         }
 
         local.useOnlineLeaderboard = true;
         if (!IsAccepted(local)) {
             throw new BuildFailedException("FirebaseBuildConfig:\tinvalid "
-                + "projectId or blank webApiKey in " + LOCAL_FILE);
+                + "projectId or blank webApiKey in "
+                + FirebaseConfig.LOCAL_FILE);
         }
         return local;
     }
@@ -178,8 +185,6 @@ public class FirebaseBuildConfig:
     }
 
     // constants  ##############################################################
-    private const string LOCAL_FILE =
-        "tools/firebase/firebase-config.local.json";
     // under Library/: outlives an Editor restart, never enters git
     private const string RECORD = "Library/FirebaseBuildConfig.restore.json";
     private const string ASSET =
