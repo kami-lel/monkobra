@@ -22,18 +22,12 @@ public sealed class FirebaseRestClient {
         string projectId = config.ProjectId;
         apiKey = config.WebApiKey;
         timeoutS = config.RequestTimeoutS;
-        preferencePrefix = "Monkobra.Firebase."
-            + (config.UseEmulators ? "Emulator." : "") + projectId + ".";
+        preferencePrefix = "Monkobra.Firebase." + projectId + ".";
         documentRoot = "projects/" + projectId
             + "/databases/(default)/documents";
-        firestore = config.UseEmulators
-            ? "http://127.0.0.1:8080/v1/" : FIRESTORE;
-        auth = config.UseEmulators
-            ? "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/"
-            : "https://identitytoolkit.googleapis.com/v1/";
-        token = config.UseEmulators
-            ? "http://127.0.0.1:9099/securetoken.googleapis.com/v1/"
-            : "https://securetoken.googleapis.com/v1/";
+        firestore = FIRESTORE;
+        auth = "https://identitytoolkit.googleapis.com/v1/";
+        token = "https://securetoken.googleapis.com/v1/";
     }
 
     /// <summary>Signs up once, then refreshes that same identity.</summary>

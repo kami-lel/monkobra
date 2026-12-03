@@ -15,4 +15,3 @@ MonoBehaviour:
   projectId:
   webApiKey:
   requestTimeoutS: 15
-  useEmulators: 0
