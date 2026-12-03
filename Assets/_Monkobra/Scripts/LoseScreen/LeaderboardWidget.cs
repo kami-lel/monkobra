@@ -73,7 +73,7 @@ public class LeaderboardWidget: MonoBehaviour {
     [Tooltip("Blank keeps the leaderboard unavailable.")]
     private FirebaseConfig firebaseConfig;
     [SerializeField]
-    [Tooltip("word lists for a new player's random name")]
+    [Tooltip("word board for a new player's random name")]
     private PlayerNameConfig playerNames;
 
     // MonoBehaviour Lifecycle  ################################################

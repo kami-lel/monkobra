@@ -2,9 +2,9 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Word lists for a new player's random name: 1 first word and 1 second
-/// word, joined with no space. Each word stays within 8 letters, so any
-/// pair fits the 16-character name rule.
+/// Word board for a new player's random name: 2 different words, joined
+/// with no space. Each word stays within 8 letters, so any pair fits the
+/// 16-character name rule.
 /// </summary>
 [CreateAssetMenu(
     fileName = "PlayerNameConfig",
@@ -14,22 +14,21 @@ public class PlayerNameConfig: ScriptableObject {
     // Public Methods  #########################################################
     /// <returns>a random name, eg BananaSwinger</returns>
     public string PickName() {
-        return PickWord(firstWords) + PickWord(secondWords);
+        if (words == null || words.Length < 2) {
+            throw new InvalidOperationException(
+                "Name word board needs at least 2 words.");
+        }
+        int first = UnityEngine.Random.Range(0, words.Length);
+        // draw from the Other Words, so a name never doubles one
+        int second = UnityEngine.Random.Range(0, words.Length - 1);
+        if (second >= first) {
+            ++second;
+        }
+        return words[first] + words[second];
     }
 
     // Inspector Fields  #######################################################
     [SerializeField]
-    [Tooltip("first half of a name; letters only, at most 8 each")]
-    private string[] firstWords = new string[0];
-    [SerializeField]
-    [Tooltip("second half of a name; letters only, at most 8 each")]
-    private string[] secondWords = new string[0];
-
-    // private methods  ########################################################
-    private static string PickWord(string[] words) {
-        if (words == null || words.Length == 0) {
-            throw new InvalidOperationException("Name word list is empty.");
-        }
-        return words[UnityEngine.Random.Range(0, words.Length)];
-    }
+    [Tooltip("both halves of a name; unique, letters only, at most 8 each")]
+    private string[] words = new string[0];
 }

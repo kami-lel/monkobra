@@ -77,18 +77,19 @@ Referer of a failing request in the browser's Network tab. A host left off shows
 - `/leaderboards/normal/scores/{uid}` and
   `/leaderboards/hardcore/scores/{uid}` hold separate rankings, the latter for
   Hardcore Mode.
-- Each document contains only `displayName` and integer `score`. Before a nickname
-  is saved, a new player gets a random themed name in `AbcDef` form, eg
-  `BananaSwinger`, picked once and saved on the device; it is editable, and a
-  saved name is never replaced. The online board has a name field and SAVE
-  button; Enter also saves while editing. Names accept 1–16
-  ASCII letters, digits, spaces, hyphens or underscores, starting with a letter
-  or digit, to match the shipped font. Leading/trailing spaces are trimmed;
-  markup, line breaks and empty names are rejected. Rendered names disable TMP
-  rich text. A nickname is a display label, never a unique login or document ID.
-  Names may repeat without merging scores. Renaming updates the current mode's
-  existing UID document without reducing its score; the other mode adopts the
-  new nickname on its next submission.
+- Each document contains only `displayName` and integer `score`. Before a
+  nickname is saved, a new player gets a random themed name in `AbcDef` form, eg
+  `BananaSwinger`: 2 different words from the 100-word board in
+  `Settings/Scoring/PlayerNameConfig`. It is picked once and saved on the
+  device; it is editable, and a saved name is never replaced. The online board
+  has a name field and SAVE button; Enter also saves while editing. Names accept
+  1–16 ASCII letters, digits, spaces, hyphens or underscores, starting with a
+  letter or digit, to match the shipped font. Leading/trailing spaces are
+  trimmed; markup, line breaks and empty names are rejected. Rendered names
+  disable TMP rich text. A nickname is a display label, never a unique login or
+  document ID. Names may repeat without merging scores. Renaming updates the
+  current mode's existing UID document without reducing its score; the other
+  mode adopts the new nickname on its next submission.
 - A commit uses Firestore's `maximum` transform so a later lower submission or
   overlapping request cannot reduce a personal best. Equal scores retain
   Firestore's default document-name tie order, rather than favouring this device.
