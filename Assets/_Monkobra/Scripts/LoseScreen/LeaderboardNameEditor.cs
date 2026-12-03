@@ -34,23 +34,18 @@ public class LeaderboardNameEditor: MonoBehaviour {
     }
 
     private void OnEnable() {
-        if (!enabled) {
+        // offline, the board hides this whole editor
+        if (!enabled || !leaderboard.IsOnline) {
             return;
         }
-        bool online = leaderboard.IsOnline;
-        nameInput.interactable = online;
-        nameInput.SetTextWithoutNotify(
-            online ? leaderboard.EnsureName() : ""
-        );
+        nameInput.interactable = true;
+        nameInput.SetTextWithoutNotify(leaderboard.EnsureName());
         nameInput.onValueChanged.AddListener(OnNameChanged);
         nameInput.onSubmit.AddListener(OnSubmitted);
         nameInput.onSelect.AddListener(OnTextSelected);
         nameInput.onDeselect.AddListener(OnTextDeselected);
         saveButton.onClick.AddListener(SaveName);
         OnNameChanged(nameInput.text);
-        if (!online) {
-            hintLabel.text = "Online names unavailable.";
-        }
     }
 
     private void OnDisable() {

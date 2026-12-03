@@ -44,12 +44,11 @@ public class LeaderboardWidget: MonoBehaviour {
         }
         lastShownScore = score;
         int version = ++requestVersion;
-        if (IsOnline) {
+        bool isOnline = IsOnline;
+        ShowBoard(isOnline);
+        if (isOnline) {
             ShowOnline(score, version);
-            return;
         }
-        HideRows();
-        playerRankLabel.text = "LEADERBOARD UNAVAILABLE";
     }
 
     // Inspector Fields  #######################################################
@@ -60,6 +59,14 @@ public class LeaderboardWidget: MonoBehaviour {
     [SerializeField]
     [Tooltip("text showing the player's own rank")]
     private TMP_Text playerRankLabel;
+    [SerializeField]
+    [Tooltip("every part of the board but its frame & rows, hidden while "
+        + "the leaderboard is unavailable")]
+    private GameObject[] boardParts;
+    [SerializeField]
+    [Tooltip("the lone message shown while the leaderboard is unavailable; "
+        + "inactive in the prefab")]
+    private GameObject unavailableMessage;
 
     [Header("Online Leaderboard (Optional)")]
     [SerializeField]
@@ -72,9 +79,11 @@ public class LeaderboardWidget: MonoBehaviour {
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
         // Inspector Assignment Guard  -----------------------------------------
-        if (rows == null || rows.Length == 0 || playerRankLabel == null) {
+        if (rows == null || rows.Length == 0 || playerRankLabel == null
+            || boardParts == null || unavailableMessage == null) {
             Debug.LogError(
-                "LeaderboardWidget:\tmust assign rows and playerRankLabel",
+                "LeaderboardWidget:\tmust assign rows, playerRankLabel, "
+                    + "boardParts and unavailableMessage",
                 this
             );
             enabled = false;
@@ -116,11 +125,18 @@ public class LeaderboardWidget: MonoBehaviour {
     private long lastShownScore;
 
     // private methods  ########################################################
-    private void HideRows() {
+    // swaps the panel b/t the board and the lone unavailable message; online
+    // rows are filled & shown later
+    private void ShowBoard(bool isShown) {
+        foreach (GameObject part in boardParts) {
+            part.SetActive(isShown);
+        }
+        unavailableMessage.SetActive(!isShown);
+        if (isShown) {
+            return;
+        }
         foreach (LeaderboardRowWidget row in rows) {
-            if (row != null) {
-                row.gameObject.SetActive(false);
-            }
+            row.gameObject.SetActive(false);
         }
     }
 
