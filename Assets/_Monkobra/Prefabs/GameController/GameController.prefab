@@ -76,7 +76,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnalyticsManager
   config: {fileID: 11400000, guid: 7d9a3e5c1b4f4a2e8c6d0f1b3a5e7c35, type: 2}
   firebaseConfig: {fileID: 11400000, guid: a5d596bb4702fe64db8a8b69ce8b57c6, type: 2}
-  uploadAnalyticsInEditor: 0
+  forceCloudUpload: 0
+  forceOnlineLeaderboard: 0
 --- !u!114 &7245103388614930006
 MonoBehaviour:
   m_ObjectHideFlags: 0
