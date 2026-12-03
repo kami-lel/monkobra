@@ -9,10 +9,19 @@ using UnityEngine;
 public class LeaderboardWidget: MonoBehaviour {
     // Public Members  #########################################################
     public FirebaseConfig FirebaseConfig => firebaseConfig;
+    /// <returns>if the leaderboard may go online: a project is named, and
+    /// the analytics gate allows it</returns>
+    public bool IsOnline {
+        get {
+            return firebaseConfig != null && firebaseConfig.HasProject
+                && AnalyticsManager.I != null
+                && AnalyticsManager.I.IsOnlineLeaderboardAllowed;
+        }
+    }
 
     // Public Methods  #########################################################
     public bool SavePlayerName(string name) {
-        if (firebaseConfig == null || !firebaseConfig.IsConfigured
+        if (!IsOnline
             || !new FirebaseLeaderboardClient(firebaseConfig).RememberName(
                 name
             )) {
@@ -28,7 +37,7 @@ public class LeaderboardWidget: MonoBehaviour {
         }
         lastShownScore = score;
         int version = ++requestVersion;
-        if (firebaseConfig != null && firebaseConfig.IsConfigured) {
+        if (IsOnline) {
             ShowOnline(score, version);
             return;
         }
