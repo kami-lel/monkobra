@@ -18,8 +18,11 @@ public sealed class FirebaseLeaderboardClient {
     }
 
     // Public Methods  #########################################################
-    public FirebaseLeaderboardClient(FirebaseConfig config) {
+    public FirebaseLeaderboardClient(
+        FirebaseConfig config, PlayerNameConfig names
+    ) {
         rest = new FirebaseRestClient(config);
+        this.names = names;
     }
 
     public long RememberScore(string board, long score) {
@@ -34,6 +37,17 @@ public sealed class FirebaseLeaderboardClient {
 
     public string PlayerName =>
         PlayerPrefs.GetString(rest.PreferencePrefix + "name");
+
+    /// <returns>the saved name, or a new random one, saved on this device
+    /// when none is valid yet</returns>
+    public string EnsureName() {
+        if (TryNormalizeName(PlayerName, out string saved)) {
+            return saved;
+        }
+        string name = names.PickName();
+        RememberName(name);
+        return name;
+    }
 
     public static bool TryNormalizeName(string name, out string normalized) {
         normalized = (name ?? "").Trim();
@@ -67,12 +81,7 @@ public sealed class FirebaseLeaderboardClient {
             string userId = rest.UserId;
             string parent = rest.DocumentRoot + "/leaderboards/" + board;
             string playerDocument = parent + "/scores/" + userId;
-            string displayName = PlayerName;
-            if (!TryNormalizeName(displayName, out displayName)) {
-                displayName = "Climber " + userId.Substring(
-                    0, Math.Min(6, userId.Length)
-                );
-            }
+            string displayName = EnsureName();
             NameDocument document = new NameDocument {
                 name = playerDocument,
                 fields = new NameFields {
@@ -140,6 +149,7 @@ public sealed class FirebaseLeaderboardClient {
     // private members  ########################################################
     private static readonly SemaphoreSlim requests = new SemaphoreSlim(1, 1);
     private readonly FirebaseRestClient rest;
+    private readonly PlayerNameConfig names;
 
     // private methods  ########################################################
     private static long ReadScore(Document document) {

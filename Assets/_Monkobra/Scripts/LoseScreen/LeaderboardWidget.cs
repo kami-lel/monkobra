@@ -20,11 +20,18 @@ public class LeaderboardWidget: MonoBehaviour {
     }
 
     // Public Methods  #########################################################
+    /// <returns>the saved name, or a new random one saved on this
+    /// device</returns>
+    public string EnsureName() {
+        return new FirebaseLeaderboardClient(
+            firebaseConfig, playerNames
+        ).EnsureName();
+    }
+
     public bool SavePlayerName(string name) {
-        if (!IsOnline
-            || !new FirebaseLeaderboardClient(firebaseConfig).RememberName(
-                name
-            )) {
+        if (!IsOnline || !new FirebaseLeaderboardClient(
+            firebaseConfig, playerNames
+        ).RememberName(name)) {
             return false;
         }
         ShowScore(lastShownScore);
@@ -58,6 +65,9 @@ public class LeaderboardWidget: MonoBehaviour {
     [SerializeField]
     [Tooltip("Blank keeps the leaderboard unavailable.")]
     private FirebaseConfig firebaseConfig;
+    [SerializeField]
+    [Tooltip("word lists for a new player's random name")]
+    private PlayerNameConfig playerNames;
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
@@ -115,8 +125,9 @@ public class LeaderboardWidget: MonoBehaviour {
     }
 
     private async void ShowOnline(long score, int version) {
-        FirebaseLeaderboardClient client =
-            new FirebaseLeaderboardClient(firebaseConfig);
+        FirebaseLeaderboardClient client = new FirebaseLeaderboardClient(
+            firebaseConfig, playerNames
+        );
         string board = GameController.I != null
             && GameController.I.Mode == RunMode.Hardcore
                 ? "hardcore" : "normal";

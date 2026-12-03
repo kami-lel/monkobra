@@ -121,6 +121,7 @@ MonoBehaviour:
   - {fileID: 3094}
   playerRankLabel: {fileID: 2803}
   firebaseConfig: {fileID: 11400000, guid: a5d596bb4702fe64db8a8b69ce8b57c6, type: 2}
+  playerNames: {fileID: 11400000, guid: 2bb78ab8966647f2bce476a25a3d49b4, type: 2}
 --- !u!1 &2100
 GameObject:
   m_ObjectHideFlags: 0

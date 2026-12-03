@@ -37,11 +37,11 @@ public class LeaderboardNameEditor: MonoBehaviour {
         if (!enabled) {
             return;
         }
-        FirebaseConfig config = leaderboard.FirebaseConfig;
         bool online = leaderboard.IsOnline;
         nameInput.interactable = online;
-        nameInput.SetTextWithoutNotify(online
-            ? new FirebaseLeaderboardClient(config).PlayerName : "");
+        nameInput.SetTextWithoutNotify(
+            online ? leaderboard.EnsureName() : ""
+        );
         nameInput.onValueChanged.AddListener(OnNameChanged);
         nameInput.onSubmit.AddListener(OnSubmitted);
         nameInput.onSelect.AddListener(OnTextSelected);
