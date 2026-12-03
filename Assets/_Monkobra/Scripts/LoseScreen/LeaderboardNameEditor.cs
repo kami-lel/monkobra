@@ -87,8 +87,9 @@ public class LeaderboardNameEditor: MonoBehaviour {
     private void OnNameChanged(string value) {
         bool valid = FirebaseLeaderboardClient.TryNormalizeName(value, out _);
         saveButton.interactable = nameInput.interactable && valid;
+        // blank until there is something to say
         hintLabel.text = string.IsNullOrWhiteSpace(value) || valid
-            ? "Names may repeat. Each player keeps their own score."
+            ? ""
             : "Use 1-16 letters/numbers, spaces, - or _.";
     }
 
