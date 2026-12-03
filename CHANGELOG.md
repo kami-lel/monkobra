@@ -33,19 +33,29 @@ todo add 3x fruit
 ### Added
 
 - WebGL builds fill the Firebase leaderboard settings from the git-ignored `tools/firebase/firebase-config.local.json`, then restore the committed asset, so the key never enters git
-- the `com.kami-lel.playledger` package, which saves and downloads the analytics session; its Python tool renders the markdown report
+- play analytics upload to Firebase, 1 document per run: always from a player build, from the Editor only when `Upload Analytics In Editor` is ticked
+- `tools/firebase/pull_firebase_analytics.py` reads the uploaded runs back into `.json` and `.md` reports
+- analytics access rules and a reader account: publish the new Firestore rules
+- Editor menu `Monkobra > Analytics > Open Session Folder`
+- the `com.kami-lel.playledger` package, which saves the analytics session; its Python tool renders the markdown report
 
 ### Changed
 
 - the Hardcore leaderboard board key is `hardcore`, renamed from `endless`: publish the new Firestore rules; a Hardcore best saved on a device under the old key is not read
 - analytics saves a session JSON file instead of markdown: render it with `playledger` to read the report
-- a WebGL build fails on an invalid local Firebase file; a missing one only warns and ships the practice board
+- every build, Windows included, takes the Firebase key from the local file; only WebGL turns the online leaderboard on
+- a build fails on an invalid local Firebase file; a missing one only warns, uploading no analytics and, on WebGL, shipping the practice board
+- a WebGL player keeps no local session file: its runs go only to the cloud
+- the Firebase config is now `Settings/Firebase/FirebaseConfig.asset`
+- the emulator identity reset moved to `Monkobra > Firebase > Reset Emulator Identity`
 
 ### Deprecated
 
 ### Removed
 
-- the game's own markdown writer and web download bridge, both replaced by playledger
+- the game's own markdown writer and web download bridge
+- the analytics download: the F6 key and the Download Analytic button
+- the F7 new session and F8 mock session keys, with the mock data generator
 
 ### Fixed
 

@@ -42,7 +42,7 @@ monkobra/
 ├── docs/              design (GDD & its topic docs), technical, mob, grab, balance, gameplay loop, analytics, build, UI style, and git documents
 ├── devlog-assets/     images embedded by DEVLOG.md
 ├── builds/            local build output of all three builds, ignored by git
-├── tools/             offline generators outside Unity: `backdrop/`, `music/`, `sfx/` (Python), `firebase/` (leaderboard rules & tests), `comic/` (the intro comic's art: traced faces & character kit, storyboard, and the final motion-comic layers in `panels/` with `panels.json` holding rects, captions & motion)
+├── tools/             offline generators outside Unity: `backdrop/`, `music/`, `sfx/` (Python), `firebase/` (leaderboard & analytics rules, tests, and the analytics pull script), `comic/` (the intro comic's art: traced faces & character kit, storyboard, and the final motion-comic layers in `panels/` with `panels.json` holding rects, captions & motion)
 ├── Assets/
 │   ├── _Monkobra/     all authored assets, <Type>/<Module>/<asset>
 │   │   ├── Scenes/    TitleScene, IntroComicScene, LevelSelectScene, GameplayScene, and the 2 generated `DEVBoss...Scene` boss test copies; the gameplay scene is root prefab instances plus the plain `Envs` object, see [Scene Hierarchy](#scene-hierarchy)
@@ -359,7 +359,7 @@ All under `Assets/_Monkobra/Scripts/`. Each row names the owner of the detail.
 
 Gaps that belong to one subsystem are listed in [Mobs](docs/mob-doc.md#known-gaps) and the [Grab System](docs/grab-doc.md#known-gaps). Project-wide ones:
 
-- No gameplay tests exist: verification means opening `TitleScene` (or a gameplay scene) in the Editor; only the Firebase leaderboard has tests, see [AGENTS.md](AGENTS.md#testing-instructions)
+- No gameplay tests exist: verification means opening `TitleScene` (or a gameplay scene) in the Editor; only the Firebase leaderboard, analytics rules, and pull script have tests, see [AGENTS.md](AGENTS.md#testing-instructions)
 - `DynamicTreeSegmentPool` deactivates its mock tree, `Envs/Tree`, at runtime, so a component that must run cannot sit under it
 - The playledger package is referenced by a local path, so a machine without the `u3d-playledger-md` clone cannot compile the project
 - Broader difficulty scaling is not yet designed, see the [Game Design Document](docs/monkobra-gdd.md#difficulty)
