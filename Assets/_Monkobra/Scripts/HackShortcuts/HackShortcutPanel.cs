@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Fills the TMP text it sits on with one line per hack key under a heading
-/// per <see cref="HackGroup"/>, ie <c>F6: download report</c>, so a tester can
-/// see what each dev key does. The list starts hidden, so it never covers the HUD in a
+/// per <see cref="HackGroup"/>, ie <c>F1: great cobra no kill</c>, so a tester
+/// can see what each dev key does. The list starts hidden, so it never covers
+/// the HUD in a
 /// playtest, and the <see cref="HackAction.ToggleHints"/> key turns the whole
 /// hack layer on or off, the list w/ it: while it is off no other hack key
 /// runs. Outside a development build the hints are off, so it switches its

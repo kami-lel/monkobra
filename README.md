@@ -44,7 +44,7 @@ Gamepad: left stick or D-pad moves, the north button grabs (a double-tap spends 
 
 Touch: the first touch switches the game to touch mode, a key press switches it back, and every on-screen hint follows. A joystick appears bottom left and moves the monkey. The rest of the screen is the Space key: hold anywhere to reach and release to grab, double-tap anywhere to spend a coconut, tap rapidly to break free of a web, tap to start the run from the tutorial. Menus, the pause and lose screens and the boss buttons are tapped like any button.
 
-Dev keys (their hints and the dev-only UI show only in development builds and the Editor; a release build keeps the keys live except F12): in a development build or the Editor F12 turns them on or off together with the on-screen list of these keys (off at start); F1 toggles the cobra no-clip cheat (the great cobra no longer kills), F2 toggles max energy (the stamina bar stays at max), F3 toggles a 5x speed buff, F4 on the level selection unlocks or re-locks Hardcore, F9 jumps the monkey to just below the Spider King (the Cobra King counted as beaten), F6 downloads the analytics session file, F7 starts a new analytics session, F8 saves a mock session, 1 spawns a pineapple branch above the monkey, 2 a coconut branch, 3 a falling cobra, 4 a spider web (the list groups them under the headings Cheats, Progress, Analytics, Spawn and Switch; F5 and F11 stay unbound, the browser takes them); the lose screen also shows a Download Analytics button, top right. The list lives in `HackShortcutConfig`, see [Hack Shortcuts](docs/monkobra-tdd.md#hack-shortcuts). The 2 boss fights are tested in the dev scenes `DEVBossCobraKingScene` and `DEVBossSpiderKingScene`, made by the Editor menu `Monkobra > Build Boss Dev Scenes`, see [Boss Dev Scenes](docs/monkobra-tdd.md#boss-dev-scenes). On a Mac laptop hold fn with the F key, since macOS takes F1 to F12 for system functions by default.
+Dev keys (their hints and the dev-only UI show only in development builds and the Editor; a release build keeps the keys live except F12): in a development build or the Editor F12 turns them on or off together with the on-screen list of these keys (off at start); F1 toggles the cobra no-clip cheat (the great cobra no longer kills), F2 toggles max energy (the stamina bar stays at max), F3 toggles a 5x speed buff, F4 on the level selection unlocks or re-locks Hardcore, F9 jumps the monkey to just below the Spider King (the Cobra King counted as beaten), 1 spawns a pineapple branch above the monkey, 2 a coconut branch, 3 a falling cobra, 4 a spider web (the list groups them under the headings Cheats, Progress, Spawn and Switch; F5 and F11 stay unbound, the browser takes them). The list lives in `HackShortcutConfig`, see [Hack Shortcuts](docs/monkobra-tdd.md#hack-shortcuts). The 2 boss fights are tested in the dev scenes `DEVBossCobraKingScene` and `DEVBossSpiderKingScene`, made by the Editor menu `Monkobra > Build Boss Dev Scenes`, see [Boss Dev Scenes](docs/monkobra-tdd.md#boss-dev-scenes). On a Mac laptop hold fn with the F key, since macOS takes F1 to F12 for system functions by default.
 
 ## Getting Started
 
@@ -57,6 +57,14 @@ Open the repository folder through Unity Hub with Editor `6000.3.22f1` (Unity 6,
 Coconuts appear only high on the tree and are rare, so a normal run meets few of them. For a quick check, press 2 during Play to spawn a coconut branch above the monkey, grab it, then double-tap Space to throw it and freeze the cobra.
 
 The real values live in the Coconut group of `Settings/Player/PlayerBalanceConfig.asset`, see the [Grab System](docs/grab-doc.md#coconut).
+
+### Anonymous Play Data
+
+The game uploads anonymous play data: each run's stats (score, height, hazards
+hit, and how it ended) go to the developer's Firebase project under the same
+anonymous player ID the leaderboard uses. No name, email, or account is sent.
+Play in the Unity Editor uploads only when the upload box is ticked. Details are in
+[Analytics](docs/analytics-doc.md#cloud-upload).
 
 ### Optional Online Leaderboard
 

@@ -7,13 +7,15 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 
 /// <summary>
-/// Fills the committed <see cref="FirebaseLeaderboardConfig"/> asset from the
+/// Fills the committed <see cref="FirebaseConfig"/> asset from the
 /// git-ignored <c>tools/firebase/firebase-config.local.json</c> for the length
-/// of a WebGL build, then restores the prior values, so the key ships in the
-/// build and never enters git. Without the file the build keeps the
-/// <b>PRACTICE</b> board; an invalid file fails the build. A failed or
-/// cancelled build restores on the next Editor tick or, if the Editor closed,
-/// on the next load, from a record kept under <c>Library/</c>.
+/// of any build, then restores the prior values, so the key ships in the
+/// build and never enters git. Only a WebGL build turns the online
+/// leaderboard on, others keep the <b>PRACTICE</b> board. Without the file
+/// the build goes on, uploading nothing; an invalid file fails the build. A
+/// failed or cancelled build restores on the next Editor tick or, if the
+/// Editor closed, on the next load, from a record kept under
+/// <c>Library/</c>.
 /// </summary>
 public class FirebaseBuildConfig:
     IPreprocessBuildWithReport, IPostprocessBuildWithReport {
@@ -23,23 +25,24 @@ public class FirebaseBuildConfig:
     public void OnPreprocessBuild(BuildReport report) {
         // a leftover fill must never pass for the prior values, nor ship
         Restore();
-        if (report.summary.platform != BuildTarget.WebGL) {
-            return;
-        }
-        if (!File.Exists(LOCAL_FILE)) {
-            Debug.LogWarning("FirebaseBuildConfig:\tno " + LOCAL_FILE
-                + ", build goes on with the PRACTICE board");
+        bool isWebGL = report.summary.platform == BuildTarget.WebGL;
+        if (!File.Exists(FirebaseConfig.LOCAL_FILE)) {
+            Debug.LogWarning("FirebaseBuildConfig:\tno "
+                + FirebaseConfig.LOCAL_FILE + ", build goes on but will "
+                + "upload nothing" + (isWebGL
+                    ? " and keeps the PRACTICE board" : ""));
             return;
         }
 
         Values local = ReadLocalFile();
-        FirebaseLeaderboardConfig config = LoadAsset();
+        FirebaseConfig config = LoadAsset();
         // record & restore are in place before the key reaches the asset
         AssetDatabase.SaveAssetIfDirty(config);
         Values prior = ReadValues(config);
         prior.assetText = File.ReadAllText(ASSET);
         File.WriteAllText(RECORD, JsonUtility.ToJson(prior));
         EditorApplication.delayCall += RestoreWhenIdle;
+        local.useOnlineLeaderboard = isWebGL;
         WriteValues(config, local);
         if (Debug.isDebugBuild) {
             Debug.Log("FirebaseBuildConfig:\tfilled " + ASSET
@@ -99,29 +102,33 @@ public class FirebaseBuildConfig:
     private static Values ReadLocalFile() {
         Values local;
         try {
-            local = JsonUtility.FromJson<Values>(File.ReadAllText(LOCAL_FILE));
+            local = JsonUtility.FromJson<Values>(
+                File.ReadAllText(FirebaseConfig.LOCAL_FILE));
         }
         catch (ArgumentException) {
             throw new BuildFailedException(
-                "FirebaseBuildConfig:\tnot JSON: " + LOCAL_FILE);
+                "FirebaseBuildConfig:\tnot JSON: "
+                    + FirebaseConfig.LOCAL_FILE);
         }
         if (local == null) {
             throw new BuildFailedException(
-                "FirebaseBuildConfig:\tempty file: " + LOCAL_FILE);
+                "FirebaseBuildConfig:\tempty file: "
+                    + FirebaseConfig.LOCAL_FILE);
         }
 
         local.useOnlineLeaderboard = true;
         if (!IsAccepted(local)) {
             throw new BuildFailedException("FirebaseBuildConfig:\tinvalid "
-                + "projectId or blank webApiKey in " + LOCAL_FILE);
+                + "projectId or blank webApiKey in "
+                + FirebaseConfig.LOCAL_FILE);
         }
         return local;
     }
 
     // asks a throwaway config, so the asset's own rules stay the only copy
     private static bool IsAccepted(Values values) {
-        FirebaseLeaderboardConfig probe =
-            ScriptableObject.CreateInstance<FirebaseLeaderboardConfig>();
+        FirebaseConfig probe =
+            ScriptableObject.CreateInstance<FirebaseConfig>();
         try {
             ApplyValues(new SerializedObject(probe), values);
             return probe.IsConfigured;
@@ -131,9 +138,9 @@ public class FirebaseBuildConfig:
         }
     }
 
-    private static FirebaseLeaderboardConfig LoadAsset() {
-        FirebaseLeaderboardConfig config =
-            AssetDatabase.LoadAssetAtPath<FirebaseLeaderboardConfig>(ASSET);
+    private static FirebaseConfig LoadAsset() {
+        FirebaseConfig config =
+            AssetDatabase.LoadAssetAtPath<FirebaseConfig>(ASSET);
         if (config == null) {
             throw new BuildFailedException(
                 "FirebaseBuildConfig:\tmissing asset: " + ASSET);
@@ -141,7 +148,7 @@ public class FirebaseBuildConfig:
         return config;
     }
 
-    private static Values ReadValues(FirebaseLeaderboardConfig config) {
+    private static Values ReadValues(FirebaseConfig config) {
         SerializedObject serialized = new SerializedObject(config);
         return new Values {
             useOnlineLeaderboard =
@@ -152,7 +159,7 @@ public class FirebaseBuildConfig:
     }
 
     private static void WriteValues(
-        FirebaseLeaderboardConfig config, Values values
+        FirebaseConfig config, Values values
     ) {
         ApplyValues(new SerializedObject(config), values);
         EditorUtility.SetDirty(config);
@@ -178,10 +185,8 @@ public class FirebaseBuildConfig:
     }
 
     // constants  ##############################################################
-    private const string LOCAL_FILE =
-        "tools/firebase/firebase-config.local.json";
     // under Library/: outlives an Editor restart, never enters git
     private const string RECORD = "Library/FirebaseBuildConfig.restore.json";
     private const string ASSET =
-        "Assets/_Monkobra/Settings/Scoring/FirebaseLeaderboardConfig.asset";
+        "Assets/_Monkobra/Settings/Firebase/FirebaseConfig.asset";
 }

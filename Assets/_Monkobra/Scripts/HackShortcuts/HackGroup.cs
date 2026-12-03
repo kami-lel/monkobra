@@ -3,18 +3,16 @@
 /// heading per group, in the order of the config entries
 /// </summary>
 public enum HackGroup {
+    // the config asset stores these values: 2 (analytics) is retired
     /// <summary>toggles that bend the rules of a run</summary>
-    Cheats,
+    Cheats = 0,
 
     /// <summary>keys that edit saved progress</summary>
-    Progress,
-
-    /// <summary>keys of the analytics session</summary>
-    Analytics,
+    Progress = 1,
 
     /// <summary>keys that spawn an object above the monkey</summary>
-    Spawn,
+    Spawn = 3,
 
     /// <summary>the key that turns the hack layer on or off</summary>
-    Switch,
+    Switch = 4,
 }
