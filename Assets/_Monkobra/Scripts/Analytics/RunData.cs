@@ -45,8 +45,8 @@ public readonly struct RunSample {
 }
 
 /// <summary>
-/// all data of one run, filled by <see cref="AnalyticsManager"/> and rendered
-/// by <see cref="AnalyticsMarkdownWriter"/>
+/// all data of one run, filled by <see cref="AnalyticsManager"/> and saved
+/// through <see cref="MonkobraReport"/>
 /// </summary>
 public class RunData {
     // Public Members  #########################################################

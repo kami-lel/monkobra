@@ -3,9 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /leaderboards/{board}/scores/{playerId} {
       function signedIn() {
-        // hack: 'endless' is the Hardcore board's key, kept until the client,
-        // rules & deploy are renamed together in a later change
-        return request.auth != null && board in ['normal', 'endless'];
+        return request.auth != null && board in ['normal', 'hardcore'];
       }
       function validScore() {
         return request.resource.data.keys().hasAll(['displayName', 'score'])
@@ -25,6 +23,45 @@ service cloud.firestore {
         && validScore()
         && request.resource.data.score >= resource.data.score;
       allow delete: if false;
+    }
+    match /analyticsRuns/{runId} {
+      function ownRun() {
+        return request.auth != null
+          && request.resource.data.uid == request.auth.uid
+          && runId == request.resource.data.uid + '_'
+            + request.resource.data.sessionStart + '_'
+            + string(request.resource.data.run);
+      }
+      function validRun() {
+        return request.resource.data.keys().hasAll(
+            ['uid', 'sessionStart', 'run', 'appVersion', 'source',
+             'platform', 'json', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(
+            ['uid', 'sessionStart', 'run', 'appVersion', 'source',
+             'platform', 'json', 'updatedAt'])
+          && request.resource.data.uid is string
+          && request.resource.data.sessionStart is string
+          && request.resource.data.sessionStart.matches(
+            '^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}_[0-9]{2}_[0-9]{2}$')
+          && request.resource.data.run is int
+          && request.resource.data.run >= 1
+          && request.resource.data.appVersion is string
+          && request.resource.data.source in
+            ['editor', 'development', 'release']
+          && request.resource.data.platform is string
+          && request.resource.data.json is string
+          && request.resource.data.json.size() <= 500000
+          && request.resource.data.updatedAt == request.time;
+      }
+      allow create: if ownRun() && validRun();
+      allow update: if ownRun() && validRun()
+        && resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/analyticsReaders/$(request.auth.uid));
+      allow delete: if false;
+    }
+    match /analyticsReaders/{uid} {
+      allow read, write: if false;
     }
   }
 }

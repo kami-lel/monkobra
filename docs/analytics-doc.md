@@ -1,14 +1,15 @@
 # Monkobra Analytics
 
-How the game records playtests: one markdown report per game launch, with a record of every run. The wider system map is in the [Technical Design Document](monkobra-tdd.md#analytics), the run states it observes are in the [Gameplay Loop](gameplay-loop-doc.md), and the hazards it counts are in [Mobs](mob-doc.md). Why each metric is recorded, its hypothesis, and the recorded findings are in [Analytics Metrics](analytics-metrics-doc.md).
+How the game records playtests: one session file per game launch where a local file is kept, one cloud document per run, and a markdown report rendered from the session files. The cloud side is in [Cloud Upload](#cloud-upload). The wider system map is in the [Technical Design Document](monkobra-tdd.md#analytics), the run states it observes are in the [Gameplay Loop](gameplay-loop-doc.md), and the hazards it counts are in [Mobs](mob-doc.md). Why each metric is recorded, its hypothesis, and the recorded findings are in [Analytics Metrics](analytics-metrics-doc.md).
 
 ## Overview
 
-`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game and writes the data to a markdown file, so a playtest can be read with any markdown viewer that renders Mermaid.
+`AnalyticsManager` is a singleton component of the `GameController` prefab, placed in every scene; the first instance is kept across all scene loads, and a later copy is destroyed by its `GameController` before it wakes. It listens to the game, writes a session JSON file through the [playledger package](#playledger-package) wherever a local file is kept (see [Output Files](#output-files)), and uploads each run to Firebase where the [cloud gate](#gate) allows it. The playledger Python tool [renders](#rendering-a-report) the session file into markdown, so a playtest can be read with any viewer that renders Mermaid.
 
-- Session: one game launch, one file; menus, scene loads and restarts keep the same session
-- Run: one attempt from the start of play to a game over; every run adds one entry to the session file
-- Report: the markdown file, rewritten whole on every save
+- Session: one game launch, one file; menus, scene loads and runs keep the same session
+- Run: one attempt from the start of play to a game over; every run adds one entry to the session file and one cloud document
+- Session File: the `.json` holding the data and the report declaration, rewritten whole on every save where it is kept
+- Report: the markdown file rendered from a session file
 
 ```mermaid
 graph LR
@@ -19,9 +20,18 @@ graph LR
   Web[SpiderWebTrap] -->|Encountered| AM
   More[Leap, Pause, Cobra Fight, Spider Fight, ~] -->|events| AM
   AM --> Data[SessionData and RunData]
-  Data --> Writer[AnalyticsMarkdownWriter]
-  Writer --> SF[AnalyticsSessionFile]
-  SF --> File[Session markdown file]
+  Data --> Report[MonkobraReport]
+  Report --> Pkg[playledger C# package]
+  SF[AnalyticsSessionFile] -->|save, not on WebGL| Pkg
+  Pkg --> File[Session JSON file]
+  File --> Tool[playledger Python]
+  Tool --> MD[Markdown report]
+  AM -->|release build, or force box ticked| Up[AnalyticsUploader]
+  Up --> Rest[FirebaseRestClient]
+  Rest --> DB[(Firestore analyticsRuns)]
+  DB --> Pull[pull_firebase_analytics.py]
+  Pull --> Json[folder json vX]
+  Json --> Md[folder md vX]
 ```
 
 ## Session Lifecycle
@@ -33,7 +43,8 @@ A session opens when the manager wakes, and a run follows the game state.
 3. every event of the [event list](#events) is stamped into the open run, each followed by a save
 4. a timer samples height and stamina while the run is live, the starting zone included, and autosaves
 5. `GameState.Lost` closes the run as `Lost`: the end, the score, and the death cause are filled in, then the file is saved
-6. a run cut short, ie Play mode stopped, a scene reload mid run, an application pause, or the restart key, is closed as `Interrupted`
+6. a run cut short, ie Play mode stopped, a scene reload mid run, or an application pause, is closed as `Interrupted`
+7. the run is uploaded at its start, its end, an application pause, and every upload interval while it is live, see [Cloud Upload](#cloud-upload)
 
 | Run Status | Meaning | In Session Summary |
 | --- | --- | --- |
@@ -43,13 +54,62 @@ A session opens when the manager wakes, and a run follows the game state.
 
 ## Output Files
 
-Files land in `Application.persistentDataPath/Analytics/`.
+A local session file is kept where the table says; the cloud copy is the record on every platform.
 
-- Session File: `0<yyyy-MM-dd_HH_mm_ss>.md`, named by the session start time
-- Mock File: `0<stamp>-mock.md`, a fully faked session saved beside the real ones, the live session untouched, see [Mock Session](#mock-session)
-- Download: in a WebGL player the report is handed to the browser as a download instead (`WebDownload`); elsewhere it saves the session file
+| Platform | Local `.json` | Cloud Upload |
+| --- | --- | --- |
+| Editor | yes | only when `Force Cloud Upload` is ticked |
+| Windows, development | yes | only when `Force Cloud Upload` is ticked |
+| Windows, release | yes | always |
+| WebGL, development | **no** | only when `Force Cloud Upload` is ticked |
+| WebGL, release | **no** | always |
 
-The file opens with an h1 title and the app version, then a `Session Summary` (only once a run was lost), then one `## Run N` entry per run.
+Local files land in `Application.persistentDataPath/Analytics/`.
+
+- Session File: `u3d-playledger-md-session-<yyyy-MM-dd_HH_mm_ss>.json`, named by the session start time
+- Report: the same name as its session file, ending `.md`, rendered by the playledger tool (see [Rendering a Report](#rendering-a-report))
+
+### Rendering a Report
+
+The game writes no markdown. With the tool of [u3d-playledger-md](https://github.com/kami-lel/u3d-playledger-md) installed (`python -m pip install "git+https://github.com/kami-lel/u3d-playledger-md.git@v1.0.0#subdirectory=md-report-generator"`), render one file or a whole folder:
+
+```bash
+playledger <file.json | folder> -o <folder>
+```
+
+Without `-o` each report lands beside its session file. Reports saved before this pipeline stay as they are.
+
+### Playledger Package
+
+`com.kami-lel.playledger` is referenced in `Packages/manifest.json` by the Git URL of the `v1.0.0` release of `u3d-playledger-md`, so Unity needs Git to resolve it. The session format is defined there, in `schema/session-format.md`.
+
+The report opens with an h1 title and the app version, then a `Session Summary` (only once a run was lost), then one `## Run N` entry per run.
+
+## Cloud Upload
+
+### Gate
+
+Cloud upload and the [online leaderboard](leaderboard-doc.md) share 1 rule: a release build gets both, a development build and the Editor only when forced. A release build is any build that is not the Editor and not a Development Build.
+
+- `Force Cloud Upload` box on `AnalyticsManager`: lets the Editor and a development build upload runs
+- `Force Online Leaderboard` box on the same component: lets them use the online board
+- both boxes are unticked in the committed prefab; a build with a box ticked warns before it builds
+
+Each run is uploaded as one document of the `analyticsRuns` collection, at path `analyticsRuns/{uid}_{sessionStart}_{run}`, holding the whole playledger JSON of that run. One document per run keeps each well under Firestore's 1 MiB limit.
+
+- Fields: `uid`, `sessionStart`, `run`, `appVersion`, `source` (`editor`, `development`, or `release`), `platform`, `json`, and `updatedAt` (server time); the full list is in [Cloud Setup](analytics-cloud-setup-doc.md#data-written)
+- Identity: the anonymous Firebase Auth UID the leaderboard uses, so a run matches that player's leaderboard nickname
+- Project key: `FirebaseConfig` holds the project; the committed asset is blank, and the Editor and every build fill it from the local `tools/firebase/firebase-config.local.json`; a build without that file still succeeds, warning that it uploads nothing
+- Every build gets the key; a Windows release build also shows the online leaderboard, see [Gate](#gate)
+- When: run start, run end, application pause, and every `uploadIntervalS` while a run is live; never on each event, to save quota
+- Quota: the free tier allows 20,000 writes a day, shared with the leaderboard
+- Failure: the run stays queued in memory, newest copy only, and is retried at the next upload; gameplay never waits
+- Oversize: a `json` over 500,000 characters is skipped with a warning
+- Limit: closing the tab or game mid run can lose the last 30 s in the cloud; desktop keeps the local file, WebGL does not
+
+### Reading Cloud Runs
+
+Run `python tools/firebase/pull_firebase_analytics.py <folder>` with the reader account, see [Pull Script](analytics-pull-doc.md). The run documents of each session are merged, then each lands as `<folder>/json/v<appVersion>/<stem>.json`, rendered to `<folder>/md/v<appVersion>/<stem>.md`. The console setup and reader account are in [Cloud Setup](analytics-cloud-setup-doc.md).
 
 ## Metrics
 
@@ -114,7 +174,7 @@ A metric that never happened still shows its heading with a count of 0.
 
 #### Adding a Metric
 
-Every event above is one `AnalyticsMetric`, so a new one never touches the writer:
+Every event above is one `AnalyticsMetric`, so a new one never touches the report declaration:
 
 1. add an entry to the `AnalyticsMetric` enum, which fixes its place in the report
 2. add its row (heading and whether the table carries height `y`) to the table in `AnalyticsMetrics`
@@ -139,48 +199,25 @@ Values are in `Settings/Analytics/AnalyticsConfig.asset`, never hard-coded.
 - Sample Interval: seconds between height and stamina samples while a run plays, default 2, minimum 0.1
 - Autosave Interval: seconds between timed saves while a run plays, default 10, 0 turns it off
 - Death Cause Window: seconds before a loss in which a branch hit or web encounter counts as its cause, default 2
-
-## Dev Keys
-
-The keys work in every build, their hints show only in a development build or the Editor, and they live in `HackShortcutConfig` (see [Hack Shortcuts](monkobra-tdd.md#hack-shortcuts)).
-
-| Action | Default Key | Effect |
-| --- | --- | --- |
-| `RestartSession` | F7 | closes the session and opens a new file, run numbering restarts |
-| `DownloadReport` | F6 | downloads the report in the browser, saves the file elsewhere |
-| `MockSession` | F8 | saves a mock session file |
-
-The lose screen also carries a Download Analytics button at the top right (`LoseScreenDownloadWidget`) that does what `DownloadReport` does. It is for development builds and the Editor only: outside one the button turns itself off.
-
-## Mock Session
-
-`MockAnalyticsGenerator` plays a tester through a whole session instead of drawing random numbers, so the charts show the curves a real playtest would.
-
-- Per Run: a small simulation of the real game, ie the monkey climbs on the climb speed curve, stamina drains and refills, hazards and fruit are rolled per trunk segment from the difficulty ramp and each chance curve, and the great cobra chases on its base and distance speed curves with its surge and exit boost
-- Ending: a run ends where a real one would, when the cobra catches a monkey that lost too much time to branches, webs, and grabs; a run past the boss zone trigger plays out a timed Cobra King fight, with armor saves, revives, and an occasional win, and a run that won it plays out a timed Spider King fight at its trigger the same way (a little harder, with its own start, revive and win rows)
-- Skill: each run has a skill value from 0 to 1 that sets how often the monkey walks into hazards, grabs fruit, and uses coconuts; it climbs over the session along a learning curve, with the odd distracted run
-- Modes: Hardcore runs appear only once the tester has beaten the king, in this session or an earlier one
-- Metrics: every event metric of the report is generated, and scores follow the real scoring rule
-- Mirror: the generator holds a copy of the balance numbers it needs, flagged at the top of its constants, so a retune of `PlayerBalanceConfig`, `WorldBalanceConfig`, `CobraBalanceConfig`, `MonkeyClimbConfig`, or `PineappleLeapConfig` needs the copy updated by hand
-- Assumptions: the trunk segment height, the starting zone exit height, and the cobra's opening gap are not in any asset, so the generator guesses them
+- Upload Interval (`uploadIntervalS`): seconds between timed cloud uploads of a live run, default 30
 
 ## Scripts
 
 All under `Assets/_Monkobra/Scripts/Analytics/`.
 
-Collection, data, and visualization each have one file to open:
+Collection, data, and report each have one file to open:
 
 - Collection: `AnalyticsManager` observes the game, stamps events, samples, opens and closes runs, and asks for a save
 - Data: `SessionData`, `RunData` are the plain data between the two
-- Visualization: `AnalyticsMarkdownWriter` renders the data to markdown tables and Mermaid charts; it reads only the data it is given, so a chart never depends on the live scene
+- Report: `MonkobraReport` declares the headings, facts, charts and tables, and converts the data, composing the texts only the game knows; it reads only the data it is given, so a chart never depends on the live scene
 
 Around them:
 
-- `AnalyticsSessionFile`: session file path, saving, browser download
-- `AnalyticsHackKeys`: polls the dev keys
+- `AnalyticsSessionFile`: session file path and saving through the package, where a local file is kept
+- `AnalyticsUploader`: writes each run as one cloud document, queues and retries on failure
 - `AnalyticsMetric`, `AnalyticsMetrics`: the event kinds and their report headings
-- `LoseScreenDownloadWidget` (under `Scripts/LoseScreen/`): the dev-only download button
 - `DeathCause`, `DeathCauseResolver`: infers and names the death cause
 - `AnalyticsConfig`: tuning asset
-- `MockAnalyticsGenerator`: builds the mock session
-- `WebDownload`: browser download bridge
+- `Editor/AnalyticsMenu` (under `Scripts/Analytics/Editor/`): `Monkobra > Analytics > Open Session Folder`, and the `Force Cloud Upload` and `Force Online Leaderboard` boxes sit on `AnalyticsManager`
+
+The Firebase classes live under `Assets/_Monkobra/Scripts/Firebase/`: `FirebaseConfig` holds the project, and `FirebaseRestClient` the sign-in and HTTP that the leaderboard and the uploader share.

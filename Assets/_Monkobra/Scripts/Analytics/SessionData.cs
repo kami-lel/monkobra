@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// all data of one session (one game launch), filled by
-/// <see cref="AnalyticsManager"/> and rendered by
-/// <see cref="AnalyticsMarkdownWriter"/>
+/// <see cref="AnalyticsManager"/> and saved through
+/// <see cref="MonkobraReport"/>
 /// </summary>
 public class SessionData {
     // Public Members  #########################################################

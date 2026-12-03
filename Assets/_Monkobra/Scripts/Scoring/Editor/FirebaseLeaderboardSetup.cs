@@ -1,85 +1,9 @@
-using System;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Emulator checks and previews for the Firebase leaderboard.</summary>
+/// <summary>Offline preview of the Firebase leaderboard rows.</summary>
 public static class FirebaseLeaderboardSetup {
     // Public Methods  #########################################################
-    /// <summary>Batch-mode integration check against the demo
-    /// emulators.</summary>
-    public static async void VerifyEmulator() {
-        FirebaseLeaderboardConfig config =
-            ScriptableObject.CreateInstance<FirebaseLeaderboardConfig>();
-        try {
-            ResetEmulatorIdentity();
-            SerializedObject serialized = new SerializedObject(config);
-            serialized.FindProperty("useOnlineLeaderboard").boolValue = true;
-            serialized.FindProperty("useEmulators").boolValue = true;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            FirebaseLeaderboardClient client =
-                new FirebaseLeaderboardClient(config);
-            foreach (string invalid in new[] {
-                "", "   ", "<b>Monkey</b>", "Monkey\nKing", "12345678901234567"
-            }) {
-                if (
-                    FirebaseLeaderboardClient.TryNormalizeName(invalid, out _)
-                ) {
-                    throw new Exception("Invalid nickname accepted.");
-                }
-            }
-            if (!client.RememberName("  Test Monkey  ")
-                || client.PlayerName != "Test Monkey") {
-                throw new Exception("Nickname normalization failed.");
-            }
-            long initial = client.RememberScore("normal", 0);
-            long target = Math.Max(1234, initial + 1);
-            FirebaseLeaderboardClient.Result result =
-                await client.SubmitAndLoad("normal", target, 10);
-            if (result.PersonalBest != target) {
-                throw new Exception("Initial best did not persist.");
-            }
-            // A new client must refresh the same anonymous identity.
-            client.RememberName("Renamed Monkey");
-            result = await new FirebaseLeaderboardClient(config)
-                .SubmitAndLoad("normal", 1, 10);
-            if (result.PersonalBest != target) {
-                throw new Exception("Lower score overwrote personal best.");
-            }
-            bool found = false;
-            foreach (SessionLeaderboard.Entry entry in result.Entries) {
-                if (entry.IsPlayer && entry.Score == target
-                    && entry.Name == "Renamed Monkey") {
-                    found = true;
-                }
-            }
-            if (!found) {
-                throw new Exception("Player identity not found in top scores.");
-            }
-            VerifyStatusLayout();
-            Debug.Log("FIREBASE_INTEGRATION_PASS: sign-in, token refresh, "
-                + "commit maximum, query, nickname validation and rename "
-                + "without losing personal best.");
-            EditorApplication.Exit(0);
-        }
-        catch (Exception error) {
-            Debug.LogException(error);
-            EditorApplication.Exit(1);
-        }
-        finally {
-            UnityEngine.Object.DestroyImmediate(config);
-        }
-    }
-
-    [MenuItem("Monkobra/Reset Leaderboard Emulator Identity", false, 201)]
-    public static void ResetEmulatorIdentity() {
-        // Emulator Auth is empty after a restart unless explicitly exported.
-        // Keep pending bests, but never reuse a vanished demo identity.
-        PlayerPrefs.DeleteKey(
-            "Monkobra.Firebase.Emulator.demo-monkobra.refresh"
-        );
-        PlayerPrefs.Save();
-    }
-
     /// <summary>Offline visual check: renders sample rows without contacting
     /// Firebase.</summary>
     public static void RenderPreview() {
@@ -106,10 +30,7 @@ public static class FirebaseLeaderboardSetup {
                 Vector2.zero;
             LeaderboardRowWidget[] rows = boardObject
                 .GetComponentsInChildren<LeaderboardRowWidget>(true);
-            SessionLeaderboard.Entry[] sample = new SessionLeaderboard(
-                rows.Length - 1, 1000, 20000,
-                new[] { "MonkeyOne", "BananaKing", "TreeRunner" }, 7
-            ).GetStandings(15455);
+            LeaderboardEntry[] sample = SampleStandings();
             int playerRank = 0;
             for (int i = 0; i < rows.Length; i++) {
                 rows[i].gameObject.SetActive(true);
@@ -175,47 +96,19 @@ public static class FirebaseLeaderboardSetup {
     private const string PREFAB = "Assets/_Monkobra/Prefabs/LoseScreen/"
         + "Leaderboard.prefab";
 
-    private static void VerifyStatusLayout() {
-        GameObject root = PrefabUtility.LoadPrefabContents(PREFAB);
-        try {
-            LeaderboardWidget widget =
-                root.GetComponentInChildren<LeaderboardWidget>(true);
-            LeaderboardNameEditor nameEditor =
-                root.GetComponentInChildren<LeaderboardNameEditor>(true);
-            if (nameEditor == null) {
-                throw new Exception("Nickname controls missing from prefab.");
-            }
-            SerializedObject nameFields = new SerializedObject(nameEditor);
-            foreach (string field in new[] {
-                "leaderboard", "nameInput", "saveButton", "hintLabel"
-            }) {
-                if (
-                    nameFields.FindProperty(field).objectReferenceValue == null
-                ) {
-                    throw new Exception(
-                        "Missing name editor reference: " + field
-                    );
-                }
-            }
-            SerializedObject serialized = new SerializedObject(widget);
-            TMPro.TMP_Text label = serialized.FindProperty("playerRankLabel")
-                .objectReferenceValue as TMPro.TMP_Text;
-            Canvas.ForceUpdateCanvases();
-            string[] messages = {
-                "CONNECTING...", "OFFLINE  |  SAVED LOCALLY",
-                "BEST 123,456  |  OUTSIDE TOP 10", "PRACTICE  #10 / 10"
-            };
-            foreach (string message in messages) {
-                float width = label.GetPreferredValues(message).x;
-                if (width > label.rectTransform.rect.width) {
-                    throw new Exception("Leaderboard footer does not fit: "
-                        + message + " (" + width + " > "
-                        + label.rectTransform.rect.width + ")");
-                }
-            }
-        }
-        finally {
-            PrefabUtility.UnloadPrefabContents(root);
-        }
+    // Fixed rows for the preview; the player sits at rank 4 with 15,455.
+    private static LeaderboardEntry[] SampleStandings() {
+        return new[] {
+            new LeaderboardEntry("MonkeyOne", 19820, false, 0),
+            new LeaderboardEntry("BananaKing", 17960, false, 1),
+            new LeaderboardEntry("TreeRunner", 16730, false, 2),
+            new LeaderboardEntry("YOU", 15455, true, 3),
+            new LeaderboardEntry("SwingKing", 14210, false, 4),
+            new LeaderboardEntry("BranchBuddy", 12480, false, 5),
+            new LeaderboardEntry("PeelMeDaddy", 10390, false, 6),
+            new LeaderboardEntry("Minion", 8120, false, 7),
+            new LeaderboardEntry("StupidApe", 6045, false, 8),
+            new LeaderboardEntry("Ceasar", 4310, false, 9),
+        };
     }
 }

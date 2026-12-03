@@ -30,7 +30,7 @@ A system gets its own document when it spans several scripts and carries rules a
 | Camera | Cinemachine 3.1.7 (event shots, impulse shake, noise) |
 | UI | uGUI 2.0.0 with TextMesh Pro |
 | Target | WebGL on GitHub Pages, built from the Editor |
-| Tests | Firebase emulator REST/rules test and C# integration check; see [Leaderboard](leaderboard-doc.md#local-testing-without-a-firebase-account); `com.unity.test-framework` is installed |
+| Tests | pull script test: `python -m unittest discover -s tools/firebase`; `com.unity.test-framework` is installed |
 
 ## Scenes
 
@@ -124,9 +124,11 @@ Gameplay that must stop outside a run checks both `Time.timeScale <= 0` and the 
 
 ## Analytics
 
-`AnalyticsManager` is a singleton component of the `GameController` prefab, one per scene, and the first one is kept across every scene load: one session and file per launch, menus included. A scene load closes an open run as `Interrupted`, and each run is tagged with the scene's run mode. It observes the run (`RunController.StateChanged`, `ScoreManager.BananaCollected`, `HitBranchSensor.BranchHit`, `SpiderWebTrap.Encountered`, ~), opening a run when the starting zone begins so the zone's fruit, webs, and height count, and fills a `SessionData` of `RunData` entries. Every event is an `AnalyticsMetric` stamped through one `RecordEvent` path, so a new metric is an enum entry, a title row, and one subscription, see [Analytics](analytics-doc.md#adding-a-metric). `AnalyticsMarkdownWriter` renders every metric from one loop and `AnalyticsMarkdownWriter` renders it to one markdown file per scene load under `persistentDataPath/Analytics/`, rewritten on every save. Each run entry carries Mermaid graphs, and the file opens with a summary of lost runs. A run cut short by stopping Play mode, a scene reload, or the restart key is marked `Interrupted` and left out of the summary. Sample and autosave intervals and the death cause window are in `Settings/Analytics/AnalyticsConfig.asset`; the keys are in [Hack Shortcuts](#hack-shortcuts).
+`AnalyticsManager` is a singleton component of the `GameController` prefab, one per scene, and the first one is kept across every scene load: one session per launch, menus included, with a local session file where one is kept. A scene load closes an open run as `Interrupted`, and each run is tagged with the scene's run mode. It observes the run (`RunController.StateChanged`, `ScoreManager.BananaCollected`, `HitBranchSensor.BranchHit`, `SpiderWebTrap.Encountered`, ~), opening a run when the starting zone begins so the zone's fruit, webs, and height count, and fills a `SessionData` of `RunData` entries. Every event is an `AnalyticsMetric` stamped through one `RecordEvent` path, so a new metric is an enum entry, a title row, and one subscription, see [Analytics](analytics-doc.md#adding-a-metric). `MonkobraReport` declares what the report shows, every metric from one loop, and converts the data; the `com.kami-lel.playledger` package saves both as one session JSON per launch under `persistentDataPath/Analytics/`, rewritten on every save, in the Editor and on Windows. The playledger Python tool renders that file into markdown ([Analytics](analytics-doc.md#rendering-a-report)): each run entry carries Mermaid graphs, and the report opens with a summary of lost runs. A run cut short by stopping Play mode or a scene reload is marked `Interrupted` and left out of the summary. Sample and autosave intervals, the death cause window, and the upload interval are in `Settings/Analytics/AnalyticsConfig.asset`.
 
-A WebGL player cannot reach `persistentDataPath` (it is a virtual IndexedDB filesystem), so the download key renders the session in memory and `WebDownload` hands it to the browser through `Plugins/WebGL/Download.jslib`. A run still open is rendered as it stands and keeps recording. Elsewhere the same key saves the session file and logs its path.
+`AnalyticsUploader` writes each run as one document of the Firestore `analyticsRuns` collection through `FirebaseRestClient`, the sign-in and HTTP the leaderboard shares: on every release build; the Editor and a development build only when `Force Cloud Upload` is ticked on `AnalyticsManager`, see [Gate](analytics-doc.md#gate). The payload, moments, and failure rules are in [Cloud Upload](analytics-doc.md#cloud-upload).
+
+A WebGL player cannot reach `persistentDataPath` (it is a virtual IndexedDB filesystem), so it keeps no session file: its runs go only to the cloud. A run still open is uploaded as it stands and keeps recording.
 
 ## Hack Shortcuts
 
@@ -139,16 +141,13 @@ Every dev key lives in one asset, `Settings/HackShortcuts/HackShortcutConfig.ass
 | F3 | toggle the speed buff: climb up, climb down and orbit run at 5 times normal speed (`MonkeyController.IsSpeedBuff`) | `MonkeyController` |
 | F4 | lock or unlock Hardcore, on the level selection (`ProgressStore`) | `LevelSelectScreen` |
 | F9 | jump to the Spider King: the monkey lands 6 u below its trigger height, the Cobra King counted as beaten (its armor worn); normal run only, not mid boss fight | `MonkeyController` |
-| F6 | download the analytics session report | `AnalyticsManager` |
-| F7 | close the analytics session and open a new file | `AnalyticsManager` |
-| F8 | save a mock analytics session file | `AnalyticsManager` |
 | 1 | spawn a pineapple branch straight above the monkey | `HackPineappleSpawner` |
 | 2 | spawn a coconut branch straight above the monkey | `HackPineappleSpawner` |
 | 3 | hang a dormant falling cobra above the monkey, it wakes and drops on it | `HackPineappleSpawner` |
 | 4 | stick a spider web on the trunk above the monkey | `HackPineappleSpawner` |
 | F12 | turn the hack layer on or off: this list on screen and every key above (dev build only, off when the game starts) | `HackShortcutPanel` |
 
-The keys group by use, one `HackGroup` each, in this order: Cheats (F1~F3 toggles, F9 the Spider King jump), Progress (F4), Analytics (F6~F8), Spawn (digits 1~4), Switch (F12). The asset lists the entries in that order, which is the help order, and `HackShortcutPanel` writes a heading (`CHEATS`, `PROGRESS`, `ANALYTICS`, `SPAWN`, `SWITCH`) whenever the group changes along the entries. F10 and digits 5~0 stay free. F5 and F11 are never bound, since F5 reloads and F11 fullscreens a WebGL page (`OnValidate` warns on either); only the F keys F1~F4, F6~F10 are usable, so the spawns take the digits. The old boss jump key 1 is gone (the [Boss Dev Scenes](#boss-dev-scenes) replace it) & its `HackAction` value 3 stays unused, since the asset stores the numbers; the Spider King jump is back on F9 w/ its old value 12.
+The keys group by use, one `HackGroup` each, in this order: Cheats (F1~F3 toggles, F9 the Spider King jump), Progress (F4), Spawn (digits 1~4), Switch (F12). The asset lists the entries in that order, which is the help order, and `HackShortcutPanel` writes a heading (`CHEATS`, `PROGRESS`, `SPAWN`, `SWITCH`) whenever the group changes along the entries. The `HackGroup` values are fixed in the asset: Cheats=0, Progress=1, Spawn=3, Switch=4; value 2 stays unused. F5 and F11 are never bound, since F5 reloads and F11 fullscreens a WebGL page (`OnValidate` warns on either); F6~F8 and F10 are free, so the spawns take the digits. The old boss jump key 1 is gone (the [Boss Dev Scenes](#boss-dev-scenes) replace it) & its `HackAction` value 3 stays unused, since the asset stores the numbers, as do the retired values 8~10, which are never reused; the Spider King jump is back on F9 w/ its old value 12.
 
 `HackShortcutPanel` on a TMP text writes these lines from the asset in `Awake`, and hides its object unless `AreHintsShown`, ie outside a development build; inside one the text starts hidden, so it never covers the HUD in a playtest, and `ToggleHints` turns the hack layer on or off: one shared static state (`HackShortcutConfig.TryToggleLayer`, off at every play start) that shows the list and lets every other hack key run, so a tester never triggers one by accident. `ToggleHints` reads only when `AreHintsShown`, so it never works in a release build, where the other keys stay live. The state holds across scenes, and only one script per scene flips it: the gameplay scene's panel, or `LevelSelectScreen`, which has no panel. A new hack key is a new `HackAction` plus an entry in the asset.
 
@@ -350,13 +349,16 @@ One asset, `Inputs/InputSystem_Actions`, holds all bindings, referenced through 
 
 ## UI
 
-The lose-screen leaderboard optionally uses Firebase Anonymous Auth and Firestore
-REST. `FirebaseLeaderboardConfig` enables it without a native SDK; the existing
-practice board remains when unconfigured. `FirebaseLeaderboardClient` persists a
-pending best before uploading, uses an atomic maximum to preserve high scores,
-and loads the top ten separately for normal and hardcore modes. Setup, failure
-behaviour, identity limits and emulator verification are in
-[Firebase Leaderboard](leaderboard-doc.md).
+The lose-screen leaderboard uses Firebase Anonymous Auth and Firestore REST.
+`LeaderboardWidget.IsOnline` decides whether it is live: a configured project,
+and a release build or a ticked `Force Online Leaderboard` box. When it is not,
+the panel shows only **LEADERBOARD UNAVAILABLE**: `LeaderboardWidget` hides
+every part of the board but its frame. `FirebaseConfig` holds the project and enables it without a native SDK.
+`FirebaseRestClient` holds the sign-in, token refresh, and requests that
+analytics share. `FirebaseLeaderboardClient` persists a pending best before
+uploading, uses an atomic maximum to preserve high scores, and loads the top ten
+separately for normal and hardcore modes. Setup, failure behaviour, and identity
+limits are in [Firebase Leaderboard](leaderboard-doc.md).
 
 `LeaderboardNameEditor` saves a display nickname in project-scoped PlayerPrefs
 and requests a resubmission through `LeaderboardWidget`. Identity remains the
@@ -432,7 +434,7 @@ The `Monkobra` menu is the one layout reference; every other doc names an item b
 | `Build` | `Outline Prefab Wiring` | outline style & kind on the fruit & monkey prefabs |
 | `Build` | `Falling Cobra Body` | the falling cobra's skinned body mesh & prefab |
 | top level | `Report Trunk Scatter` | per-channel trunk scatter report |
-| top level | `Reset Leaderboard Emulator Identity` | forget the demo emulator's refresh token |
+| `Analytics` | `Open Session Folder` | open the folder holding the local session files |
 | top level | `Reset Progress & Achievements` | forget the saved progress: the Hardcore unlock, the main line, the Hardcore guide seen, Hardcore played & the achievements |
 | top level | `Reset Achievements Only` | forget only the achievements & their counters |
 

@@ -6,13 +6,15 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// The data collection half of analytics: observes the game, stamps every
 /// event, samples height and stamina, and opens and closes the runs of a
-/// session. What it collects is <see cref="SessionData"/>; how it looks is
-/// <see cref="AnalyticsMarkdownWriter"/>, where it is saved is
-/// <see cref="AnalyticsSessionFile"/>.
+/// session. What it collects is <see cref="SessionData"/>; what its report
+/// shows is <see cref="MonkobraReport"/>, where it is saved is
+/// <see cref="AnalyticsSessionFile"/>, and how it reaches the cloud is
+/// <see cref="AnalyticsUploader"/>. It also holds the gate of both online
+/// features, cloud upload and the online leaderboard: a release build gets
+/// them, a development build and the Editor only w/ their force box ticked.
 /// <para>
 /// A session is one game launch, and every run adds one entry. Scene restarts
-/// keep the same session, and the <see cref="HackAction.RestartSession"/> key
-/// forces a fresh file mid-launch.
+/// keep the same session.
 /// </para>
 /// <para>
 /// A component of the <see cref="GameController"/> prefab, which keeps it
@@ -45,70 +47,22 @@ public class AnalyticsManager: MonoBehaviour {
         }
     }
 
-    // Public Methods  #########################################################
     /// <summary>
-    /// closes the current session and opens a new file, run numbering restarts
+    /// if this launch may upload runs: a release build, or forced
     /// </summary>
-    public void StartNewSession() {
-        // a run still open belongs to the session being closed
-        CloseRun(RunStatus.Interrupted);
-        DateTime now = DateTime.Now;
-        session = new SessionData {
-            StartClock = now,
-            Title = now.ToString(
-                "yyyy-MM-dd HH:mm:ss",
-                CultureInfo.InvariantCulture
-            ),
-            AppVersion = Application.version
-        };
-        currentRun = null;
-
-        if (!file.Open(now)) {
-            return;
-        }
-        if (!SaveSession()) {
-            file.Close();
-            return;
-        }
-
-        if (Debug.isDebugBuild) {
-            Debug.Log("Analytics:\tsession opened " + SessionFilePath);
+    public bool IsCloudUploadAllowed {
+        get {
+            return IsReleaseBuild || forceCloudUpload;
         }
     }
 
     /// <summary>
-    /// saves a mock session file beside the real ones, the live session is
-    /// untouched
+    /// if this launch may use the online leaderboard: a release build, or
+    /// forced
     /// </summary>
-    public void SaveMockSession() {
-        string path = MockAnalyticsGenerator.SaveMockSession(
-            AnalyticsSessionFile.FolderPath,
-            DateTime.Now,
-            config.DeathCauseWindowS
-        );
-        if (string.IsNullOrEmpty(path)) {
-            Debug.LogWarning("Analytics:\tfail to save mock session", this);
-        } else if (Debug.isDebugBuild) {
-            Debug.Log("Analytics:\tmock session saved " + path, this);
-        }
-    }
-
-    /// <summary>
-    /// hands the session report to the browser as a download; elsewhere it
-    /// saves the session file instead. A run still open is rendered as it
-    /// stands and keeps recording.
-    /// </summary>
-    public void DownloadReport() {
-        if (file.TryDownload(session)) {
-            return;
-        }
-
-        if (SaveSession()) {
-            if (Debug.isDebugBuild) {
-                Debug.Log("Analytics:\treport saved " + SessionFilePath, this);
-            }
-        } else {
-            Debug.LogWarning("Analytics:\tfail to save report", this);
+    public bool IsOnlineLeaderboardAllowed {
+        get {
+            return IsReleaseBuild || forceOnlineLeaderboard;
         }
     }
 
@@ -118,8 +72,18 @@ public class AnalyticsManager: MonoBehaviour {
     private AnalyticsConfig config;
 
     [SerializeField]
-    [Tooltip("dev/hack keys, they only work in a development build")]
-    private HackShortcutConfig hackShortcuts;
+    [Tooltip("Firebase project the runs are uploaded to")]
+    private FirebaseConfig firebaseConfig;
+
+    [SerializeField]
+    [Tooltip("whether the Editor and a development build upload runs too, a "
+        + "release build always does")]
+    private bool forceCloudUpload;
+
+    [SerializeField]
+    [Tooltip("whether the Editor and a development build use the online "
+        + "leaderboard too, a release build always does")]
+    private bool forceOnlineLeaderboard;
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
@@ -134,22 +98,24 @@ public class AnalyticsManager: MonoBehaviour {
                 "Analytics:\tmust assign Inspector Field: config, "
                 + "using defaults", this);
         }
-        if (hackShortcuts == null) {
+        if (firebaseConfig == null) {
             Debug.LogWarning(
-                "Analytics:\tmust assign Inspector Field: hackShortcuts",
-                this);
+                "Analytics:\tmust assign Inspector Field: firebaseConfig, "
+                + "nothing uploads", this);
         }
 
         I = this;
         if (config == null) {
             config = ScriptableObject.CreateInstance<AnalyticsConfig>();
         }
-        hackKeys = new AnalyticsHackKeys(
-            hackShortcuts,
-            OnRestartSessionKey,
-            DownloadReport,
-            SaveMockSession
-        );
+        // w/o an uploader nothing leaves the machine
+        if (
+            firebaseConfig != null
+            && firebaseConfig.HasProject
+            && IsCloudUploadAllowed
+        ) {
+            uploader = new AnalyticsUploader(firebaseConfig);
+        }
         SceneManager.sceneLoaded += OnSceneLoaded;
         SceneNames.Loading += OnSceneLoading;
         // static event, webs spawn at runtime so none can be looked up here
@@ -188,11 +154,9 @@ public class AnalyticsManager: MonoBehaviour {
             ) {
                 SaveSession();
             }
-        }
-
-        // a duplicate instance destroys itself in Awake and has no keys
-        if (hackKeys != null) {
-            hackKeys.Poll();
+            if (Time.time >= nextUploadTime) {
+                UploadRun(currentRun);
+            }
         }
     }
 
@@ -220,15 +184,6 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     // Event Handlers  #########################################################
-    private void OnRestartSessionKey() {
-        Debug.LogWarning(
-            "Analytics:\trestart session key pressed, closing session "
-                + SessionFilePath,
-            this
-        );
-        StartNewSession();
-    }
-
     // a run cut by a load ends here, while its scene still holds the score
     private void OnSceneLoading() {
         CloseRun(RunStatus.Interrupted);
@@ -341,13 +296,22 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     // private members  ########################################################
+    // neither the Editor nor a Development Build
+    private static bool IsReleaseBuild {
+        get {
+            return !Application.isEditor && !Debug.isDebugBuild;
+        }
+    }
+
     private readonly AnalyticsSessionFile file = new AnalyticsSessionFile();
-    private AnalyticsHackKeys hackKeys;
     private SessionData session = new SessionData();
     // run being played, null b/t a game over and the next start
     private RunData currentRun;
     private float nextSampleTime;
     private float nextAutosaveTime;
+    private float nextUploadTime;
+    // null while this launch uploads nothing
+    private AnalyticsUploader uploader;
 
     // cached references  ------------------------------------------------------
     private RunController observedGame;
@@ -359,6 +323,31 @@ public class AnalyticsManager: MonoBehaviour {
     private SpiderKingFightController observedSpider;
 
     // private methods  ########################################################
+    // opens the session of this launch & its file
+    private void StartNewSession() {
+        DateTime now = DateTime.Now;
+        session = new SessionData {
+            StartClock = now,
+            Title = now.ToString(
+                "yyyy-MM-dd HH:mm:ss",
+                CultureInfo.InvariantCulture
+            ),
+            AppVersion = Application.version
+        };
+
+        if (!file.Open(now)) {
+            return;
+        }
+        if (!SaveSession()) {
+            file.Close();
+            return;
+        }
+
+        if (Debug.isDebugBuild) {
+            Debug.Log("Analytics:\tsession opened " + SessionFilePath);
+        }
+    }
+
     // observes the subjects of <scene> only: right after a load the old
     // scene's objects still exist
     private void ObserveScene(Scene scene) {
@@ -488,6 +477,7 @@ public class AnalyticsManager: MonoBehaviour {
         nextSampleTime = Time.time + config.SampleIntervalS;
         session.Runs.Add(currentRun);
         SaveSession();
+        UploadRun(currentRun);
     }
 
     // snapshot of the moment and the height climbed above the run start
@@ -521,10 +511,18 @@ public class AnalyticsManager: MonoBehaviour {
         return file.Save(session);
     }
 
+    // queues the run for the cloud as it stands, & restarts the timed upload
+    // countdown
+    private void UploadRun(RunData run) {
+        nextUploadTime = Time.time + config.UploadIntervalS;
+        uploader?.Upload(session, run, DateTime.Now);
+    }
+
     // closes the open run w/ status & saves, the run joined the session at its
     // start; death cause is inferred only for a lost run
     private void CloseRun(RunStatus status) {
-        if (!file.IsOpen || currentRun == null) {
+        // no file check: a web run has none, yet still ends & uploads
+        if (currentRun == null) {
             return;
         }
 
@@ -563,8 +561,10 @@ public class AnalyticsManager: MonoBehaviour {
         AddSample();
         currentRun = null;
 
-        if (SaveSession() && Debug.isDebugBuild) {
+        SaveSession();
+        if (Debug.isDebugBuild) {
             Debug.Log("Analytics:\trun " + RunCount + " " + status);
         }
+        UploadRun(run);
     }
 }

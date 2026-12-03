@@ -1,18 +1,18 @@
 using System;
-using System.Globalization;
 using System.IO;
-using System.Text;
+using Playledger;
 using UnityEngine;
 
 /// <summary>
-/// The file half of analytics: where the session report lives and how it gets
-/// out, as a file or as a browser download. Holds no analytics data, the text
-/// comes from <see cref="AnalyticsMarkdownWriter"/>.
+/// The file half of analytics: where the session file lives and how it is
+/// written. Holds no analytics data; playledger writes what
+/// <see cref="MonkobraReport"/> makes of it. A web player keeps no file, so
+/// nothing is ever opened or written there.
 /// </summary>
 public class AnalyticsSessionFile {
     // Public Members  #########################################################
     /// <summary>
-    /// folder every report lands in
+    /// folder every session file lands in
     /// </summary>
     public static string FolderPath {
         get {
@@ -40,9 +40,14 @@ public class AnalyticsSessionFile {
     /// <summary>
     /// whether the folder exists and <see cref="FilePath"/> now names the file
     /// of the session that started at <paramref name="start"/>; nothing is
-    /// written yet
+    /// written yet. Never in a web player
     /// </summary>
     public bool Open(DateTime start) {
+        // never open, so Save writes nothing either
+        if (Application.platform == RuntimePlatform.WebGLPlayer) {
+            return false;
+        }
+
         try {
             Directory.CreateDirectory(FolderPath);
         } catch (Exception e) {
@@ -51,7 +56,10 @@ public class AnalyticsSessionFile {
             return false;
         }
 
-        FilePath = Path.Combine(FolderPath, GetFileName(start));
+        FilePath = Path.Combine(
+            FolderPath,
+            PlayledgerFile.GetFileName(start)
+        );
         return true;
     }
 
@@ -71,48 +79,13 @@ public class AnalyticsSessionFile {
             return false;
         }
 
-        return WriteFile(
+        return PlayledgerFile.Save(
             FilePath,
-            AnalyticsMarkdownWriter.BuildSession(session)
+            MonkobraReport.BuildSpec(),
+            MonkobraReport.BuildSession(session, DateTime.Now)
         );
-    }
-
-    /// <summary>
-    /// if the browser took the report of <paramref name="session"/> as a
-    /// download, ie a WebGL player; elsewhere false, so the caller saves the
-    /// file instead
-    /// </summary>
-    public bool TryDownload(SessionData session) {
-        return WebDownload.SaveText(
-            GetFileName(session.StartClock),
-            AnalyticsMarkdownWriter.BuildSession(session)
-        );
-    }
-
-    /// <summary>
-    /// whether <paramref name="text"/> was written to
-    /// <paramref name="path"/>, a failure logs a warning
-    /// </summary>
-    public static bool WriteFile(string path, string text) {
-        try {
-            File.WriteAllText(path, text, new UTF8Encoding(false));
-        } catch (Exception e) {
-            Debug.LogWarning("Analytics:\tfail to write session: " + e);
-            return false;
-        }
-
-        return true;
     }
 
     // constants  ##############################################################
     private const string FOLDER_NAME = "Analytics";
-
-    // private methods  ########################################################
-    // named by the session start time, so files sort chronologically
-    private static string GetFileName(DateTime start) {
-        return "0" + start.ToString(
-            "yyyy-MM-dd_HH_mm_ss",
-            CultureInfo.InvariantCulture
-        ) + ".md";
-    }
 }

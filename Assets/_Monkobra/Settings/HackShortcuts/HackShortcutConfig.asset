@@ -33,18 +33,6 @@ MonoBehaviour:
     group: 1
     key: 97
     description: lock or unlock Hardcore (level select)
-  - action: 8
-    group: 2
-    key: 99
-    description: download report
-  - action: 9
-    group: 2
-    key: 100
-    description: new session
-  - action: 10
-    group: 2
-    key: 101
-    description: mock session
   - action: 4
     group: 3
     key: 41

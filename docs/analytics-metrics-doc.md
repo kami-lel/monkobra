@@ -4,14 +4,17 @@ The analytics methodology of Monkobra, the 7 metrics it reports with the hypothe
 
 ## Methodology
 
-The analytics system is a one-way pipeline of two parts, data collection and data visualization. Each part has its own script and knows nothing about the other except through the plain data handed over, so the process can be read part by part.
+The analytics system is a one-way pipeline of two parts, data collection and data visualization. Neither knows anything about the other except through the plain data handed over, so the process can be read part by part.
 
 ```mermaid
 graph LR
   Game[Game events] -->|observed| Collect[Data Collection<br/>AnalyticsManager.cs]
   Collect -->|fills| Data[SessionData and RunData]
-  Data -->|read by| Viz[Data Visualization<br/>AnalyticsMarkdownWriter.cs]
-  Viz -->|markdown text| File[Session file<br/>AnalyticsSessionFile]
+  Data -->|read by| Report[Report Declaration<br/>MonkobraReport.cs]
+  Report -->|session JSON| File[Session file<br/>AnalyticsSessionFile]
+  File -->|rendered by| Viz[Data Visualization<br/>playledger Python]
+  Collect -->|per run| Cloud[Firestore analyticsRuns<br/>AnalyticsUploader]
+  Cloud -->|pulled by| Viz
 ```
 
 ### Data Collection
@@ -23,13 +26,13 @@ graph LR
 - Timed Samples: height and stamina are sampled together on a fixed interval, plus once at run start and once at run end, so both curves share one time axis
 - Death Cause: the game does not report one, so `DeathCauseResolver` infers it when the run closes: a branch hit or web encounter shortly before the loss names the cause, otherwise the great cobra did it
 - Tuning: sample interval, autosave interval, and the death cause window live in `AnalyticsConfig.asset`, never in code
-- Hand-Off: everything collected is stored in `RunData` and `SessionData`, plain data with no logic. They are the only link to the visualization, so either part can change, or the mock generator can stand in for the collection, without touching the other
+- Hand-Off: everything collected is stored in `RunData` and `SessionData`, plain data with no logic. They are the only link to the visualization, so either part can change, or the cloud upload can be swapped without touching the other
 
 ### Data Visualization
 
-- Script: [AnalyticsMarkdownWriter.cs](../Assets/_Monkobra/Scripts/Analytics/AnalyticsMarkdownWriter.cs), the one file that shows the whole visualization. It turns the data into text and charts, and reads no scene and writes no file
+- Script: [MonkobraReport.cs](../Assets/_Monkobra/Scripts/Analytics/MonkobraReport.cs), the one file that shows what the report holds. It declares each block and converts the data; the drawing is done outside the game by the playledger Python tool, see [Rendering a Report](analytics-doc.md#rendering-a-report)
 - Input: only `SessionData` and `RunData`, never the live game
-- Output: one markdown document per session with embedded Mermaid charts
+- Output: a session JSON per launch, rendered into one markdown document with embedded Mermaid charts
 - Idea: a chart type is picked by the question it answers. A part of a whole is a pie, a comparison across runs is a bar, a change over time is a line, and a single moment is a table row. The document is split the same way, a summary across runs first, then the detail of each run
 
 Session Summary, drawn from Lost runs only so a quit or reload does not pollute it, answers "how do the attempts compare":
@@ -49,11 +52,11 @@ Each Run Section answers "how did this one attempt go":
 - Event Tables (rows of time since start, and height where it matters): every banana, coconut, branch hit, web, leap, and boss event; reflect risk against reward, the grabs made against the hits taken ([Metric #7](#metric-7-event-counts-per-run)), and give the exact moment behind any shape seen in a line
 
 - Reading Order: the summary finds the pattern across attempts, then the run sections explain it, so a doubt raised by a bar is answered by the line or table of the run behind it
-- Delivery: `AnalyticsSessionFile` writes the text to one file per launch in `persistentDataPath/Analytics/`, rewritten on session open, run start, every recorded event, game over, quit or pause, and on a timer during a run, so a crash or a closed browser tab loses almost nothing; a WebGL player hands it to the browser as a download instead
+- Delivery: `AnalyticsSessionFile` writes the session JSON to one file per launch in `persistentDataPath/Analytics/` on the Editor and Windows, rewritten on session open, run start, every recorded event, game over, quit or pause, and on a timer during a run; every run is also uploaded to the cloud, so a crash or a closed browser tab loses at most the last upload interval, and a WebGL player keeps no file, its cloud copy is its only record
 
 ### Showcase
 
-All rendered by this same writer; each report opens directly anywhere markdown renders with Mermaid support, ie GitHub or VS Code:
+Recorded before the playledger pipeline, by the earlier C# writer, whose layout the new reports keep; each report opens directly anywhere markdown renders with Mermaid support, ie GitHub or VS Code:
 
 - [Real playtest session](../analytics-mock-reports/02026-11-10_12_08_23.md): the actual report from a live playtest
 - [Simulated session 1](../analytics-mock-reports/02026-11-10_11_24_55-mock.md): generated mock data

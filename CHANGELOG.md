@@ -1,13 +1,13 @@
 # Monkobra CHANGELOG
 
 <!--
+todo vertical version adaptation
+
 fixme spider king tutorial general mpv
 fixme cobra king tutorial general mpv
 fixme F3 hack key label says speed x3, the code buff is x5
-bug make leaderboard works
 fixme mpv ramping during normal gameplay
 todo lighting improvement
-todo vertical version adaptation
 todo chinese version
 todo add 3x fruit
 -->
@@ -39,7 +39,45 @@ todo add 3x fruit
 
 ### Security
 
-[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.1...dev
+[unreleased]: https://github.com/kami-lel/monkobra/compare/v1.0.2...dev
+
+## 2026-12-03: Patch Release [1.0.2]
+
+> [!WARNING]
+> Publish the new Firestore rules before upgrading. Compiling now needs Git, for Unity to fetch `playledger`.
+
+### Added
+
+- play analytics upload to Firebase, 1 document per run: from release builds, elsewhere only when forced
+- pull script reading uploaded runs back into `.json` and `.md` reports, with a reader account
+- `com.kami-lel.playledger` 1.0.0 package for session files and reports
+- `Force Online Leaderboard` box for the Editor and development builds
+- random 2-word name for a new player
+- Add to Home Screen link on an iPhone inside the itch.io frame
+- build warnings for ticked force boxes
+- Editor menu `Monkobra > Analytics > Open Session Folder`
+- itch.io page description
+
+### Changed
+
+- every release build, Windows included, uses the online leaderboard, its key taken from a local file
+- Hardcore leaderboard key `endless` renamed `hardcore`: a best saved under the old key is not read
+- analytics saves JSON instead of markdown; WebGL players keep no local file
+- invalid local Firebase file fails a build; a missing one warns and shows **LEADERBOARD UNAVAILABLE**
+- `ItchIO` profile makes a release build
+- Firebase config moved to `Settings/Firebase/FirebaseConfig.asset`
+- README rewritten as a player-first game page
+- bugs tracked in GitHub Issues
+
+### Removed
+
+- analytics download button, F6, F7 and F8 keys, and the mock data generator
+- the game's own markdown writer and web download bridge
+- simulated practice leaderboard
+- Firebase emulator, its menus and rules tests
+- name-may-repeat line under the name field
+
+[1.0.2]: https://github.com/kami-lel/monkobra/compare/v1.0.1...v1.0.2
 
 ## 2026-12-01: Patch Release [1.0.1]
 

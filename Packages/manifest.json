@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.kami-lel.playledger": "https://github.com/kami-lel/u3d-playledger-md.git?path=/u3d-recorder#v1.0.0",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.ai.navigation": "2.0.14",
     "com.unity.cinemachine": "3.1.7",

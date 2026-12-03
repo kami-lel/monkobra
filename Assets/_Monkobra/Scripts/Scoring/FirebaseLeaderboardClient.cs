@@ -1,45 +1,32 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Networking;
 
 /// <summary>
-/// Anonymous Auth + Firestore REST, usable in WebGL without a native SDK.
+/// Leaderboard requests over <see cref="FirebaseRestClient"/>.
 /// Saves a pending personal best before networking; retries on the next loss.
 /// </summary>
 public sealed class FirebaseLeaderboardClient {
     // Public Members  #########################################################
     public sealed class Result {
-        public SessionLeaderboard.Entry[] Entries;
+        public LeaderboardEntry[] Entries;
         public long PersonalBest;
     }
 
     // Public Methods  #########################################################
-    public FirebaseLeaderboardClient(FirebaseLeaderboardConfig config) {
-        string projectId = config.ProjectId;
-        apiKey = config.WebApiKey;
-        timeoutS = config.RequestTimeoutS;
-        preferencePrefix = "Monkobra.Firebase."
-            + (config.UseEmulators ? "Emulator." : "") + projectId + ".";
-        documentRoot = "projects/" + projectId
-            + "/databases/(default)/documents";
-        firestore = config.UseEmulators
-            ? "http://127.0.0.1:8080/v1/" : FIRESTORE;
-        auth = config.UseEmulators
-            ? "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/"
-            : "https://identitytoolkit.googleapis.com/v1/";
-        token = config.UseEmulators
-            ? "http://127.0.0.1:9099/securetoken.googleapis.com/v1/"
-            : "https://securetoken.googleapis.com/v1/";
+    public FirebaseLeaderboardClient(
+        FirebaseConfig config, PlayerNameConfig names
+    ) {
+        rest = new FirebaseRestClient(config);
+        this.names = names;
     }
 
     public long RememberScore(string board, long score) {
-        string key = preferencePrefix + board + ".best";
+        string key = rest.PreferencePrefix + board + ".best";
         long.TryParse(PlayerPrefs.GetString(key, "0"),
             NumberStyles.Integer, CultureInfo.InvariantCulture, out long old);
         long best = Math.Max(old, Math.Max(0L, score));
@@ -49,7 +36,18 @@ public sealed class FirebaseLeaderboardClient {
     }
 
     public string PlayerName =>
-        PlayerPrefs.GetString(preferencePrefix + "name");
+        PlayerPrefs.GetString(rest.PreferencePrefix + "name");
+
+    /// <returns>the saved name, or a new random one, saved on this device
+    /// when none is valid yet</returns>
+    public string EnsureName() {
+        if (TryNormalizeName(PlayerName, out string saved)) {
+            return saved;
+        }
+        string name = names.PickName();
+        RememberName(name);
+        return name;
+    }
 
     public static bool TryNormalizeName(string name, out string normalized) {
         normalized = (name ?? "").Trim();
@@ -62,7 +60,7 @@ public sealed class FirebaseLeaderboardClient {
         if (!TryNormalizeName(name, out string normalized)) {
             return false;
         }
-        PlayerPrefs.SetString(preferencePrefix + "name", normalized);
+        PlayerPrefs.SetString(rest.PreferencePrefix + "name", normalized);
         PlayerPrefs.Save();
         return true;
     }
@@ -70,26 +68,20 @@ public sealed class FirebaseLeaderboardClient {
     public async Task<Result> SubmitAndLoad(
         string board, long score, int limit
     ) {
-        // hack: "endless" is the Hardcore board's key, kept so the deployed
-        // Firebase rules still accept it; rename together w/ the rules later
-        if (board != "normal" && board != "endless") {
+        if (board != "normal" && board != "hardcore") {
             throw new ArgumentException("Unknown leaderboard.", nameof(board));
         }
         limit = Math.Max(1, Math.Min(10, limit));
         RememberScore(board, score);
-        // One identity refresh/write at a time, including across scene loads.
+        // One score write at a time, including across scene loads.
         await requests.WaitAsync();
         try {
-            await SignIn();
+            await rest.SignIn();
             long best = RememberScore(board, score);
-            string parent = documentRoot + "/leaderboards/" + board;
+            string userId = rest.UserId;
+            string parent = rest.DocumentRoot + "/leaderboards/" + board;
             string playerDocument = parent + "/scores/" + userId;
-            string displayName = PlayerName;
-            if (!TryNormalizeName(displayName, out displayName)) {
-                displayName = "Climber " + userId.Substring(
-                    0, Math.Min(6, userId.Length)
-                );
-            }
+            string displayName = EnsureName();
             NameDocument document = new NameDocument {
                 name = playerDocument,
                 fields = new NameFields {
@@ -104,19 +96,22 @@ public sealed class FirebaseLeaderboardClient {
                 + "\"updateTransforms\":[{\"fieldPath\":\"score\","
                 + "\"maximum\":{\"integerValue\":\""
                 + best.ToString(CultureInfo.InvariantCulture) + "\"}}]}]}";
-            await Send(firestore + documentRoot + ":commit", commit, true);
+            await rest.Send(
+                rest.FirestoreUrl + rest.DocumentRoot + ":commit", commit,
+                true
+            );
             string query = "{\"structuredQuery\":{\"from\":[{"
                 + "\"collectionId\":\"scores\"}],\"orderBy\":[{\"field\":{"
                 + "\"fieldPath\":\"score\"},\"direction\":\"DESCENDING\"}],"
                 + "\"limit\":" + limit + "}}";
-            string response = await Send(
-                firestore + parent + ":runQuery", query, true
+            string response = await rest.Send(
+                rest.FirestoreUrl + parent + ":runQuery", query, true
             );
             QueryResults parsed = JsonUtility.FromJson<QueryResults>(
                 "{\"items\":" + response + "}"
             );
-            List<SessionLeaderboard.Entry> entries =
-                new List<SessionLeaderboard.Entry>();
+            List<LeaderboardEntry> entries =
+                new List<LeaderboardEntry>();
             bool foundPlayer = false;
             foreach (QueryResult row in parsed.items) {
                 Document item = row.document;
@@ -129,14 +124,14 @@ public sealed class FirebaseLeaderboardClient {
                     best = Math.Max(best, value);
                     foundPlayer = true;
                 }
-                entries.Add(new SessionLeaderboard.Entry(
+                entries.Add(new LeaderboardEntry(
                     item.fields.displayName.stringValue, value, isPlayer,
                     entries.Count
                 ));
             }
             if (!foundPlayer) {
-                string ownJson = await Send(
-                    firestore + playerDocument, null, true
+                string ownJson = await rest.Send(
+                    rest.FirestoreUrl + playerDocument, null, true
                 );
                 best = Math.Max(best,
                     ReadScore(JsonUtility.FromJson<Document>(ownJson)));
@@ -152,95 +147,11 @@ public sealed class FirebaseLeaderboardClient {
     }
 
     // private members  ########################################################
-    private const string FIRESTORE = "https://firestore.googleapis.com/v1/";
     private static readonly SemaphoreSlim requests = new SemaphoreSlim(1, 1);
-    private readonly string firestore;
-    private readonly string auth;
-    private readonly string token;
-    private readonly string apiKey;
-    private readonly int timeoutS;
-    private readonly string preferencePrefix;
-    private readonly string documentRoot;
-    private string idToken;
-    private string userId;
+    private readonly FirebaseRestClient rest;
+    private readonly PlayerNameConfig names;
 
     // private methods  ########################################################
-    private async Task SignIn() {
-        string refresh = PlayerPrefs.GetString(preferencePrefix + "refresh");
-        string json;
-        if (string.IsNullOrEmpty(refresh)) {
-            json = await Send(
-                auth + "accounts:signUp?key="
-                    + UnityWebRequest.EscapeURL(apiKey),
-                "{\"returnSecureToken\":true}", false
-            );
-            Identity identity = JsonUtility.FromJson<Identity>(json);
-            idToken = identity.idToken;
-            userId = identity.localId;
-            refresh = identity.refreshToken;
-        }
-        else {
-            json = await Send(
-                token + "token?key="
-                    + UnityWebRequest.EscapeURL(apiKey),
-                "grant_type=refresh_token&refresh_token="
-                    + UnityWebRequest.EscapeURL(refresh), false,
-                "application/x-www-form-urlencoded"
-            );
-            Identity identity = JsonUtility.FromJson<Identity>(json);
-            idToken = identity.id_token;
-            userId = identity.user_id;
-            refresh = identity.refresh_token;
-        }
-        if (string.IsNullOrEmpty(idToken) || string.IsNullOrEmpty(userId)
-            || string.IsNullOrEmpty(refresh)) {
-            throw new InvalidOperationException("Firebase sign-in failed.");
-        }
-        PlayerPrefs.SetString(preferencePrefix + "refresh", refresh);
-        PlayerPrefs.Save();
-    }
-
-    private async Task<string> Send(
-        string url, string body, bool authenticated,
-        string contentType = "application/json"
-    ) {
-        using (UnityWebRequest request = new UnityWebRequest(
-            url, body == null ? "GET" : "POST"
-        )) {
-            request.downloadHandler = new DownloadHandlerBuffer();
-            request.timeout = timeoutS;
-            if (body != null) {
-                request.uploadHandler = new UploadHandlerRaw(
-                    Encoding.UTF8.GetBytes(body)
-                );
-                request.SetRequestHeader("Content-Type", contentType);
-            }
-            if (authenticated) {
-                request.SetRequestHeader("Authorization", "Bearer " + idToken);
-            }
-            UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-            TaskCompletionSource<bool> completion =
-                new TaskCompletionSource<bool>();
-            operation.completed += _ => completion.TrySetResult(true);
-            if (operation.isDone) {
-                completion.TrySetResult(true);
-            }
-            await completion.Task;
-            if (request.result != UnityWebRequest.Result.Success) {
-                // Never log the URL (API key), token, or response credentials.
-                string reason = request.responseCode == 403
-                    ? "access denied; check Firestore rules and API settings"
-                    : request.responseCode == 429
-                        ? "quota reached; try again later"
-                        : "connection or Firebase configuration error";
-                throw new InvalidOperationException(
-                    "Firebase HTTP " + request.responseCode + ": " + reason
-                );
-            }
-            return request.downloadHandler.text;
-        }
-    }
-
     private static long ReadScore(Document document) {
         if (document?.fields?.score == null || !long.TryParse(
             document.fields.score.integerValue, NumberStyles.Integer,
@@ -262,16 +173,6 @@ public sealed class FirebaseLeaderboardClient {
     [Serializable]
     private sealed class NameFields {
         public StringValue displayName;
-    }
-
-    [Serializable, UnityEngine.Scripting.Preserve]
-    private sealed class Identity {
-        public string idToken;
-        public string localId;
-        public string refreshToken;
-        public string id_token;
-        public string user_id;
-        public string refresh_token;
     }
 
     [Serializable, UnityEngine.Scripting.Preserve]
