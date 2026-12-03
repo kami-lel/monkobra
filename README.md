@@ -63,7 +63,7 @@ The real values live in the Coconut group of `Settings/Player/PlayerBalanceConfi
 The game uploads anonymous play data: each run's stats (score, height, hazards
 hit, and how it ended) go to the developer's Firebase project under the same
 anonymous player ID the leaderboard uses. No name, email, or account is sent.
-Editor builds upload only when the developer ticks the upload box. Details are in
+Play in the Unity Editor uploads only when the upload box is ticked. Details are in
 [Analytics](docs/analytics-doc.md#cloud-upload).
 
 ### Optional Online Leaderboard

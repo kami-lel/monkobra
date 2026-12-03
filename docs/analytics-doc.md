@@ -87,7 +87,7 @@ The report opens with an h1 title and the app version, then a `Session Summary` 
 
 Each run is uploaded as one document of the `analyticsRuns` collection, at path `analyticsRuns/{uid}_{sessionStart}_{run}`, holding the whole playledger JSON of that run. One document per run keeps each well under Firestore's 1 MiB limit.
 
-- Fields: `uid`, `sessionStart`, `run`, `appVersion`, `source` (`editor`, `development`, or `release`), `platform`, `json`, and `updatedAt` (server time); the full list is in [Cloud Setup](analytics-cloud-setup-doc.md#data-fields)
+- Fields: `uid`, `sessionStart`, `run`, `appVersion`, `source` (`editor`, `development`, or `release`), `platform`, `json`, and `updatedAt` (server time); the full list is in [Cloud Setup](analytics-cloud-setup-doc.md#data-written)
 - Identity: the anonymous Firebase Auth UID the leaderboard uses, so a run matches that player's leaderboard nickname
 - Project key: `FirebaseConfig` holds the project; the committed asset is blank, and the Editor and every build fill it from the local `tools/firebase/firebase-config.local.json`; a build without that file still succeeds, warning that it uploads nothing
 - Windows builds get the key, but their leaderboard stays on `PRACTICE`, as today
