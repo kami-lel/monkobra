@@ -30,7 +30,7 @@ A system gets its own document when it spans several scripts and carries rules a
 | Camera | Cinemachine 3.1.7 (event shots, impulse shake, noise) |
 | UI | uGUI 2.0.0 with TextMesh Pro |
 | Target | WebGL on GitHub Pages, built from the Editor |
-| Tests | Firebase emulator REST/rules test and C# integration check; see [Leaderboard](leaderboard-doc.md#local-testing-without-a-firebase-account); `com.unity.test-framework` is installed |
+| Tests | pull script test: `python -m unittest discover -s tools/firebase`; `com.unity.test-framework` is installed |
 
 ## Scenes
 
@@ -434,7 +434,6 @@ The `Monkobra` menu is the one layout reference; every other doc names an item b
 | `Build` | `Outline Prefab Wiring` | outline style & kind on the fruit & monkey prefabs |
 | `Build` | `Falling Cobra Body` | the falling cobra's skinned body mesh & prefab |
 | top level | `Report Trunk Scatter` | per-channel trunk scatter report |
-| `Firebase` | `Reset Emulator Identity` | forget the demo emulator's refresh token |
 | `Analytics` | `Open Session Folder` | open the folder holding the local session files |
 | top level | `Reset Progress & Achievements` | forget the saved progress: the Hardcore unlock, the main line, the Hardcore guide seen, Hardcore played & the achievements |
 | top level | `Reset Achievements Only` | forget only the achievements & their counters |
