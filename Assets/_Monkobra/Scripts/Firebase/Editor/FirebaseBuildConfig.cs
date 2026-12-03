@@ -24,6 +24,7 @@ public class FirebaseBuildConfig:
     public void OnPreprocessBuild(BuildReport report) {
         // a leftover fill must never pass for the prior values, nor ship
         Restore();
+        WarnForcedBoxes();
         if (!File.Exists(FirebaseConfig.LOCAL_FILE)) {
             Debug.LogWarning("FirebaseBuildConfig:\tno "
                 + FirebaseConfig.LOCAL_FILE + ", build goes on but will "
@@ -63,6 +64,30 @@ public class FirebaseBuildConfig:
             return;
         }
         Restore();
+    }
+
+    // a ticked box forces its feature on for players, so warn before a build
+    private static void WarnForcedBoxes() {
+        GameObject prefab =
+            AssetDatabase.LoadAssetAtPath<GameObject>(GAME_CONTROLLER);
+        AnalyticsManager analytics = prefab == null
+            ? null
+            : prefab.GetComponentInChildren<AnalyticsManager>(true);
+        if (analytics == null) {
+            Debug.LogWarning("FirebaseBuildConfig:\tno AnalyticsManager in "
+                + GAME_CONTROLLER);
+            return;
+        }
+        SerializedObject serialized = new SerializedObject(analytics);
+        foreach (string box in new[] {
+            "forceCloudUpload", "forceOnlineLeaderboard"
+        }) {
+            if (serialized.FindProperty(box).boolValue) {
+                Debug.LogWarning("FirebaseBuildConfig:\t" + box
+                    + " is ticked on " + GAME_CONTROLLER
+                    + "; untick before shipping");
+            }
+        }
     }
 
     // the record exists exactly while the asset may hold the local values
@@ -177,6 +202,8 @@ public class FirebaseBuildConfig:
     // constants  ##############################################################
     // under Library/: outlives an Editor restart, never enters git
     private const string RECORD = "Library/FirebaseBuildConfig.restore.json";
+    private const string GAME_CONTROLLER =
+        "Assets/_Monkobra/Prefabs/GameController/GameController.prefab";
     private const string ASSET =
         "Assets/_Monkobra/Settings/Firebase/FirebaseConfig.asset";
 }
