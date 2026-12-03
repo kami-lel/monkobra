@@ -33,21 +33,25 @@ todo add 3x fruit
 ### Added
 
 - WebGL builds fill the Firebase leaderboard settings from the git-ignored `tools/firebase/firebase-config.local.json`, then restore the committed asset, so the key never enters git
-- play analytics upload to Firebase, 1 document per run: always from a player build, from the Editor only when `Upload Analytics In Editor` is ticked
+- play analytics upload to Firebase, 1 document per run: always from a release build, from the Editor and a development build only when `Force Cloud Upload` is ticked
 - `tools/firebase/pull_firebase_analytics.py` reads the uploaded runs back into `.json` and `.md` reports
 - analytics access rules and a reader account: publish the new Firestore rules
 - Editor menu `Monkobra > Analytics > Open Session Folder`
 - the `com.kami-lel.playledger` package, which saves the analytics session; its Python tool renders the markdown report
+- `Force Online Leaderboard` box: the online board in the Editor and a development build
+- a new player gets a random name, 2 different words from a 100-word board
+- on an iPhone inside the itch.io frame, a link opens the game in its own tab for Add to Home Screen
+- a build warns when a force box is ticked
 
 ### Changed
 
 - the Hardcore leaderboard board key is `hardcore`, renamed from `endless`: publish the new Firestore rules; a Hardcore best saved on a device under the old key is not read
 - analytics saves a session JSON file instead of markdown: render it with `playledger` to read the report
-- every build, Windows included, takes the Firebase key from the local file; only WebGL turns the online leaderboard on
-- a build fails on an invalid local Firebase file; a missing one only warns, uploading no analytics and, on WebGL, shipping the practice board
+- every release build, Windows included, uses the online leaderboard, its Firebase key taken from the local file
+- a build fails on an invalid local Firebase file; a missing one only warns, uploading no analytics and showing **LEADERBOARD UNAVAILABLE**
+- the `ItchIO` profile makes a release build, not a development build
 - a WebGL player keeps no local session file: its runs go only to the cloud
 - the Firebase config is now `Settings/Firebase/FirebaseConfig.asset`
-- the emulator identity reset moved to `Monkobra > Firebase > Reset Emulator Identity`
 
 ### Deprecated
 
@@ -56,6 +60,9 @@ todo add 3x fruit
 - the game's own markdown writer and web download bridge
 - the analytics download: the F6 key and the Download Analytic button
 - the F7 new session and F8 mock session keys, with the mock data generator
+- the simulated practice leaderboard: without the online one, the panel shows only **LEADERBOARD UNAVAILABLE**
+- the Firebase emulator, its menus and its rules tests
+- the line under the name field saying names may repeat
 
 ### Fixed
 
