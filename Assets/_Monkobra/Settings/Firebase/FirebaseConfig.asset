@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2b554d8d44452648a236ba3885af911, type: 3}
   m_Name: FirebaseConfig
   m_EditorClassIdentifier: Assembly-CSharp::FirebaseConfig
-  useOnlineLeaderboard: 0
   projectId:
   webApiKey:
   requestTimeoutS: 15

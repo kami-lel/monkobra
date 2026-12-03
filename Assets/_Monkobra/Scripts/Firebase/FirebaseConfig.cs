@@ -16,10 +16,7 @@ using UnityEngine;
 )]
 public class FirebaseConfig: ScriptableObject {
     // Public Members  #########################################################
-    /// <returns>if the leaderboard may go online</returns>
-    public bool IsConfigured => useOnlineLeaderboard && HasProject;
-    /// <returns>if a usable project is named, whatever the leaderboard's
-    /// switch says</returns>
+    /// <returns>if a usable project is named</returns>
     public bool HasProject => UseEmulators || IsUsable(Project);
     public string ProjectId =>
         UseEmulators ? "demo-monkobra" : Project.id;
@@ -44,9 +41,6 @@ public class FirebaseConfig: ScriptableObject {
 #endif
 
     // Inspector Fields  #######################################################
-    [SerializeField]
-    [Tooltip("Enable only after publishing the Firestore rules.")]
-    private bool useOnlineLeaderboard;
     [SerializeField]
     [Tooltip("Firebase project ID")]
     private string projectId = "";

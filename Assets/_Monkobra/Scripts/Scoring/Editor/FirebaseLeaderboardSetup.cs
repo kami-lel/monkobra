@@ -13,7 +13,6 @@ public static class FirebaseLeaderboardSetup {
         try {
             ResetEmulatorIdentity();
             SerializedObject serialized = new SerializedObject(config);
-            serialized.FindProperty("useOnlineLeaderboard").boolValue = true;
             serialized.FindProperty("useEmulators").boolValue = true;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             FirebaseLeaderboardClient client =
