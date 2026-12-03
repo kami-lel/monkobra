@@ -9,8 +9,9 @@ using UnityEngine.SceneManagement;
 /// session. What it collects is <see cref="SessionData"/>; what its report
 /// shows is <see cref="MonkobraReport"/>, where it is saved is
 /// <see cref="AnalyticsSessionFile"/>, and how it reaches the cloud is
-/// <see cref="AnalyticsUploader"/>: always in a player build, in the Editor
-/// only w/ its box ticked.
+/// <see cref="AnalyticsUploader"/>. It also holds the gate of both online
+/// features, cloud upload and the online leaderboard: a release build gets
+/// them, a development build and the Editor only w/ their force box ticked.
 /// <para>
 /// A session is one game launch, and every run adds one entry. Scene restarts
 /// keep the same session.
@@ -46,6 +47,25 @@ public class AnalyticsManager: MonoBehaviour {
         }
     }
 
+    /// <summary>
+    /// if this launch may upload runs: a release build, or forced
+    /// </summary>
+    public bool IsCloudUploadAllowed {
+        get {
+            return IsReleaseBuild || forceCloudUpload;
+        }
+    }
+
+    /// <summary>
+    /// if this launch may use the online leaderboard: a release build, or
+    /// forced
+    /// </summary>
+    public bool IsOnlineLeaderboardAllowed {
+        get {
+            return IsReleaseBuild || forceOnlineLeaderboard;
+        }
+    }
+
     // Inspector Fields  #######################################################
     [SerializeField]
     [Tooltip("shared analytics tuning")]
@@ -56,9 +76,14 @@ public class AnalyticsManager: MonoBehaviour {
     private FirebaseConfig firebaseConfig;
 
     [SerializeField]
-    [Tooltip("whether runs played in the Editor are uploaded too, a player "
-        + "build always uploads")]
-    private bool uploadAnalyticsInEditor;
+    [Tooltip("whether the Editor and a development build upload runs too, a "
+        + "release build always does")]
+    private bool forceCloudUpload;
+
+    [SerializeField]
+    [Tooltip("whether the Editor and a development build use the online "
+        + "leaderboard too, a release build always does")]
+    private bool forceOnlineLeaderboard;
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
@@ -87,7 +112,7 @@ public class AnalyticsManager: MonoBehaviour {
         if (
             firebaseConfig != null
             && firebaseConfig.HasProject
-            && (!Application.isEditor || uploadAnalyticsInEditor)
+            && IsCloudUploadAllowed
         ) {
             uploader = new AnalyticsUploader(firebaseConfig);
         }
@@ -271,6 +296,13 @@ public class AnalyticsManager: MonoBehaviour {
     }
 
     // private members  ########################################################
+    // neither the Editor nor a Development Build
+    private static bool IsReleaseBuild {
+        get {
+            return !Application.isEditor && !Debug.isDebugBuild;
+        }
+    }
+
     private readonly AnalyticsSessionFile file = new AnalyticsSessionFile();
     private SessionData session = new SessionData();
     // run being played, null b/t a game over and the next start

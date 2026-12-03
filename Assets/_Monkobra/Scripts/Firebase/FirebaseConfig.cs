@@ -16,25 +16,11 @@ using UnityEngine;
 )]
 public class FirebaseConfig: ScriptableObject {
     // Public Members  #########################################################
-    /// <returns>if the leaderboard may go online</returns>
-    public bool IsConfigured => useOnlineLeaderboard && HasProject;
-    /// <returns>if a usable project is named, whatever the leaderboard's
-    /// switch says</returns>
-    public bool HasProject => UseEmulators || IsUsable(Project);
-    public string ProjectId =>
-        UseEmulators ? "demo-monkobra" : Project.id;
-    public string WebApiKey =>
-        UseEmulators ? "demo-api-key" : (Project.key ?? "").Trim();
+    /// <returns>if a usable project is named</returns>
+    public bool HasProject => IsUsable(Project);
+    public string ProjectId => Project.id;
+    public string WebApiKey => (Project.key ?? "").Trim();
     public int RequestTimeoutS => requestTimeoutS;
-    public bool UseEmulators {
-        get {
-#if UNITY_EDITOR
-            return useEmulators;
-#else
-            return false;
-#endif
-        }
-    }
 
 #if UNITY_EDITOR
     /// <summary>git-ignored, holds <c>projectId</c> & <c>webApiKey</c>
@@ -45,9 +31,6 @@ public class FirebaseConfig: ScriptableObject {
 
     // Inspector Fields  #######################################################
     [SerializeField]
-    [Tooltip("Enable only after publishing the Firestore rules.")]
-    private bool useOnlineLeaderboard;
-    [SerializeField]
     [Tooltip("Firebase project ID")]
     private string projectId = "";
     [SerializeField]
@@ -56,13 +39,6 @@ public class FirebaseConfig: ScriptableObject {
     [SerializeField, Range(5, 60)]
     [Tooltip("time a leaderboard request waits before it gives up; s")]
     private int requestTimeoutS = 15;
-
-#if UNITY_EDITOR
-    [Header("Local Testing (Editor Only)")]
-    [SerializeField]
-    [Tooltip("Requires Auth :9099 and Firestore :8080 emulators; no account.")]
-    private bool useEmulators;
-#endif
 
     // private members  ########################################################
     // project ID & key in use

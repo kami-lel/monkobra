@@ -34,23 +34,18 @@ public class LeaderboardNameEditor: MonoBehaviour {
     }
 
     private void OnEnable() {
-        if (!enabled) {
+        // offline, the board hides this whole editor
+        if (!enabled || !leaderboard.IsOnline) {
             return;
         }
-        FirebaseConfig config = leaderboard.FirebaseConfig;
-        bool online = config != null && config.IsConfigured;
-        nameInput.interactable = online;
-        nameInput.SetTextWithoutNotify(online
-            ? new FirebaseLeaderboardClient(config).PlayerName : "");
+        nameInput.interactable = true;
+        nameInput.SetTextWithoutNotify(leaderboard.EnsureName());
         nameInput.onValueChanged.AddListener(OnNameChanged);
         nameInput.onSubmit.AddListener(OnSubmitted);
         nameInput.onSelect.AddListener(OnTextSelected);
         nameInput.onDeselect.AddListener(OnTextDeselected);
         saveButton.onClick.AddListener(SaveName);
         OnNameChanged(nameInput.text);
-        if (!online) {
-            hintLabel.text = "Practice board: online names unavailable.";
-        }
     }
 
     private void OnDisable() {
@@ -92,8 +87,9 @@ public class LeaderboardNameEditor: MonoBehaviour {
     private void OnNameChanged(string value) {
         bool valid = FirebaseLeaderboardClient.TryNormalizeName(value, out _);
         saveButton.interactable = nameInput.interactable && valid;
+        // blank until there is something to say
         hintLabel.text = string.IsNullOrWhiteSpace(value) || valid
-            ? "Names may repeat. Each player keeps their own score."
+            ? ""
             : "Use 1-16 letters/numbers, spaces, - or _.";
     }
 

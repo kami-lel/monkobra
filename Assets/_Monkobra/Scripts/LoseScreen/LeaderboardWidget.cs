@@ -9,13 +9,29 @@ using UnityEngine;
 public class LeaderboardWidget: MonoBehaviour {
     // Public Members  #########################################################
     public FirebaseConfig FirebaseConfig => firebaseConfig;
+    /// <returns>if the leaderboard may go online: a project is named, and
+    /// the analytics gate allows it</returns>
+    public bool IsOnline {
+        get {
+            return firebaseConfig != null && firebaseConfig.HasProject
+                && AnalyticsManager.I != null
+                && AnalyticsManager.I.IsOnlineLeaderboardAllowed;
+        }
+    }
 
     // Public Methods  #########################################################
+    /// <returns>the saved name, or a new random one saved on this
+    /// device</returns>
+    public string EnsureName() {
+        return new FirebaseLeaderboardClient(
+            firebaseConfig, playerNames
+        ).EnsureName();
+    }
+
     public bool SavePlayerName(string name) {
-        if (firebaseConfig == null || !firebaseConfig.IsConfigured
-            || !new FirebaseLeaderboardClient(firebaseConfig).RememberName(
-                name
-            )) {
+        if (!IsOnline || !new FirebaseLeaderboardClient(
+            firebaseConfig, playerNames
+        ).RememberName(name)) {
             return false;
         }
         ShowScore(lastShownScore);
@@ -28,31 +44,11 @@ public class LeaderboardWidget: MonoBehaviour {
         }
         lastShownScore = score;
         int version = ++requestVersion;
-        if (firebaseConfig != null && firebaseConfig.IsConfigured) {
+        bool isOnline = IsOnline;
+        ShowBoard(isOnline);
+        if (isOnline) {
             ShowOnline(score, version);
-            return;
         }
-        SessionLeaderboard table = SessionLeaderboard.ForCurrentPlaytest(
-            rows.Length - 1, minRivalScore, maxRivalScore, rivalNames
-        );
-        SessionLeaderboard.Entry[] standings = table.GetStandings(score);
-        int playerRank = 0;
-        for (int i = 0; i < rows.Length; i++) {
-            if (rows[i] == null) {
-                continue;
-            }
-            bool hasEntry = i < standings.Length;
-            rows[i].gameObject.SetActive(hasEntry);
-            if (!hasEntry) {
-                continue;
-            }
-            rows[i].ShowEntry(standings[i], i + 1);
-            if (standings[i].IsPlayer) {
-                playerRank = i + 1;
-            }
-        }
-        playerRankLabel.text = "PRACTICE  #" + playerRank
-            + " / " + standings.Length;
     }
 
     // Inspector Fields  #######################################################
@@ -63,33 +59,31 @@ public class LeaderboardWidget: MonoBehaviour {
     [SerializeField]
     [Tooltip("text showing the player's own rank")]
     private TMP_Text playerRankLabel;
+    [SerializeField]
+    [Tooltip("every part of the board but its frame & rows, hidden while "
+        + "the leaderboard is unavailable")]
+    private GameObject[] boardParts;
+    [SerializeField]
+    [Tooltip("the lone message shown while the leaderboard is unavailable; "
+        + "inactive in the prefab")]
+    private GameObject unavailableMessage;
 
     [Header("Online Leaderboard (Optional)")]
     [SerializeField]
-    [Tooltip("Blank or disabled keeps the original simulated practice board.")]
+    [Tooltip("Blank keeps the leaderboard unavailable.")]
     private FirebaseConfig firebaseConfig;
-
-    [Header("Simulated Rivals")]
-    [SerializeField, Min(0)]
-    [Tooltip("lowest possible rival score, inclusive; read once per playtest")]
-    private int minRivalScore = 500;
-    [SerializeField, Min(0)]
-    [Tooltip("highest possible rival score, inclusive; read once per playtest")]
-    private int maxRivalScore = 5000;
     [SerializeField]
-    [Tooltip("name pool; selected once, without duplicates, per playtest")]
-    private string[] rivalNames = {
-        "FasterThanUrMom", "BananaKing", "BananaQueen", "PeelMeDaddy",
-        "SwingKing", "1stMonkey", "Ceasar", "Minion",
-        "BranchBuddy", "StupidApe", "CSCI526", "Nanaba"
-    };
+    [Tooltip("word board for a new player's random name")]
+    private PlayerNameConfig playerNames;
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
         // Inspector Assignment Guard  -----------------------------------------
-        if (rows == null || rows.Length == 0 || playerRankLabel == null) {
+        if (rows == null || rows.Length == 0 || playerRankLabel == null
+            || boardParts == null || unavailableMessage == null) {
             Debug.LogError(
-                "LeaderboardWidget:\tmust assign rows and playerRankLabel",
+                "LeaderboardWidget:\tmust assign rows, playerRankLabel, "
+                    + "boardParts and unavailableMessage",
                 this
             );
             enabled = false;
@@ -120,11 +114,6 @@ public class LeaderboardWidget: MonoBehaviour {
         ShowScore(score.TotalScore);
     }
 
-    private void OnValidate() {
-        minRivalScore = Mathf.Max(0, minRivalScore);
-        maxRivalScore = Mathf.Max(minRivalScore, maxRivalScore);
-    }
-
     private void OnDisable() {
         // Uploads may finish after a restart; an old result must not repaint
         // a later run, or touch a destroyed widget.
@@ -136,9 +125,25 @@ public class LeaderboardWidget: MonoBehaviour {
     private long lastShownScore;
 
     // private methods  ########################################################
+    // swaps the panel b/t the board and the lone unavailable message; online
+    // rows are filled & shown later
+    private void ShowBoard(bool isShown) {
+        foreach (GameObject part in boardParts) {
+            part.SetActive(isShown);
+        }
+        unavailableMessage.SetActive(!isShown);
+        if (isShown) {
+            return;
+        }
+        foreach (LeaderboardRowWidget row in rows) {
+            row.gameObject.SetActive(false);
+        }
+    }
+
     private async void ShowOnline(long score, int version) {
-        FirebaseLeaderboardClient client =
-            new FirebaseLeaderboardClient(firebaseConfig);
+        FirebaseLeaderboardClient client = new FirebaseLeaderboardClient(
+            firebaseConfig, playerNames
+        );
         string board = GameController.I != null
             && GameController.I.Mode == RunMode.Hardcore
                 ? "hardcore" : "normal";
@@ -187,7 +192,7 @@ public class LeaderboardWidget: MonoBehaviour {
         for (int i = 0; i < rows.Length; i++) {
             rows[i].gameObject.SetActive(i == 0);
         }
-        rows[0].ShowEntry(new SessionLeaderboard.Entry(
+        rows[0].ShowEntry(new LeaderboardEntry(
             "YOU", score, true, 0
         ), 0);
     }

@@ -28,7 +28,7 @@ Pressing Esc or P, or the on-screen pause button, pauses gameplay. The menu offe
 
 ## Game Over Screen
 
-The "Game Over!" screen displays the final score, final height, and collected fruit counts. The leaderboard shows the online top 10 players, with separate rankings for Normal Play and Hardcore Mode; players can enter a nickname to save their best score. Without the online board, a practice board ranks the score against simulated rivals, see [Leaderboard](leaderboard-doc.md). Players can restart (R) or exit to Level Select.
+The "Game Over!" screen displays the final score, final height, and collected fruit counts. The leaderboard shows the online top 10 players, with separate rankings for Normal Play and Hardcore Mode; players can enter a nickname to save their best score. Without the online board, the leaderboard panel shows only **LEADERBOARD UNAVAILABLE**, with no table, name field, or button, see [Leaderboard](leaderboard-doc.md). Players can restart (R) or exit to Level Select.
 
 ![Game Over screen with the leaderboard](./game-ui-doc-assets/game-over-screen.png)
 
