@@ -1,7 +1,7 @@
 {
   "name": "Monkobra",
   "short_name": "Monkobra",
-  "start_url": ".",
+  "start_url": "index.html",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#000000",

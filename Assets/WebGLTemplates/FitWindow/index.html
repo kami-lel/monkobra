@@ -40,7 +40,7 @@
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <div id="loader"><div id="loader-stage"></div><div id="loader-logos"></div></div>
     <button id="unity-fullscreen-button" title="Fullscreen">Fullscreen</button>
-    <div id="unity-ios-hint">For fullscreen: Share, then Add to Home Screen (open in Safari)</div>
+    <a id="unity-ios-hint">For fullscreen: Share, then Add to Home Screen (open in Safari)</a>
     <div id="unity-warning"></div>
     <div id="unity-rotate-overlay"><img src="rotate-phone.png" alt="">Please rotate your phone<br>to landscape to play</div>
     <script>
@@ -129,7 +129,15 @@
         if (isFullscreenSupported) {
           fullscreenButton.style.display = "block";
         } else if (isIosHintDue) {
-          document.querySelector("#unity-ios-hint").style.display = "block";
+          var hint = document.querySelector("#unity-ios-hint");
+          // framed on iOS: Add to Home Screen only works in the game's own tab
+          if (window.self !== window.top) {
+            hint.href = window.location.href;
+            hint.target = "_blank";
+            hint.rel = "noopener";
+            hint.textContent = "For fullscreen: tap to open the game in its own tab";
+          }
+          hint.style.display = "block";
         }
       }
 
