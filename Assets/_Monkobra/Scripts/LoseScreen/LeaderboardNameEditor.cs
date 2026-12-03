@@ -49,7 +49,7 @@ public class LeaderboardNameEditor: MonoBehaviour {
         saveButton.onClick.AddListener(SaveName);
         OnNameChanged(nameInput.text);
         if (!online) {
-            hintLabel.text = "Practice board: online names unavailable.";
+            hintLabel.text = "Online names unavailable.";
         }
     }
 

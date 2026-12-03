@@ -41,27 +41,8 @@ public class LeaderboardWidget: MonoBehaviour {
             ShowOnline(score, version);
             return;
         }
-        SessionLeaderboard table = SessionLeaderboard.ForCurrentPlaytest(
-            rows.Length - 1, minRivalScore, maxRivalScore, rivalNames
-        );
-        SessionLeaderboard.Entry[] standings = table.GetStandings(score);
-        int playerRank = 0;
-        for (int i = 0; i < rows.Length; i++) {
-            if (rows[i] == null) {
-                continue;
-            }
-            bool hasEntry = i < standings.Length;
-            rows[i].gameObject.SetActive(hasEntry);
-            if (!hasEntry) {
-                continue;
-            }
-            rows[i].ShowEntry(standings[i], i + 1);
-            if (standings[i].IsPlayer) {
-                playerRank = i + 1;
-            }
-        }
-        playerRankLabel.text = "PRACTICE  #" + playerRank
-            + " / " + standings.Length;
+        HideRows();
+        playerRankLabel.text = "LEADERBOARD UNAVAILABLE";
     }
 
     // Inspector Fields  #######################################################
@@ -75,23 +56,8 @@ public class LeaderboardWidget: MonoBehaviour {
 
     [Header("Online Leaderboard (Optional)")]
     [SerializeField]
-    [Tooltip("Blank or disabled keeps the original simulated practice board.")]
+    [Tooltip("Blank keeps the leaderboard unavailable.")]
     private FirebaseConfig firebaseConfig;
-
-    [Header("Simulated Rivals")]
-    [SerializeField, Min(0)]
-    [Tooltip("lowest possible rival score, inclusive; read once per playtest")]
-    private int minRivalScore = 500;
-    [SerializeField, Min(0)]
-    [Tooltip("highest possible rival score, inclusive; read once per playtest")]
-    private int maxRivalScore = 5000;
-    [SerializeField]
-    [Tooltip("name pool; selected once, without duplicates, per playtest")]
-    private string[] rivalNames = {
-        "FasterThanUrMom", "BananaKing", "BananaQueen", "PeelMeDaddy",
-        "SwingKing", "1stMonkey", "Ceasar", "Minion",
-        "BranchBuddy", "StupidApe", "CSCI526", "Nanaba"
-    };
 
     // MonoBehaviour Lifecycle  ################################################
     private void Awake() {
@@ -129,11 +95,6 @@ public class LeaderboardWidget: MonoBehaviour {
         ShowScore(score.TotalScore);
     }
 
-    private void OnValidate() {
-        minRivalScore = Mathf.Max(0, minRivalScore);
-        maxRivalScore = Mathf.Max(minRivalScore, maxRivalScore);
-    }
-
     private void OnDisable() {
         // Uploads may finish after a restart; an old result must not repaint
         // a later run, or touch a destroyed widget.
@@ -145,6 +106,14 @@ public class LeaderboardWidget: MonoBehaviour {
     private long lastShownScore;
 
     // private methods  ########################################################
+    private void HideRows() {
+        foreach (LeaderboardRowWidget row in rows) {
+            if (row != null) {
+                row.gameObject.SetActive(false);
+            }
+        }
+    }
+
     private async void ShowOnline(long score, int version) {
         FirebaseLeaderboardClient client =
             new FirebaseLeaderboardClient(firebaseConfig);

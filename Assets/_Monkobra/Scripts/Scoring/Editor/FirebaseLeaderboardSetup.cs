@@ -203,7 +203,7 @@ public static class FirebaseLeaderboardSetup {
             Canvas.ForceUpdateCanvases();
             string[] messages = {
                 "CONNECTING...", "OFFLINE  |  SAVED LOCALLY",
-                "BEST 123,456  |  OUTSIDE TOP 10", "PRACTICE  #10 / 10"
+                "BEST 123,456  |  OUTSIDE TOP 10", "LEADERBOARD UNAVAILABLE"
             };
             foreach (string message in messages) {
                 float width = label.GetPreferredValues(message).x;
