@@ -1,15 +1,16 @@
 # Monkobra CHANGELOG
 
 <!--
-todo vertical version adaptation
+Todo vertical version adaptation
 
-fixme spider king tutorial general mpv
-fixme cobra king tutorial general mpv
-fixme F3 hack key label says speed x3, the code buff is x5
-fixme mpv ramping during normal gameplay
+Fixme spider king tutorial general mpv
+Fixme cobra king tutorial general mpv
+Fixme F3 hack key label says speed x3, the code buff is x5
+Fixme mpv ramping during normal gameplay
+Todo chinese version
+Todo add 3x fruit
+
 todo lighting improvement
-todo chinese version
-todo add 3x fruit
 -->
 
 
