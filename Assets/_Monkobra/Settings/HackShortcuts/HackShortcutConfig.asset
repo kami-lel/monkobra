@@ -24,7 +24,7 @@ MonoBehaviour:
   - action: 2
     group: 0
     key: 96
-    description: speed x3
+    description: speed x5
   - action: 12
     group: 0
     key: 102

@@ -5,7 +5,6 @@ Todo vertical version adaptation
 
 Fixme spider king tutorial general mpv
 Fixme cobra king tutorial general mpv
-Fixme F3 hack key label says speed x3, the code buff is x5
 Fixme mpv ramping during normal gameplay
 Todo chinese version
 Todo add 3x fruit
