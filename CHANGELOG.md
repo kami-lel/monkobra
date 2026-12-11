@@ -2,13 +2,14 @@
 
 <!--
 Todo vertical version adaptation
+Todo chinese version
+Todo add leaderboard screen
 
 Fixme spider king tutorial general mpv
 Fixme cobra king tutorial general mpv
 Fixme mpv ramping during normal gameplay
-Todo chinese version
-Todo add 3x fruit
 
+todo add 3x fruit
 todo lighting improvement
 -->
 
